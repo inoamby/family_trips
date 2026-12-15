@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ניהול קניות בסופר</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Heebo & Rubik for crisp Hebrew UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- js-yaml for YAML & JSON bulk catalog import -->
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    /* Smooth scrolling and bottom safe-area padding for one-handed phone ergonomics */
+    .safe-bottom {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 9.5rem);
+    }
+    .nav-safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    /* Custom scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    /* Checkbox clean custom appearance */
+    .shop-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.65rem;
+      height: 1.65rem;
+      border: 2px solid #94a3b8;
+      border-radius: 0.55rem;
+      background-color: #ffffff;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      flex-shrink: 0;
+    }
+    .shop-checkbox:checked {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+    .shop-checkbox::before {
+      content: "";
+      width: 0.75rem;
+      height: 0.45rem;
+      border-left: 2.5px solid #ffffff;
+      border-bottom: 2.5px solid #ffffff;
+      transform: rotate(-45deg) scale(0);
+      transition: transform 0.14s ease-in-out;
+      margin-top: -2px;
+    }
+    .shop-checkbox:checked::before {
+      transform: rotate(-45deg) scale(1);
+    }
+    /* Bottom sheet slide-up transition */
+    .sheet-backdrop {
+      transition: opacity 0.2s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Top Compact Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20">
+          <!-- Shopping Cart SVG -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">ניהול קניות בסופר</h1>
+          <div class="flex items-center gap-1.5 text-xs text-slate-500">
+            <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+            <span id="dbStatusText">מתחבר למסד נתונים...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Firebase / GitHub Pages Connection Settings Button -->
+      <button
+        id="openFirebaseConfigBtn"
+        type="button"
+        title="הגדרות חיבור Firebase (GitHub Pages)"
+        class="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center gap-1.5 text-xs font-medium transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+        </svg>
+        <span class="hidden sm:inline">מסד נתונים</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Global Status / Error Retry Banner (Shown only when non-modal background save fails) -->
+  <div id="globalErrorBanner" class="hidden sticky top-[69px] z-20 bg-rose-50 border-b border-rose-200 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-rose-800 font-medium" id="globalErrorText">
+        השמירה במסד הנתונים נכשלה.
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="globalRetryBtn" type="button" class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm active:scale-95 transition">
+          נסה שוב
+        </button>
+        <button id="globalDismissErrBtn" type="button" class="min-h-[40px] px-2 text-rose-500 hover:text-rose-700 text-sm font-bold">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-Save Success Toast (Appears ONLY after Firebase write completes) -->
+  <div id="saveToast" class="pointer-events-none fixed top-16 inset-x-0 z-50 flex justify-center px-4 opacity-0 -translate-y-2 transition-all duration-200">
+    <div class="bg-slate-900/95 text-white text-sm font-medium px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 border border-slate-700">
+      <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold">✓</span>
+      <span id="saveToastText">נשמר בהצלחה</span>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-3.5 pt-4 safe-bottom">
+
+    <!-- ==================== TAB 1: רשימת קניות (DEFAULT ACTIVE) ==================== -->
+    <section id="tabShoppingList" aria-label="רשימת קניות">
+      <!-- Summary Counters Bar -->
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold text-slate-800">הקנייה הנוכחית</span>
+          <span id="shoppingCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            0 פריטים
+          </span>
+        </div>
+        <span id="checkedCountText" class="text-xs text-slate-500"></span>
+      </div>
+
+      <!-- Empty State for Shopping List (Starts completely empty, zero sample items) -->
+      <div id="shoppingEmptyState" class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center my-4 shadow-sm">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <h2 class="text-base font-bold text-slate-800 mb-1">רשימת הקניות ריקה</h2>
+        <p class="text-sm text-slate-500 leading-relaxed">
+          לחץ על הכפתור <strong class="text-slate-700">"הוספת פריט"</strong> למטה כדי להוסיף מוצרים לקנייה הנוכחית.
+        </p>
+      </div>
+
+      <!--
+        Persistent Flex-Column Container for Shopping List Rows:
+        CRITICAL REQUIREMENT: Checking/unchecking changes CSS `order` and classes ONLY,
+        without deleting or recreating DOM elements!
+      -->
+      <div id="shoppingRowsContainer" class="flex flex-col gap-2.5">
+        <!-- Subtle Visual Divider for Purchased Items (Positioned dynamically via CSS order = 500000) -->
+        <div id="purchasedDivider" style="order: 500000;" class="hidden pt-3 pb-1 px-1 flex items-center gap-2.5">
+          <span class="text-xs font-bold text-slate-400 whitespace-nowrap">סומנו כנקנו</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: קטלוג מוצרים ==================== -->
+    <section id="tabProductCatalog" class="hidden" aria-label="קטלוג מוצרים">
+      <!-- Top Search & Counter inside Catalog -->
+      <div class="mb-3 space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-800">מאגר מוצרים לשימוש חוזר</span>
+            <span id="catalogCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+              0 מוצרים
+            </span>
+          </div>
+        </div>
+
+        <!-- Quick Filter inside Catalog -->
+        <div class="relative">
+          <input
+            id="catalogFilterInput"
+            type="search"
+            placeholder="סינון מהיר בקטלוג לפי שם או קטגוריה..."
+            class="w-full min-h-[46px] pr-10 pl-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 shadow-sm"
+          />
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Empty State for Product Catalog (Starts completely empty, zero sample items) -->
+      <div id="catalogEmptyState" class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center my-4 shadow-sm">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>
+          </svg>
+        </div>
+        <h2 class="text-base font-bold text-slate-800 mb-1">קטלוג המוצרים ריק</h2>
+        <p class="text-sm text-slate-500 leading-relaxed">
+          הוסף מוצרים ידנית או העלה קובץ <strong class="text-slate-700">JSON / YAML</strong> כדי לקבל הצעות אוטומטיות בעת בניית רשימת הקניות.
+        </p>
+      </div>
+
+      <!-- Grouped Categories Container -->
+      <div id="catalogCategoriesContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- ==================== ONE-HANDED THUMB ACTION ZONE (ABOVE BOTTOM TABS) ==================== -->
+  <div class="fixed bottom-[68px] inset-x-0 z-30 pointer-events-none px-4 pb-2">
+    <div class="max-w-lg mx-auto flex items-center gap-2.5">
+      <!-- Tab 1 Primary Action: הוספת פריט -->
+      <button
+        id="openAddShoppingItemBtn"
+        type="button"
+        class="pointer-events-auto w-full min-h-[54px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14"/><path d="M5 12h14"/>
+        </svg>
+        <span>הוספת פריט</span>
+      </button>
+
+      <!-- Tab 2 Actions: הוספת מוצר לקטלוג + ייבוא JSON/YAML -->
+      <div id="catalogThumbActions" class="hidden w-full flex items-center gap-2.5">
+        <button
+          id="openAddCatalogProductBtn"
+          type="button"
+          class="pointer-events-auto flex-1 min-h-[54px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+          </svg>
+          <span>הוספת מוצר</span>
+        </button>
+
+        <button
+          id="openBulkUploadBtn"
+          type="button"
+          class="pointer-events-auto min-h-[54px] px-4 rounded-2xl bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 font-bold text-sm border border-slate-300 shadow-lg flex items-center justify-center gap-2 transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>JSON / YAML</span>
+        </button>
+        <input id="bulkFileInput" type="file" accept=".json,.yaml,.yml,application/json,text/yaml" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STRICTLY TWO BOTTOM TABS NAVIGATION ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 nav-safe-bottom" aria-label="ניווט ראשי">
+    <div class="max-w-lg mx-auto grid grid-cols-2 h-[64px] px-2">
+      <!-- Tab 1 Button: רשימת קניות -->
+      <button
+        id="navTabShoppingBtn"
+        type="button"
+        class="flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 font-bold text-emerald-700 bg-emerald-50/80 transition"
+        aria-current="page"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span class="text-xs">רשימת קניות</span>
+      </button>
+
+      <!-- Tab 2 Button: קטלוג מוצרים -->
+      <button
+        id="navTabCatalogBtn"
+        type="button"
+        class="flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 font-medium text-slate-500 hover:text-slate-800 transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/>
+          <rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>
+        </svg>
+        <span class="text-xs">קטלוג מוצרים</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== BOTTOM SHEET 1: הוספת / עריכת פריט ברשימת קניות ==================== -->
+  <div id="shoppingFormModal" class="hidden fixed inset-0 z-40 flex items-end justify-center">
+    <!-- Backdrop -->
+    <div id="shoppingFormBackdrop" class="sheet-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"></div>
+
+    <!-- Bottom Sheet Card -->
+    <div class="sheet-panel relative z-10 w-full max-w-lg bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 px-5 pt-4 pb-6 max-h-[92vh] overflow-y-auto">
+      <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-3"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="shoppingFormTitle" class="text-lg font-extrabold text-slate-900">הוספת פריט לרשימה</h2>
+        <button id="closeShoppingFormBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-lg font-bold">
+          ✕
+        </button>
+      </div>
+
+      <form id="shoppingItemForm" novalidate class="space-y-4">
+        <!-- Field 1: שם הפריט (Required) + Live Catalog Suggestions -->
+        <div class="relative">
+          <label for="itemNameInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+            שם הפריט <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="itemNameInput"
+            type="text"
+            autocomplete="off"
+            required
+            placeholder="לדוגמה: חלב, עגבניות, לחם..."
+            class="w-full min-h-[50px] px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+          />
+          <p id="itemNameValidationMsg" class="hidden mt-1.5 text-xs font-semibold text-rose-600">
+            נא להזין את שם הפריט.
+          </p>
+
+          <!-- Autocomplete Dropdown from Current Catalog (Shows Name + Category) -->
+          <div
+            id="catalogSuggestionsBox"
+            class="hidden mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-xl max-h-48 overflow-y-auto divide-y divide-slate-100"
+          ></div>
+        </div>
+
+        <!-- Field 2: כמות (Optional, supports number + unit, with right/left + and - buttons) -->
+        <div>
+          <label for="itemQtyInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+            כמות <span class="text-xs font-normal text-slate-400">(אופציונלי — כולל יחידה כמו 2, 1.5 ק"ג, 3 יח')</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <!-- Right side button in RTL: + (Increment) -->
+            <button
+              id="formQtyPlusBtn"
+              type="button"
+              aria-label="הוסף כמות"
+              class="min-w-[52px] min-h-[50px] rounded-2xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 border border-emerald-200 text-emerald-700 font-extrabold text-xl flex items-center justify-center select-none transition"
+            >
+              +
+            </button>
+
+            <input
+              id="itemQtyInput"
+              type="text"
+              autocomplete="off"
+              placeholder="למשל: 2 או 1.5 ק״ג"
+              class="flex-1 min-h-[50px] px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-center text-base font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+            />
+
+            <!-- Left side button in RTL: - (Decrement) -->
+            <button
+              id="formQtyMinusBtn"
+              type="button"
+              aria-label="הפחת כמות"
+              class="min-w-[52px] min-h-[50px] rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-300 text-slate-700 font-extrabold text-xl flex items-center justify-center select-none transition"
+            >
+              −
+            </button>
+          </div>
+        </div>
+
+        <!-- Field 3: הערה (Optional free text) -->
+        <div>
+          <label for="itemNoteInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+            הערה <span class="text-xs font-normal text-slate-400">(אופציונלי)</span>
+          </label>
+          <input
+            id="itemNoteInput"
+            type="text"
+            autocomplete="off"
+            placeholder="למשל: רק אם טרי, דל לקטוז, של חברה מסוימת..."
+            class="w-full min-h-[50px] px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+          />
+        </div>
+
+        <!-- Save Failure Error Box with Retry inside Form (Preserves form data!) -->
+        <div id="shoppingFormErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <p id="shoppingFormErrorText" class="text-xs font-semibold text-rose-800 leading-relaxed">
+              השמירה נכשלה. התוכן שהקלדת נשמר בטופס — ניתן לנסות שוב.
+            </p>
+            <button
+              id="shoppingFormRetryBtn"
+              type="button"
+              class="shrink-0 min-h-[42px] px-4 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm active:scale-95"
+            >
+              נסה שוב
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button (Item is added ONLY when clicking this button) -->
+        <button
+          id="shoppingFormSubmitBtn"
+          type="submit"
+          class="w-full min-h-[54px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60 text-white font-bold text-base shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition"
+        >
+          <span id="shoppingFormSubmitText">הוספה לרשימת הקניות</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET 2: הוספת / עריכת מוצר בקטלוג ==================== -->
+  <div id="catalogFormModal" class="hidden fixed inset-0 z-40 flex items-end justify-center">
+    <div id="catalogFormBackdrop" class="sheet-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"></div>
+
+    <div class="sheet-panel relative z-10 w-full max-w-lg bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 px-5 pt-4 pb-6 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-3"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="catalogFormTitle" class="text-lg font-extrabold text-slate-900">הוספת מוצר לקטלוג</h2>
+        <button id="closeCatalogFormBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-lg font-bold">
+          ✕
+        </button>
+      </div>
+
+      <form id="catalogProductForm" novalidate class="space-y-4">
+        <!-- Product Name -->
+        <div>
+          <label for="catalogNameInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+            שם המוצר <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="catalogNameInput"
+            type="text"
+            autocomplete="off"
+            required
+            placeholder="לדוגמה: גבינה צהובה 28%"
+            class="w-full min-h-[50px] px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600"
+          />
+          <p id="catalogDuplicateMsg" class="hidden mt-1.5 text-xs font-semibold text-rose-600"></p>
+        </div>
+
+        <!-- Product Category (Optional; empty displays under "ללא קטגוריה") -->
+        <div>
+          <label for="catalogCategoryInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+            קטגוריה <span class="text-xs font-normal text-slate-400">(אופציונלי — אם ריק יוצג תחת "ללא קטגוריה")</span>
+          </label>
+          <input
+            id="catalogCategoryInput"
+            type="text"
+            autocomplete="off"
+            placeholder="בחר קטגוריה קיימת מלמטה או הקלד חדשה..."
+            class="w-full min-h-[50px] px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600"
+          />
+          <!-- Existing category chips for quick 1-thumb tap -->
+          <div id="existingCategoryChips" class="flex flex-wrap gap-1.5 mt-2.5"></div>
+        </div>
+
+        <!-- Save Error + Retry inside Catalog Form -->
+        <div id="catalogFormErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <p id="catalogFormErrorText" class="text-xs font-semibold text-rose-800 leading-relaxed">
+              השמירה בקטלוג נכשלה. התוכן נשמר — ניתן לנסות שוב.
+            </p>
+            <button
+              id="catalogFormRetryBtn"
+              type="button"
+              class="shrink-0 min-h-[42px] px-4 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm active:scale-95"
+            >
+              נסה שוב
+            </button>
+          </div>
+        </div>
+
+        <button
+          id="catalogFormSubmitBtn"
+          type="submit"
+          class="w-full min-h-[54px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-60 text-white font-bold text-base shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition"
+        >
+          <span id="catalogFormSubmitText">שמירה בקטלוג</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: מחיקה / אישור ללא alert() או confirm() ==================== -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4">
+    <div id="confirmDeleteBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"></div>
+    <div class="relative z-10 w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-slate-200">
+      <h3 id="confirmDeleteTitle" class="text-base font-extrabold text-slate-900 mb-1.5">מחיקת פריט</h3>
+      <p id="confirmDeleteDesc" class="text-sm text-slate-600 mb-4 leading-relaxed"></p>
+      <div id="confirmDeleteErr" class="hidden mb-3 rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-xs font-semibold text-rose-700"></div>
+      <div class="flex items-center gap-2.5">
+        <button id="confirmDeleteYesBtn" type="button" class="flex-1 min-h-[48px] rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm active:scale-95 transition">
+          מחק
+        </button>
+        <button id="confirmDeleteCancelBtn" type="button" class="flex-1 min-h-[48px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm active:scale-95 transition">
+          ביטול
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: הגדרות חיבור FIREBASE (לעמוד GitHub Pages) ==================== -->
+  <div id="firebaseSetupModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+    <div id="firebaseSetupBackdrop" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[1px]"></div>
+    <div class="relative z-10 w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold text-slate-900">חיבור Firebase לעמוד GitHub</h2>
+        <button id="closeFirebaseSetupBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center text-lg font-bold">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+        האפליקציה שומרת את <strong>רשימת הקניות</strong> ואת <strong>קטלוג המוצרים</strong> בשני אוספים נפרדים ב-Firebase Firestore עם מזהים קבועים לכל שורה. ניתן להשתמש באותו פרויקט Firebase קיים (כמו ב-<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">family_trips</code>) עם קידומת נפרדת לקניות.
+      </p>
+
+      <div class="space-y-3.5">
+        <div>
+          <label for="fbNamespaceInput" class="block text-xs font-bold text-slate-700 mb-1">
+            שם מזהה לאוספי הקניות (יוצר מסד/אוספים נפרדים בתוך הפרויקט הקיים)
+          </label>
+          <input
+            id="fbNamespaceInput"
+            type="text"
+            dir="ltr"
+            value="supermarket_grocery_v1"
+            placeholder="supermarket_grocery_v1"
+            class="w-full min-h-[46px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm font-mono text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600"
+          />
+        </div>
+
+        <div>
+          <label for="fbConfigTextarea" class="block text-xs font-bold text-slate-700 mb-1">
+            אובייקט <code>firebaseConfig</code> (JSON מ-Firebase Console או מהקוד הקיים שלך)
+          </label>
+          <textarea
+            id="fbConfigTextarea"
+            rows="6"
+            dir="ltr"
+            placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'
+            class="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-600"
+          ></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">
+            טיפ ל-GitHub Pages: ניתן גם להדביק את הקונפיגורציה ישירות בקבוע <code class="bg-slate-100 px-1 rounded">GITHUB_PAGES_FIREBASE_CONFIG</code> בראש הסקריפט בקובץ <code>index.html</code>.
+          </p>
+        </div>
+
+        <div id="fbSetupErrorMsg" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-semibold text-rose-700"></div>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button
+            id="saveFirebaseSetupBtn"
+            type="button"
+            class="flex-1 min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm active:scale-95 transition"
+          >
+            שמור והתחבר ל-Firebase
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: שגיאה / תוצאת ייבוא קובץ JSON / YAML ==================== -->
+  <div id="bulkImportModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4">
+    <div id="bulkImportBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"></div>
+    <div class="relative z-10 w-full max-w-md bg-white rounded-3xl p-5 shadow-2xl border border-slate-200">
+      <h3 id="bulkImportTitle" class="text-base font-extrabold text-slate-900 mb-2">ייבוא מוצרים לקטלוג</h3>
+      <p id="bulkImportStatusText" class="text-sm text-slate-600 leading-relaxed mb-4"></p>
+
+      <div id="bulkImportFormatHelp" class="bg-slate-50 rounded-2xl p-3 border border-slate-200 text-xs text-slate-600 mb-4 space-y-1">
+        <div class="font-bold text-slate-700">מבנה נתמך לקובץ JSON או YAML:</div>
+        <div dir="ltr" class="font-mono text-[11px] text-slate-700 whitespace-pre overflow-x-auto">[
+  { "name": "חלב 3%", "category": "מוצרי חלב" },
+  { "שם": "עגבנייה", "קטגוריה": "ירקות" }
+]</div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="bulkImportRetryBtn" type="button" class="hidden flex-1 min-h-[46px] rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm active:scale-95 transition">
+          נסה לשמור שוב
+        </button>
+        <button id="bulkImportCloseBtn" type="button" class="flex-1 min-h-[46px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm active:scale-95 transition">
+          סגירה
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC & FIREBASE INTEGRATION ==================== -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * ============================================================================
+     * GITHUB PAGES CONFIGURATION PLACEHOLDER
+     * ============================================================================
+     * When hosting this single `index.html` on GitHub Pages (like `family_trips/RV_August_2027/index.html`),
+     * you can either:
+     *   1. Paste your Firebase project's `firebaseConfig` object directly into `GITHUB_PAGES_FIREBASE_CONFIG` below, OR
+     *   2. Paste it once in the UI via the top-left "מסד נתונים" button!
+     *
+     * Using `GITHUB_PAGES_DB_NAMESPACE` creates two dedicated, isolated collections inside your
+     * existing Firebase Firestore database (`supermarket_grocery_v1_shopping_list` and
+     * `supermarket_grocery_v1_catalog`) so it never collides with your trip planner data.
+     */
+    const GITHUB_PAGES_FIREBASE_CONFIG = null;
+    // Example:
+    // const GITHUB_PAGES_FIREBASE_CONFIG = {
+    //   apiKey: "AIza...",
+    //   authDomain: "your-project.firebaseapp.com",
+    //   projectId: "your-project",
+    //   storageBucket: "your-project.appspot.com",
+    //   messagingSenderId: "...",
+    //   appId: "1:..."
+    // };
+    const GITHUB_PAGES_DB_NAMESPACE = "supermarket_grocery_v1";
+
+    const UNCATEGORIZED_LABEL = "ללא קטגוריה";
+    const WRITE_TIMEOUT_MS = 10000;
+
+    // ==================== IN-MEMORY STATE (Starts 100% Empty) ====================
+    const state = {
+      activeTab: "shopping", // "shopping" | "catalog"
+      shoppingItems: new Map(), // permanentId -> { id, name, quantity, note, checked, createdAt }
+      catalogProducts: new Map(), // permanentId -> { id, name, category, normalizedName, updatedAt }
+      editingShoppingId: null, // null when adding, row ID when editing
+      editingCatalogId: null,  // null when adding, product ID when editing
+      catalogFilterQuery: "",
+      dbReady: false,
+      isCanvasEnv: typeof __firebase_config !== "undefined" && Boolean(__firebase_config),
+      db: null,
+      auth: null,
+      user: null,
+      namespace: GITHUB_PAGES_DB_NAMESPACE,
+      unsubShopping: null,
+      unsubCatalog: null,
+      pendingRetryFn: null,
+      pendingBulkRetryFn: null,
+      pendingDeleteAction: null
+    };
+
+    /**
+     * Persistent DOM Map for Shopping List Rows:
+     * Key: permanent row ID -> Value: { rootEl, checkboxEl, qtyValueEl, nameEl, noteEl }
+     * Ensures checking/unchecking NEVER deletes and recreates row DOM nodes!
+     */
+    const shoppingRowDomMap = new Map();
+
+    // ==================== DOM REFERENCES ====================
+    const dom = {
+      dbStatusDot: document.getElementById("dbStatusDot"),
+      dbStatusText: document.getElementById("dbStatusText"),
+      openFirebaseConfigBtn: document.getElementById("openFirebaseConfigBtn"),
+
+      globalErrorBanner: document.getElementById("globalErrorBanner"),
+      globalErrorText: document.getElementById("globalErrorText"),
+      globalRetryBtn: document.getElementById("globalRetryBtn"),
+      globalDismissErrBtn: document.getElementById("globalDismissErrBtn"),
+
+      saveToast: document.getElementById("saveToast"),
+      saveToastText: document.getElementById("saveToastText"),
+
+      // Tabs & Views
+      tabShoppingList: document.getElementById("tabShoppingList"),
+      tabProductCatalog: document.getElementById("tabProductCatalog"),
+      navTabShoppingBtn: document.getElementById("navTabShoppingBtn"),
+      navTabCatalogBtn: document.getElementById("navTabCatalogBtn"),
+      openAddShoppingItemBtn: document.getElementById("openAddShoppingItemBtn"),
+      catalogThumbActions: document.getElementById("catalogThumbActions"),
+
+      // Tab 1 Elements
+      shoppingCountBadge: document.getElementById("shoppingCountBadge"),
+      checkedCountText: document.getElementById("checkedCountText"),
+      shoppingEmptyState: document.getElementById("shoppingEmptyState"),
+      shoppingRowsContainer: document.getElementById("shoppingRowsContainer"),
+      purchasedDivider: document.getElementById("purchasedDivider"),
+
+      // Tab 2 Elements
+      catalogCountBadge: document.getElementById("catalogCountBadge"),
+      catalogFilterInput: document.getElementById("catalogFilterInput"),
+      catalogEmptyState: document.getElementById("catalogEmptyState"),
+      catalogCategoriesContainer: document.getElementById("catalogCategoriesContainer"),
+      openAddCatalogProductBtn: document.getElementById("openAddCatalogProductBtn"),
+      openBulkUploadBtn: document.getElementById("openBulkUploadBtn"),
+      bulkFileInput: document.getElementById("bulkFileInput"),
+
+      // Shopping Form Modal
+      shoppingFormModal: document.getElementById("shoppingFormModal"),
+      shoppingFormBackdrop: document.getElementById("shoppingFormBackdrop"),
+      shoppingFormTitle: document.getElementById("shoppingFormTitle"),
+      closeShoppingFormBtn: document.getElementById("closeShoppingFormBtn"),
+      shoppingItemForm: document.getElementById("shoppingItemForm"),
+      itemNameInput: document.getElementById("itemNameInput"),
+      itemNameValidationMsg: document.getElementById("itemNameValidationMsg"),
+      catalogSuggestionsBox: document.getElementById("catalogSuggestionsBox"),
+      itemQtyInput: document.getElementById("itemQtyInput"),
+      formQtyPlusBtn: document.getElementById("formQtyPlusBtn"),
+      formQtyMinusBtn: document.getElementById("formQtyMinusBtn"),
+      itemNoteInput: document.getElementById("itemNoteInput"),
+      shoppingFormErrorBox: document.getElementById("shoppingFormErrorBox"),
+      shoppingFormErrorText: document.getElementById("shoppingFormErrorText"),
+      shoppingFormRetryBtn: document.getElementById("shoppingFormRetryBtn"),
+      shoppingFormSubmitBtn: document.getElementById("shoppingFormSubmitBtn"),
+      shoppingFormSubmitText: document.getElementById("shoppingFormSubmitText"),
+
+      // Catalog Form Modal
+      catalogFormModal: document.getElementById("catalogFormModal"),
+      catalogFormBackdrop: document.getElementById("catalogFormBackdrop"),
+      catalogFormTitle: document.getElementById("catalogFormTitle"),
+      closeCatalogFormBtn: document.getElementById("closeCatalogFormBtn"),
+      catalogProductForm: document.getElementById("catalogProductForm"),
+      catalogNameInput: document.getElementById("catalogNameInput"),
+      catalogDuplicateMsg: document.getElementById("catalogDuplicateMsg"),
+      catalogCategoryInput: document.getElementById("catalogCategoryInput"),
+      existingCategoryChips: document.getElementById("existingCategoryChips"),
+      catalogFormErrorBox: document.getElementById("catalogFormErrorBox"),
+      catalogFormErrorText: document.getElementById("catalogFormErrorText"),
+      catalogFormRetryBtn: document.getElementById("catalogFormRetryBtn"),
+      catalogFormSubmitBtn: document.getElementById("catalogFormSubmitBtn"),
+      catalogFormSubmitText: document.getElementById("catalogFormSubmitText"),
+
+      // Confirm Delete Modal
+      confirmDeleteModal: document.getElementById("confirmDeleteModal"),
+      confirmDeleteBackdrop: document.getElementById("confirmDeleteBackdrop"),
+      confirmDeleteTitle: document.getElementById("confirmDeleteTitle"),
+      confirmDeleteDesc: document.getElementById("confirmDeleteDesc"),
+      confirmDeleteErr: document.getElementById("confirmDeleteErr"),
+      confirmDeleteYesBtn: document.getElementById("confirmDeleteYesBtn"),
+      confirmDeleteCancelBtn: document.getElementById("confirmDeleteCancelBtn"),
+
+      // Firebase Setup Modal
+      firebaseSetupModal: document.getElementById("firebaseSetupModal"),
+      firebaseSetupBackdrop: document.getElementById("firebaseSetupBackdrop"),
+      closeFirebaseSetupBtn: document.getElementById("closeFirebaseSetupBtn"),
+      fbNamespaceInput: document.getElementById("fbNamespaceInput"),
+      fbConfigTextarea: document.getElementById("fbConfigTextarea"),
+      fbSetupErrorMsg: document.getElementById("fbSetupErrorMsg"),
+      saveFirebaseSetupBtn: document.getElementById("saveFirebaseSetupBtn"),
+
+      // Bulk Import Modal
+      bulkImportModal: document.getElementById("bulkImportModal"),
+      bulkImportBackdrop: document.getElementById("bulkImportBackdrop"),
+      bulkImportTitle: document.getElementById("bulkImportTitle"),
+      bulkImportStatusText: document.getElementById("bulkImportStatusText"),
+      bulkImportFormatHelp: document.getElementById("bulkImportFormatHelp"),
+      bulkImportRetryBtn: document.getElementById("bulkImportRetryBtn"),
+      bulkImportCloseBtn: document.getElementById("bulkImportCloseBtn")
+    };
+
+    // ==================== UTILITY HELPERS ====================
+
+    /**
+     * Generates a permanent unique row/product ID.
+     */
+    function generatePermanentId() {
+      if (typeof crypto !== "undefined" && crypto.randomUUID) {
+        return crypto.randomUUID();
+      }
+      return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    /**
+     * Normalizes product names strictly to prevent duplicates caused ONLY by
+     * leading/trailing spaces, extra internal spaces, or Latin uppercase/lowercase differences.
+     * Does NOT fuzzy-match or merge distinct products with similar names!
+     */
+    function normalizeProductName(rawName) {
+      return String(rawName || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+    }
+
+    /**
+     * Cleans display whitespace without altering case of user-typed text.
+     */
+    function cleanDisplayText(rawText) {
+      return String(rawText || "").trim().replace(/\s+/g, " ");
+    }
+
+    /**
+     * Smart Quantity Stepper (+1 / -1) preserving any unit string (e.g. "1.5 ק"ג" -> "2.5 ק"ג", "2 יח'" -> "3 יח'").
+     * - Empty + (+1) => "1"
+     * - Empty + (-1) => ""
+     * - "1 ק"ג" + (-1) => "" (clears cleanly when reaching 0)
+     * - Pure unit text like "חבילה" + (+1) => "2 חבילה"
+     */
+    function stepQuantityValue(currentRaw, delta) {
+      const trimmed = String(currentRaw || "").trim();
+      if (!trimmed) {
+        return delta > 0 ? "1" : "";
+      }
+
+      // Match leading number (integer or decimal) + optional unit suffix
+      const leadingMatch = trimmed.match(/^(\d+(?:\.\d+)?)(\s*.*)$/);
+      if (leadingMatch) {
+        const currentNum = parseFloat(leadingMatch[1]);
+        const unitSuffix = leadingMatch[2] || "";
+        const nextNum = Math.round((currentNum + delta) * 100) / 100;
+        if (nextNum <= 0) {
+          return "";
+        }
+        return `${nextNum}${unitSuffix}`;
+      }
+
+      // If user typed text before number or unit-only text (e.g. "ק״ג")
+      if (delta > 0) {
+        return `2 ${trimmed}`;
+      }
+      return "";
+    }
+
+    let toastTimer = null;
+    /**
+     * Displays confirmation ONLY AFTER Firebase confirms the write succeeded.
+     */
+    function showSaveConfirmation(message = "נשמר בהצלחה") {
+      dom.saveToastText.textContent = message;
+      dom.saveToast.classList.remove("opacity-0", "-translate-y-2");
+      dom.saveToast.classList.add("opacity-100", "translate-y-0");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        dom.saveToast.classList.add("opacity-0", "-translate-y-2");
+        dom.saveToast.classList.remove("opacity-100", "translate-y-0");
+      }, 2100);
+    }
+
+    /**
+     * Wraps a Firestore write promise with a timeout & online check so offline hangs
+     * don't falsely succeed or hang forever, allowing proper error & retry UX.
+     */
+    async function executeFirestoreWrite(writePromiseFactory) {
+      if (!state.db || !state.dbReady) {
+        throw new Error("מסד הנתונים טרם חובר. בדוק את הגדרות ה-Firebase.");
+      }
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        throw new Error("אין חיבור לאינטרנט. השמירה בענן נכשלה.");
+      }
+
+      let timeoutId;
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          reject(new Error("תם הזמן המוקצב לשמירה בשרת. בדוק חיבור או הרשאות Firebase."));
+        }, WRITE_TIMEOUT_MS);
+      });
+
+      try {
+        const result = await Promise.race([writePromiseFactory(), timeoutPromise]);
+        clearTimeout(timeoutId);
+        hideGlobalError();
+        return result;
+      } catch (err) {
+        clearTimeout(timeoutId);
+        throw err;
+      }
+    }
+
+    function showGlobalError(message, retryCallback) {
+      state.pendingRetryFn = retryCallback;
+      dom.globalErrorText.textContent = message || "השמירה במסד הנתונים נכשלה.";
+      dom.globalErrorBanner.classList.remove("hidden");
+    }
+
+    function hideGlobalError() {
+      state.pendingRetryFn = null;
+      dom.globalErrorBanner.classList.add("hidden");
+    }
+
+    // ==================== FIREBASE PATHS & INITIALIZATION ====================
+
+    function getShoppingCollectionRef() {
+      if (state.isCanvasEnv) {
+        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        return collection(state.db, "artifacts", appId, "public", "data", `${state.namespace}_shopping_list`);
+      }
+      // Standalone GitHub Pages mode: dedicated collection inside existing Firebase project
+      return collection(state.db, `${state.namespace}_shopping_list`);
+    }
+
+    function getCatalogCollectionRef() {
+      if (state.isCanvasEnv) {
+        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        return collection(state.db, "artifacts", appId, "public", "data", `${state.namespace}_catalog`);
+      }
+      // Standalone GitHub Pages mode: dedicated collection inside existing Firebase project
+      return collection(state.db, `${state.namespace}_catalog`);
+    }
+
+    function setDbStatus(status, text) {
+      dom.dbStatusText.textContent = text;
+      dom.dbStatusDot.className = "w-2 h-2 rounded-full inline-block ";
+      if (status === "connected") {
+        dom.dbStatusDot.className += "bg-emerald-500";
+      } else if (status === "error") {
+        dom.dbStatusDot.className += "bg-rose-500";
+      } else {
+        dom.dbStatusDot.className += "bg-amber-400 animate-pulse";
+      }
+    }
+
+    /**
+     * Parses a Firebase config whether pasted as strict JSON or a JS object snippet from GitHub HTML.
+     */
+    function parseFirebaseConfigInput(rawText) {
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) return null;
+      try {
+        return JSON.parse(trimmed);
+      } catch (_) {
+        // Fallback: extract key-value pairs from JS snippet like `apiKey: "..."`
+        const extracted = {};
+        const regex = /([a-zA-Z0-9_]+)\s*:\s*["']([^"']+)["']/g;
+        let match;
+        while ((match = regex.exec(trimmed)) !== null) {
+          extracted[match[1]] = match[2];
+        }
+        if (extracted.apiKey && extracted.projectId) {
+          return extracted;
+        }
+        throw new Error("מבנה firebaseConfig לא תקין. ודא שהוא מכיל apiKey ו-projectId.");
+      }
+    }
+
+    // Stored config helper for standalone GitHub Pages usage (when __firebase_config isn't injected)
+    function loadStandaloneConfigFromUrlOrWindow() {
+      if (GITHUB_PAGES_FIREBASE_CONFIG && GITHUB_PAGES_FIREBASE_CONFIG.projectId) {
+        return {
+          config: GITHUB_PAGES_FIREBASE_CONFIG,
+          namespace: GITHUB_PAGES_DB_NAMESPACE
+        };
+      }
+      try {
+        // Only used in external GitHub Pages standalone hosting if configured via the modal
+        const savedRaw = window.localStorage ? window.localStorage.getItem("gh_supermarket_fb_cfg") : null;
+        const savedNs = window.localStorage ? window.localStorage.getItem("gh_supermarket_fb_ns") : null;
+        if (savedRaw) {
+          return {
+            config: JSON.parse(savedRaw),
+            namespace: savedNs || GITHUB_PAGES_DB_NAMESPACE
+          };
+        }
+      } catch (_) {
+        // Ignore storage errors in restricted iframes
+      }
+      return null;
+    }
+
+    async function initFirebaseConnection(customConfigObj = null, customNamespace = null) {
+      try {
+        setDbStatus("connecting", "מתחבר ל-Firebase...");
+
+        if (state.unsubShopping) {
+          state.unsubShopping();
+          state.unsubShopping = null;
+        }
+        if (state.unsubCatalog) {
+          state.unsubCatalog();
+          state.unsubCatalog = null;
+        }
+
+        let firebaseConfig = null;
+        if (customConfigObj) {
+          firebaseConfig = customConfigObj;
+          state.isCanvasEnv = false;
+          if (customNamespace) state.namespace = customNamespace;
+        } else if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          firebaseConfig = JSON.parse(__firebase_config);
+          state.isCanvasEnv = true;
+        } else {
+          const standalone = loadStandaloneConfigFromUrlOrWindow();
+          if (standalone && standalone.config) {
+            firebaseConfig = standalone.config;
+            state.namespace = standalone.namespace || GITHUB_PAGES_DB_NAMESPACE;
+            state.isCanvasEnv = false;
+          }
+        }
+
+        if (!firebaseConfig || !firebaseConfig.projectId) {
+          state.dbReady = false;
+          setDbStatus("error", "נדרש חיבור Firebase (לחץ על 'מסד נתונים')");
+          dom.firebaseSetupModal.classList.remove("hidden");
+          return;
+        }
+
+        const appName = customConfigObj ? "supermarketApp_" + Date.now() : "[DEFAULT]";
+        const existingDefault = getApps().find((a) => a.name === appName);
+        const app = existingDefault || initializeApp(firebaseConfig, appName);
+
+        state.auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        // Authenticate first (Mandatory Rule 3 for Canvas; optional graceful fallback on standalone GitHub projects without Anonymous Auth enabled)
+        if (state.isCanvasEnv) {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(state.auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(state.auth);
+          }
+          state.user = state.auth.currentUser;
+        } else {
+          try {
+            await signInAnonymously(state.auth);
+            state.user = state.auth.currentUser;
+          } catch (authErr) {
+            // Many standalone GitHub Pages Firebase projects (like family_trips) use open Firestore rules without Anonymous Auth enabled
+            console.warn("Proceeding without anonymous auth on standalone project:", authErr?.code);
+          }
+        }
+
+        state.dbReady = true;
+        setDbStatus("connected", "מסונכרן לענן");
+        subscribeToCollections();
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        state.dbReady = false;
+        setDbStatus("error", "שגיאת חיבור ל-Firebase");
+      }
+    }
+
+    /**
+     * Subscribes to Shopping List and Product Catalog separately in real time.
+     * Uses `docChanges()` on Shopping List so existing DOM nodes are NEVER destroyed/recreated on modification!
+     */
+    function subscribeToCollections() {
+      if (state.isCanvasEnv && !state.user) return;
+
+      const shoppingCol = getShoppingCollectionRef();
+      const catalogCol = getCatalogCollectionRef();
+
+      // 1. Shopping List Real-Time Listener (DOM-preserving incremental updates!)
+      state.unsubShopping = onSnapshot(
+        shoppingCol,
+        (snapshot) => {
+          snapshot.docChanges().forEach((change) => {
+            const docId = change.doc.id;
+            const data = change.doc.data();
+
+            if (change.type === "removed") {
+              state.shoppingItems.delete(docId);
+              removeShoppingRowDom(docId);
+            } else {
+              const item = {
+                id: docId,
+                name: String(data.name || ""),
+                quantity: String(data.quantity || ""),
+                note: String(data.note || ""),
+                checked: Boolean(data.checked),
+                createdAt: Number(data.createdAt || 0)
+              };
+              state.shoppingItems.set(docId, item);
+              // Upsert updates existing DOM node in place without recreating it!
+              upsertShoppingRowDom(item);
+            }
+          });
+          refreshShoppingListLayoutAndOrders();
+        },
+        (err) => {
+          console.error("Shopping list listener error:", err);
+          setDbStatus("error", "שגיאת סנכרון ברשימה");
+        }
+      );
+
+      // 2. Product Catalog Real-Time Listener (Completely separate collection!)
+      state.unsubCatalog = onSnapshot(
+        catalogCol,
+        (snapshot) => {
+          state.catalogProducts.clear();
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const cleanName = cleanDisplayText(data.name || "");
+            if (!cleanName) return;
+            state.catalogProducts.set(docSnap.id, {
+              id: docSnap.id,
+              name: cleanName,
+              category: cleanDisplayText(data.category || ""),
+              normalizedName: normalizeProductName(cleanName),
+              updatedAt: Number(data.updatedAt || 0)
+            });
+          });
+
+          renderCatalogView();
+          // Immediately refresh autocomplete suggestions if the Add Shopping Item form is currently open
+          if (!dom.shoppingFormModal.classList.contains("hidden")) {
+            updateAutocompleteSuggestions();
+          }
+        },
+        (err) => {
+          console.error("Catalog listener error:", err);
+          setDbStatus("error", "שגיאת סנכרון בקטלוג");
+        }
+      );
+    }
+
+    // ==================== TAB 1: SHOPPING LIST DOM PRESERVATION & LOGIC ====================
+
+    /**
+     * Creates a Shopping List Row DOM node ONCE per permanent ID, or updates its fields/classes IN PLACE
+     * if it already exists in `shoppingRowDomMap`.
+     *
+     * RTL Visual Order (Right-to-Left in `dir="rtl"` flex container):
+     * 1. Checkbox (תיבת סימון)
+     * 2. Quantity with + and - buttons (כמות עם פלוס ומינוס)
+     * 3. Item Name (שם הפריט)
+     * 4. Note (הערה)
+     * 5. Edit & Delete buttons (עריכה ומחיקה)
+     */
+    function upsertShoppingRowDom(item) {
+      let entry = shoppingRowDomMap.get(item.id);
+
+      if (!entry) {
+        const rootEl = document.createElement("div");
+        rootEl.dataset.rowId = item.id;
+        rootEl.className =
+          "group rounded-2xl border px-3 py-2.5 shadow-sm transition-colors duration-150 flex items-center gap-2.5";
+
+        // 1. Checkbox (Rightmost in RTL)
+        const checkboxWrap = document.createElement("div");
+        checkboxWrap.className = "flex items-center justify-center min-w-[36px] min-h-[44px]";
+        const checkboxEl = document.createElement("input");
+        checkboxEl.type = "checkbox";
+        checkboxEl.className = "shop-checkbox";
+        checkboxEl.setAttribute("aria-label", "סמן פריט כנקנה");
+        checkboxEl.addEventListener("change", () => {
+          handleToggleShoppingItemCheck(item.id, checkboxEl.checked);
+        });
+        checkboxWrap.appendChild(checkboxEl);
+
+        // 2. Quantity Control (+ on right, value in middle, - on left)
+        const qtyGroupEl = document.createElement("div");
+        qtyGroupEl.className =
+          "flex items-center bg-slate-100/90 border border-slate-200/90 rounded-xl p-0.5 shrink-0";
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.textContent = "+";
+        plusBtn.setAttribute("aria-label", "הגדל כמות");
+        plusBtn.className =
+          "w-8 h-9 rounded-lg text-emerald-700 hover:bg-white active:scale-90 font-extrabold text-base flex items-center justify-center transition select-none";
+        plusBtn.addEventListener("click", () => handleInlineQuantityStep(item.id, 1));
+
+        const qtyValueEl = document.createElement("span");
+        qtyValueEl.className =
+          "px-1.5 min-w-[28px] max-w-[76px] truncate text-center text-xs font-bold text-slate-800 select-none";
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.textContent = "−";
+        minusBtn.setAttribute("aria-label", "הקטן כמות");
+        minusBtn.className =
+          "w-8 h-9 rounded-lg text-slate-600 hover:bg-white active:scale-90 font-extrabold text-base flex items-center justify-center transition select-none";
+        minusBtn.addEventListener("click", () => handleInlineQuantityStep(item.id, -1));
+
+        qtyGroupEl.append(plusBtn, qtyValueEl, minusBtn);
+
+        // 3 & 4. Item Name + Note (Flows right-to-left seamlessly)
+        const textWrapEl = document.createElement("div");
+        textWrapEl.className = "flex-1 min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "text-[15px] font-bold break-words leading-snug transition-colors";
+
+        const noteEl = document.createElement("span");
+        noteEl.className =
+          "text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-lg break-words";
+
+        textWrapEl.append(nameEl, noteEl);
+
+        // 5. Edit & Delete Action Buttons (Leftmost in RTL)
+        const actionsEl = document.createElement("div");
+        actionsEl.className = "flex items-center gap-0.5 shrink-0";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.setAttribute("aria-label", "ערוך שורה");
+        editBtn.className =
+          "w-9 h-10 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 active:scale-95 flex items-center justify-center transition";
+        editBtn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          </svg>`;
+        editBtn.addEventListener("click", () => openEditShoppingModal(item.id));
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.setAttribute("aria-label", "מחק שורה");
+        deleteBtn.className =
+          "w-9 h-10 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 active:scale-95 flex items-center justify-center transition";
+        deleteBtn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>`;
+        deleteBtn.addEventListener("click", () => requestDeleteShoppingItem(item.id));
+
+        actionsEl.append(editBtn, deleteBtn);
+
+        // Append in strict RTL order: Checkbox -> Quantity (+/-) -> Name & Note -> Edit/Delete
+        rootEl.append(checkboxWrap, qtyGroupEl, textWrapEl, actionsEl);
+        dom.shoppingRowsContainer.appendChild(rootEl);
+
+        entry = { rootEl, checkboxEl, qtyValueEl, nameEl, noteEl };
+        shoppingRowDomMap.set(item.id, entry);
+      }
+
+      // Update content and visual state IN PLACE on the persistent DOM node
+      applyRowVisualState(entry, item);
+    }
+
+    /**
+     * Applies text and checked/unchecked styles in place on an existing row node.
+     */
+    function applyRowVisualState(entry, item) {
+      entry.checkboxEl.checked = Boolean(item.checked);
+      entry.nameEl.textContent = item.name;
+
+      if (item.quantity && item.quantity.trim() !== "") {
+        entry.qtyValueEl.textContent = item.quantity;
+        entry.qtyValueEl.classList.remove("text-slate-400", "font-normal");
+        entry.qtyValueEl.classList.add("text-slate-800", "font-bold");
+      } else {
+        entry.qtyValueEl.textContent = "—";
+        entry.qtyValueEl.classList.remove("text-slate-800", "font-bold");
+        entry.qtyValueEl.classList.add("text-slate-400", "font-normal");
+      }
+
+      if (item.note && item.note.trim() !== "") {
+        entry.noteEl.textContent = item.note;
+        entry.noteEl.classList.remove("hidden");
+      } else {
+        entry.noteEl.textContent = "";
+        entry.noteEl.classList.add("hidden");
+      }
+
+      if (item.checked) {
+        entry.rootEl.classList.remove("bg-white", "border-slate-200");
+        entry.rootEl.classList.add("bg-slate-50/90", "border-slate-200/60", "opacity-75");
+        entry.nameEl.classList.add("line-through", "text-slate-400");
+        entry.nameEl.classList.remove("text-slate-900");
+      } else {
+        entry.rootEl.classList.add("bg-white", "border-slate-200");
+        entry.rootEl.classList.remove("bg-slate-50/90", "border-slate-200/60", "opacity-75");
+        entry.nameEl.classList.remove("line-through", "text-slate-400");
+        entry.nameEl.classList.add("text-slate-900");
+      }
+    }
+
+    /**
+     * Removes a row DOM node ONLY when the user explicitly deletes the row.
+     */
+    function removeShoppingRowDom(id) {
+      const entry = shoppingRowDomMap.get(id);
+      if (entry) {
+        entry.rootEl.remove();
+        shoppingRowDomMap.delete(id);
+      }
+    }
+
+    /**
+     * Updates CSS `order` property on every existing row DOM element so unchecked items
+     * appear at the top (order: 1..N) and checked items immediately move below the divider
+     * (order: 500001..500000+M) WITHOUT removing, re-appending, or recreating DOM nodes!
+     */
+    function refreshShoppingListLayoutAndOrders() {
+      const allItems = Array.from(state.shoppingItems.values()).sort(
+        (a, b) => (a.createdAt || 0) - (b.createdAt || 0)
+      );
+
+      let uncheckedRank = 1;
+      let checkedRank = 500001; // Divider sits at order: 500000
+      let uncheckedCount = 0;
+      let checkedCount = 0;
+
+      for (const item of allItems) {
+        const entry = shoppingRowDomMap.get(item.id);
+        if (!entry) continue;
+        if (item.checked) {
+          entry.rootEl.style.order = String(checkedRank++);
+          checkedCount++;
+        } else {
+          entry.rootEl.style.order = String(uncheckedRank++);
+          uncheckedCount++;
+        }
+      }
+
+      const total = allItems.length;
+      dom.shoppingEmptyState.classList.toggle("hidden", total > 0);
+      dom.purchasedDivider.classList.toggle("hidden", checkedCount === 0 || uncheckedCount === 0);
+
+      dom.shoppingCountBadge.textContent =
+        uncheckedCount === 0 && total > 0
+          ? "הכל נקנה!"
+          : `${uncheckedCount} לקנייה`;
+
+      dom.checkedCountText.textContent =
+        checkedCount > 0 ? `${checkedCount} סומנו כנקנו` : "";
+    }
+
+    /**
+     * Handles checking/unchecking a shopping list row:
+     * Immediately reorders display via CSS `order` & strikethrough without recreating DOM,
+     * then persists to Firebase and shows confirmation ONLY after Firebase finishes saving.
+     */
+    async function handleToggleShoppingItemCheck(rowId, nextChecked) {
+      const existing = state.shoppingItems.get(rowId);
+      if (!existing) return;
+
+      const previousChecked = existing.checked;
+      existing.checked = nextChecked;
+
+      const entry = shoppingRowDomMap.get(rowId);
+      if (entry) applyRowVisualState(entry, existing);
+      refreshShoppingListLayoutAndOrders();
+
+      const performSave = async () => {
+        const rowRef = doc(getShoppingCollectionRef(), rowId);
+        await executeFirestoreWrite(() => updateDoc(rowRef, { checked: nextChecked }));
+        showSaveConfirmation(nextChecked ? "סומן כנקנה" : "הוחזר לרשימת הקנייה");
+      };
+
+      try {
+        await performSave();
+      } catch (err) {
+        console.error("Failed to save checked state:", err);
+        // Revert UI state on failure and offer 1-tap retry
+        existing.checked = previousChecked;
+        if (entry) applyRowVisualState(entry, existing);
+        refreshShoppingListLayoutAndOrders();
+        showGlobalError("שמירת הסימון נכשלה. בדוק חיבור ונסה שוב.", () =>
+          handleToggleShoppingItemCheck(rowId, nextChecked)
+        );
+      }
+    }
+
+    /**
+     * Handles direct +/- tapping on a row's quantity control.
+     */
+    async function handleInlineQuantityStep(rowId, delta) {
+      const existing = state.shoppingItems.get(rowId);
+      if (!existing) return;
+
+      const previousQuantity = existing.quantity;
+      const nextQuantity = stepQuantityValue(previousQuantity, delta);
+      if (nextQuantity === previousQuantity) return;
+
+      existing.quantity = nextQuantity;
+      const entry = shoppingRowDomMap.get(rowId);
+      if (entry) applyRowVisualState(entry, existing);
+
+      try {
+        const rowRef = doc(getShoppingCollectionRef(), rowId);
+        await executeFirestoreWrite(() => updateDoc(rowRef, { quantity: nextQuantity }));
+        showSaveConfirmation("הכמות עודכנה");
+      } catch (err) {
+        console.error("Failed to update quantity:", err);
+        existing.quantity = previousQuantity;
+        if (entry) applyRowVisualState(entry, existing);
+        showGlobalError("עדכון הכמות נכשל. ניתן לנסות שוב.", () =>
+          handleInlineQuantityStep(rowId, delta)
+        );
+      }
+    }
+
+    // ==================== ADD / EDIT SHOPPING ITEM FORM & AUTOCOMPLETE ====================
+
+    function openAddShoppingModal() {
+      state.editingShoppingId = null;
+      dom.shoppingFormTitle.textContent = "הוספת פריט לרשימה";
+      dom.shoppingFormSubmitText.textContent = "הוספה לרשימת הקניות";
+      dom.itemNameInput.value = "";
+      dom.itemQtyInput.value = "";
+      dom.itemNoteInput.value = "";
+      dom.itemNameValidationMsg.classList.add("hidden");
+      dom.shoppingFormErrorBox.classList.add("hidden");
+      dom.catalogSuggestionsBox.classList.add("hidden");
+      dom.shoppingFormModal.classList.remove("hidden");
+      setTimeout(() => dom.itemNameInput.focus(), 60);
+    }
+
+    function openEditShoppingModal(rowId) {
+      const item = state.shoppingItems.get(rowId);
+      if (!item) return;
+
+      state.editingShoppingId = rowId;
+      dom.shoppingFormTitle.textContent = "עריכת פריט ברשימה";
+      dom.shoppingFormSubmitText.textContent = "שמירת שינויים";
+      dom.itemNameInput.value = item.name;
+      dom.itemQtyInput.value = item.quantity || "";
+      dom.itemNoteInput.value = item.note || "";
+      dom.itemNameValidationMsg.classList.add("hidden");
+      dom.shoppingFormErrorBox.classList.add("hidden");
+      dom.catalogSuggestionsBox.classList.add("hidden");
+      dom.shoppingFormModal.classList.remove("hidden");
+      setTimeout(() => dom.itemNameInput.focus(), 60);
+    }
+
+    function closeShoppingModal() {
+      dom.shoppingFormModal.classList.add("hidden");
+      dom.catalogSuggestionsBox.classList.add("hidden");
+    }
+
+    /**
+     * Renders live suggestions from the current Product Catalog immediately upon typing in "שם הפריט".
+     * Choosing a suggestion fills "שם הפריט" and keeps the form OPEN so the user can complete quantity & note!
+     */
+    function updateAutocompleteSuggestions() {
+      const rawQuery = dom.itemNameInput.value;
+      const queryNorm = normalizeProductName(rawQuery);
+
+      if (!queryNorm) {
+        dom.catalogSuggestionsBox.classList.add("hidden");
+        dom.catalogSuggestionsBox.innerHTML = "";
+        return;
+      }
+
+      const matches = Array.from(state.catalogProducts.values())
+        .filter((prod) => prod.normalizedName.includes(queryNorm))
+        .sort((a, b) => {
+          const aStarts = a.normalizedName.startsWith(queryNorm) ? 0 : 1;
+          const bStarts = b.normalizedName.startsWith(queryNorm) ? 0 : 1;
+          if (aStarts !== bStarts) return aStarts - bStarts;
+          return a.name.localeCompare(b.name, "he");
+        })
+        .slice(0, 12);
+
+      if (matches.length === 0) {
+        dom.catalogSuggestionsBox.classList.add("hidden");
+        dom.catalogSuggestionsBox.innerHTML = "";
+        return;
+      }
+
+      dom.catalogSuggestionsBox.innerHTML = "";
+      matches.forEach((prod) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "w-full min-h-[46px] px-3.5 py-2.5 text-right hover:bg-emerald-50/70 active:bg-emerald-100/70 flex items-center justify-between gap-2 transition";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "text-sm font-bold text-slate-800 truncate";
+        nameSpan.textContent = prod.name;
+
+        const catBadge = document.createElement("span");
+        catBadge.className =
+          "shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full " +
+          (prod.category
+            ? "bg-indigo-50 text-indigo-700 border border-indigo-200/70"
+            : "bg-slate-100 text-slate-600");
+        catBadge.textContent = prod.category || UNCATEGORIZED_LABEL;
+
+        btn.append(nameSpan, catBadge);
+
+        // Selecting a suggestion fills ONLY the item name and leaves the form open!
+        btn.addEventListener("click", () => {
+          dom.itemNameInput.value = prod.name;
+          dom.itemNameValidationMsg.classList.add("hidden");
+          dom.catalogSuggestionsBox.classList.add("hidden");
+          dom.itemQtyInput.focus();
+        });
+
+        dom.catalogSuggestionsBox.appendChild(btn);
+      });
+
+      dom.catalogSuggestionsBox.classList.remove("hidden");
+    }
+
+    /**
+     * Submits the Shopping List Add/Edit form.
+     * - Item is added ONLY when clicking the submit button.
+     * - Unmatched item names work immediately without requiring a category.
+     * - Confirmation is shown ONLY after Firebase succeeds; on failure, keeps form intact with Retry!
+     */
+    async function submitShoppingItemForm(event) {
+      if (event) event.preventDefault();
+
+      const cleanName = cleanDisplayText(dom.itemNameInput.value);
+      const cleanQty = cleanDisplayText(dom.itemQtyInput.value);
+      const cleanNote = cleanDisplayText(dom.itemNoteInput.value);
+
+      if (!cleanName) {
+        dom.itemNameValidationMsg.classList.remove("hidden");
+        dom.itemNameInput.focus();
+        return;
+      }
+      dom.itemNameValidationMsg.classList.add("hidden");
+      dom.shoppingFormErrorBox.classList.add("hidden");
+
+      dom.shoppingFormSubmitBtn.disabled = true;
+      const originalBtnLabel = dom.shoppingFormSubmitText.textContent;
+      dom.shoppingFormSubmitText.textContent = "שומר...";
+
+      try {
+        if (state.editingShoppingId) {
+          // Update existing permanent row ID
+          const rowId = state.editingShoppingId;
+          const rowRef = doc(getShoppingCollectionRef(), rowId);
+          await executeFirestoreWrite(() =>
+            updateDoc(rowRef, {
+              name: cleanName,
+              quantity: cleanQty,
+              note: cleanNote
+            })
+          );
+          closeShoppingModal();
+          showSaveConfirmation("הפריט עודכן בהצלחה");
+        } else {
+          // Create new shopping row with permanent ID
+          const permanentId = generatePermanentId();
+          const rowRef = doc(getShoppingCollectionRef(), permanentId);
+          const payload = {
+            id: permanentId,
+            name: cleanName,
+            quantity: cleanQty,
+            note: cleanNote,
+            checked: false,
+            createdAt: Date.now()
+          };
+          await executeFirestoreWrite(() => setDoc(rowRef, payload));
+          closeShoppingModal();
+          showSaveConfirmation("הפריט נוסף לרשימה");
+        }
+      } catch (err) {
+        console.error("Save shopping item error:", err);
+        // Keep form content intact and offer direct Retry!
+        dom.shoppingFormErrorText.textContent =
+          err?.message || "השמירה נכשלה. התוכן נשמר בטופס — ניתן לנסות שוב.";
+        dom.shoppingFormErrorBox.classList.remove("hidden");
+      } finally {
+        dom.shoppingFormSubmitBtn.disabled = false;
+        dom.shoppingFormSubmitText.textContent = originalBtnLabel;
+      }
+    }
+
+    // ==================== TAB 2: PRODUCT CATALOG RENDERING & MANAGEMENT ====================
+
+    function getSortedUniqueCategories() {
+      const set = new Set();
+      state.catalogProducts.forEach((p) => {
+        if (p.category) set.add(p.category);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, "he"));
+    }
+
+    function renderCatalogView() {
+      const totalProducts = state.catalogProducts.size;
+      dom.catalogCountBadge.textContent = `${totalProducts} מוצרים`;
+
+      const filterNorm = normalizeProductName(state.catalogFilterQuery);
+      const allProducts = Array.from(state.catalogProducts.values()).filter((p) => {
+        if (!filterNorm) return true;
+        const catLabel = p.category || UNCATEGORIZED_LABEL;
+        return (
+          p.normalizedName.includes(filterNorm) ||
+          normalizeProductName(catLabel).includes(filterNorm)
+        );
+      });
+
+      dom.catalogEmptyState.classList.toggle("hidden", totalProducts > 0);
+      dom.catalogCategoriesContainer.innerHTML = "";
+
+      if (totalProducts > 0 && allProducts.length === 0) {
+        dom.catalogCategoriesContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+            לא נמצאו מוצרים בקטלוג התואמים לחיפוש.
+          </div>`;
+        return;
+      }
+
+      // Group products by category; empty category goes under "ללא קטגוריה"
+      const groups = new Map();
+      for (const prod of allProducts) {
+        const groupKey = prod.category || UNCATEGORIZED_LABEL;
+        if (!groups.has(groupKey)) groups.set(groupKey, []);
+        groups.get(groupKey).push(prod);
+      }
+
+      // Sort category names alphabetically in Hebrew, placing "ללא קטגוריה" at the end
+      const sortedGroupNames = Array.from(groups.keys()).sort((a, b) => {
+        if (a === UNCATEGORIZED_LABEL) return 1;
+        if (b === UNCATEGORIZED_LABEL) return -1;
+        return a.localeCompare(b, "he");
+      });
+
+      for (const categoryName of sortedGroupNames) {
+        const productsInGroup = groups
+          .get(categoryName)
+          .sort((a, b) => a.name.localeCompare(b.name, "he"));
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden";
+
+        const isUncategorized = categoryName === UNCATEGORIZED_LABEL;
+        const header = document.createElement("div");
+        header.className =
+          "px-4 py-2.5 border-b border-slate-100 flex items-center justify-between " +
+          (isUncategorized ? "bg-slate-50" : "bg-indigo-50/50");
+
+        const titleEl = document.createElement("h3");
+        titleEl.className =
+          "text-sm font-extrabold " + (isUncategorized ? "text-slate-600" : "text-indigo-950");
+        titleEl.textContent = categoryName;
+
+        const countSpan = document.createElement("span");
+        countSpan.className =
+          "text-xs font-bold px-2 py-0.5 rounded-full " +
+          (isUncategorized ? "bg-slate-200/80 text-slate-700" : "bg-indigo-100 text-indigo-700");
+        countSpan.textContent = String(productsInGroup.length);
+
+        header.append(titleEl, countSpan);
+
+        const listEl = document.createElement("div");
+        listEl.className = "divide-y divide-slate-100";
+
+        for (const prod of productsInGroup) {
+          const row = document.createElement("div");
+          row.className = "px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50/60";
+
+          const prodNameSpan = document.createElement("span");
+          prodNameSpan.className = "text-sm font-semibold text-slate-800 break-words flex-1";
+          prodNameSpan.textContent = prod.name;
+
+          const btnGroup = document.createElement("div");
+          btnGroup.className = "flex items-center gap-1 shrink-0";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.setAttribute("aria-label", "ערוך מוצר בקטלוג");
+          editBtn.className =
+            "min-w-[40px] min-h-[40px] rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 active:scale-95 flex items-center justify-center transition";
+          editBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            </svg>`;
+          editBtn.addEventListener("click", () => openEditCatalogModal(prod.id));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.setAttribute("aria-label", "הסר מוצר מהקטלוג");
+          delBtn.className =
+            "min-w-[40px] min-h-[40px] rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 active:scale-95 flex items-center justify-center transition";
+          delBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>`;
+          delBtn.addEventListener("click", () => requestDeleteCatalogProduct(prod.id));
+
+          btnGroup.append(editBtn, delBtn);
+          row.append(prodNameSpan, btnGroup);
+          listEl.appendChild(row);
+        }
+
+        card.append(header, listEl);
+        dom.catalogCategoriesContainer.appendChild(card);
+      }
+    }
+
+    function renderCategoryChipsInModal() {
+      const categories = getSortedUniqueCategories();
+      dom.existingCategoryChips.innerHTML = "";
+
+      // Quick chip to clear category ("ללא קטגוריה")
+      const clearChip = document.createElement("button");
+      clearChip.type = "button";
+      clearChip.textContent = UNCATEGORIZED_LABEL;
+      clearChip.className =
+        "min-h-[34px] px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 active:scale-95 transition";
+      clearChip.addEventListener("click", () => {
+        dom.catalogCategoryInput.value = "";
+      });
+      dom.existingCategoryChips.appendChild(clearChip);
+
+      categories.forEach((cat) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = cat;
+        chip.className =
+          "min-h-[34px] px-3 py-1 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 active:scale-95 transition";
+        chip.addEventListener("click", () => {
+          dom.catalogCategoryInput.value = cat;
+        });
+        dom.existingCategoryChips.appendChild(chip);
+      });
+    }
+
+    function openAddCatalogModal() {
+      state.editingCatalogId = null;
+      dom.catalogFormTitle.textContent = "הוספת מוצר לקטלוג";
+      dom.catalogFormSubmitText.textContent = "הוספה לקטלוג";
+      dom.catalogNameInput.value = "";
+      dom.catalogCategoryInput.value = "";
+      dom.catalogDuplicateMsg.classList.add("hidden");
+      dom.catalogFormErrorBox.classList.add("hidden");
+      renderCategoryChipsInModal();
+      dom.catalogFormModal.classList.remove("hidden");
+      setTimeout(() => dom.catalogNameInput.focus(), 60);
+    }
+
+    function openEditCatalogModal(productId) {
+      const prod = state.catalogProducts.get(productId);
+      if (!prod) return;
+
+      state.editingCatalogId = productId;
+      dom.catalogFormTitle.textContent = "עריכת מוצר בקטלוג";
+      dom.catalogFormSubmitText.textContent = "שמירת שינויים";
+      dom.catalogNameInput.value = prod.name;
+      dom.catalogCategoryInput.value = prod.category || "";
+      dom.catalogDuplicateMsg.classList.add("hidden");
+      dom.catalogFormErrorBox.classList.add("hidden");
+      renderCategoryChipsInModal();
+      dom.catalogFormModal.classList.remove("hidden");
+      setTimeout(() => dom.catalogNameInput.focus(), 60);
+    }
+
+    function closeCatalogModal() {
+      dom.catalogFormModal.classList.add("hidden");
+    }
+
+    /**
+     * Checks if another catalog product already exists with the exact same normalized name
+     * (ignoring redundant spaces & English case differences, without merging merely similar names).
+     */
+    function findCatalogProductByNormalizedName(normName, excludeId = null) {
+      for (const prod of state.catalogProducts.values()) {
+        if (excludeId && prod.id === excludeId) continue;
+        if (prod.normalizedName === normName) return prod;
+      }
+      return null;
+    }
+
+    async function submitCatalogProductForm(event) {
+      if (event) event.preventDefault();
+
+      const cleanName = cleanDisplayText(dom.catalogNameInput.value);
+      let cleanCategory = cleanDisplayText(dom.catalogCategoryInput.value);
+      if (cleanCategory === UNCATEGORIZED_LABEL) {
+        cleanCategory = "";
+      }
+
+      if (!cleanName) {
+        dom.catalogDuplicateMsg.textContent = "נא להזין את שם המוצר.";
+        dom.catalogDuplicateMsg.classList.remove("hidden");
+        dom.catalogNameInput.focus();
+        return;
+      }
+
+      const normName = normalizeProductName(cleanName);
+      const duplicate = findCatalogProductByNormalizedName(normName, state.editingCatalogId);
+      if (duplicate) {
+        dom.catalogDuplicateMsg.textContent = `המוצר "${duplicate.name}" כבר קיים בקטלוג (תחת "${duplicate.category || UNCATEGORIZED_LABEL}").`;
+        dom.catalogDuplicateMsg.classList.remove("hidden");
+        return;
+      }
+
+      dom.catalogDuplicateMsg.classList.add("hidden");
+      dom.catalogFormErrorBox.classList.add("hidden");
+
+      dom.catalogFormSubmitBtn.disabled = true;
+      const origLabel = dom.catalogFormSubmitText.textContent;
+      dom.catalogFormSubmitText.textContent = "שומר...";
+
+      try {
+        if (state.editingCatalogId) {
+          const prodRef = doc(getCatalogCollectionRef(), state.editingCatalogId);
+          await executeFirestoreWrite(() =>
+            updateDoc(prodRef, {
+              name: cleanName,
+              category: cleanCategory,
+              normalizedName: normName,
+              updatedAt: Date.now()
+            })
+          );
+          closeCatalogModal();
+          showSaveConfirmation("המוצר עודכן בקטלוג");
+        } else {
+          const permanentId = generatePermanentId();
+          const prodRef = doc(getCatalogCollectionRef(), permanentId);
+          await executeFirestoreWrite(() =>
+            setDoc(prodRef, {
+              id: permanentId,
+              name: cleanName,
+              category: cleanCategory,
+              normalizedName: normName,
+              updatedAt: Date.now()
+            })
+          );
+          closeCatalogModal();
+          showSaveConfirmation("המוצר נוסף לקטלוג");
+        }
+      } catch (err) {
+        console.error("Catalog save error:", err);
+        dom.catalogFormErrorText.textContent =
+          err?.message || "השמירה בקטלוג נכשלה. התוכן נשמר — ניתן לנסות שוב.";
+        dom.catalogFormErrorBox.classList.remove("hidden");
+      } finally {
+        dom.catalogFormSubmitBtn.disabled = false;
+        dom.catalogFormSubmitText.textContent = origLabel;
+      }
+    }
+
+    // ==================== DELETION MODAL (SHOPPING ROW VS CATALOG ISOLATION) ====================
+
+    function requestDeleteShoppingItem(rowId) {
+      const item = state.shoppingItems.get(rowId);
+      if (!item) return;
+
+      dom.confirmDeleteTitle.textContent = "מחיקת שורה מרשימת הקניות";
+      dom.confirmDeleteDesc.textContent = `למחוק את "${item.name}" מרשימת הקניות הנוכחית?`;
+      dom.confirmDeleteErr.classList.add("hidden");
+      state.pendingDeleteAction = async () => {
+        const rowRef = doc(getShoppingCollectionRef(), rowId);
+        await executeFirestoreWrite(() => deleteDoc(rowRef));
+        showSaveConfirmation("הפריט נמחק מהרשימה");
+      };
+      dom.confirmDeleteModal.classList.remove("hidden");
+    }
+
+    /**
+     * Deleting from Catalog removes the product ONLY from the catalog & future suggestions.
+     * It NEVER touches or deletes rows in the Shopping List!
+     */
+    function requestDeleteCatalogProduct(productId) {
+      const prod = state.catalogProducts.get(productId);
+      if (!prod) return;
+
+      dom.confirmDeleteTitle.textContent = "הסרת מוצר מהקטלוג";
+      dom.confirmDeleteDesc.textContent = `להסיר את "${prod.name}" מקטלוג המוצרים? המוצר יוסר מההצעות, אך שורות קיימות ברשימת הקניות לא יימחקו.`;
+      dom.confirmDeleteErr.classList.add("hidden");
+      state.pendingDeleteAction = async () => {
+        const prodRef = doc(getCatalogCollectionRef(), productId);
+        await executeFirestoreWrite(() => deleteDoc(prodRef));
+        showSaveConfirmation("הוסר מהקטלוג");
+      };
+      dom.confirmDeleteModal.classList.remove("hidden");
+    }
+
+    async function executeConfirmedDelete() {
+      if (!state.pendingDeleteAction) return;
+      dom.confirmDeleteYesBtn.disabled = true;
+      dom.confirmDeleteYesBtn.textContent = "מוחק...";
+      dom.confirmDeleteErr.classList.add("hidden");
+
+      try {
+        await state.pendingDeleteAction();
+        state.pendingDeleteAction = null;
+        dom.confirmDeleteModal.classList.add("hidden");
+      } catch (err) {
+        console.error("Delete failed:", err);
+        dom.confirmDeleteErr.textContent =
+          err?.message || "המחיקה נכשלה. בדוק חיבור ונסה שוב.";
+        dom.confirmDeleteErr.classList.remove("hidden");
+      } finally {
+        dom.confirmDeleteYesBtn.disabled = false;
+        dom.confirmDeleteYesBtn.textContent = "מחק";
+      }
+    }
+
+    // ==================== BULK JSON / YAML CATALOG UPLOAD (WITH OVERWRITE) ====================
+
+    /**
+     * Extracts [{ name, category }] from flexible JSON or YAML structures:
+     * 1. Array of objects: [{ name: "חלב", category: "מוצרי חלב" }] or [{ שם: "חלב", קטגוריה: "מוצרי חלב" }]
+     * 2. Object with `products` or `items` array
+     * 3. Category-keyed dictionary: { "מוצרי חלב": ["חלב", "גבינה"], "ירקות": ["מלפפון"] }
+     */
+    function parseImportedCatalogRecords(parsedData) {
+      if (!parsedData) return [];
+      const extracted = [];
+
+      const pushEntry = (rawName, rawCategory) => {
+        const name = cleanDisplayText(rawName);
+        if (!name) return;
+        let category = cleanDisplayText(rawCategory || "");
+        if (category === UNCATEGORIZED_LABEL) category = "";
+        extracted.push({ name, category });
+      };
+
+      let listCandidate = null;
+      if (Array.isArray(parsedData)) {
+        listCandidate = parsedData;
+      } else if (typeof parsedData === "object") {
+        if (Array.isArray(parsedData.products)) listCandidate = parsedData.products;
+        else if (Array.isArray(parsedData.items)) listCandidate = parsedData.items;
+        else if (Array.isArray(parsedData.catalog)) listCandidate = parsedData.catalog;
+        else if (Array.isArray(parsedData.מוצרים)) listCandidate = parsedData.מוצרים;
+      }
+
+      if (listCandidate) {
+        for (const entry of listCandidate) {
+          if (typeof entry === "string") {
+            pushEntry(entry, "");
+          } else if (entry && typeof entry === "object") {
+            const name = entry.name ?? entry.שם ?? entry.product ?? entry.title ?? entry.מוצר;
+            const category = entry.category ?? entry.קטגוריה ?? entry.group ?? "";
+            pushEntry(name, category);
+          }
+        }
+        return extracted;
+      }
+
+      // Otherwise treat object keys as category names mapping to arrays of product names/objects
+      if (typeof parsedData === "object") {
+        for (const [catKey, val] of Object.entries(parsedData)) {
+          if (Array.isArray(val)) {
+            for (const item of val) {
+              if (typeof item === "string") {
+                pushEntry(item, catKey);
+              } else if (item && typeof item === "object") {
+                const name = item.name ?? item.שם ?? item.product ?? item.מוצר;
+                const category = item.category ?? item.קטגוריה ?? catKey;
+                pushEntry(name, category);
+              }
+            }
+          }
+        }
+      }
+
+      return extracted;
+    }
+
+    async function handleBulkFileSelected(file) {
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        let parsed = null;
+        const lowerFileName = file.name.toLowerCase();
+
+        if (lowerFileName.endsWith(".json")) {
+          parsed = JSON.parse(text);
+        } else {
+          // jsyaml parses both YAML and JSON cleanly
+          if (typeof window.jsyaml === "undefined") {
+            throw new Error("ספריית קריאת YAML לא נטענה. בדוק חיבור לאינטרנט.");
+          }
+          parsed = window.jsyaml.load(text);
+        }
+
+        const rawRecords = parseImportedCatalogRecords(parsed);
+        if (rawRecords.length === 0) {
+          dom.bulkImportTitle.textContent = "לא נמצאו מוצרים בקובץ";
+          dom.bulkImportStatusText.textContent =
+            "הקובץ נקרא אך לא זוהו בו מוצרים עם שם וקטגוריה. בדוק את המבנה הנתמך למטה.";
+          dom.bulkImportFormatHelp.classList.remove("hidden");
+          dom.bulkImportRetryBtn.classList.add("hidden");
+          dom.bulkImportModal.classList.remove("hidden");
+          return;
+        }
+
+        // Deduplicate within the uploaded file itself: later occurrence overwrites earlier occurrence
+        const deduplicatedByNorm = new Map();
+        for (const rec of rawRecords) {
+          const norm = normalizeProductName(rec.name);
+          if (!norm) continue;
+          deduplicatedByNorm.set(norm, {
+            name: rec.name,
+            category: rec.category,
+            normalizedName: norm
+          });
+        }
+
+        const finalRecords = Array.from(deduplicatedByNorm.values());
+        await persistBulkCatalogRecords(finalRecords);
+      } catch (err) {
+        console.error("Bulk file parse error:", err);
+        dom.bulkImportTitle.textContent = "שגיאה בקריאת הקובץ";
+        dom.bulkImportStatusText.textContent =
+          err?.message || "ודא שהקובץ בפורמט JSON או YAML תקין.";
+        dom.bulkImportFormatHelp.classList.remove("hidden");
+        dom.bulkImportRetryBtn.classList.add("hidden");
+        dom.bulkImportModal.classList.remove("hidden");
+      } finally {
+        dom.bulkFileInput.value = "";
+      }
+    }
+
+    /**
+     * Writes bulk uploaded products to Firebase Firestore in batches of up to 450 operations.
+     * OVERWRITE RULE: If an uploaded product's normalized name already exists in the catalog,
+     * overwrite its document with the new name & category while preserving its permanent catalog ID!
+     */
+    async function persistBulkCatalogRecords(records) {
+      // Build lookup map of current catalog: normalizedName -> permanentId
+      const existingByNorm = new Map();
+      for (const prod of state.catalogProducts.values()) {
+        existingByNorm.set(prod.normalizedName, prod.id);
+      }
+
+      let addedCount = 0;
+      let overwrittenCount = 0;
+      const now = Date.now();
+
+      const operations = records.map((rec) => {
+        const existingId = existingByNorm.get(rec.normalizedName);
+        if (existingId) {
+          overwrittenCount++;
+          return {
+            id: existingId,
+            data: {
+              id: existingId,
+              name: rec.name,
+              category: rec.category,
+              normalizedName: rec.normalizedName,
+              updatedAt: now
+            }
+          };
+        } else {
+          addedCount++;
+          const newId = generatePermanentId();
+          return {
+            id: newId,
+            data: {
+              id: newId,
+              name: rec.name,
+              category: rec.category,
+              normalizedName: rec.normalizedName,
+              updatedAt: now
+            }
+          };
+        }
+      });
+
+      const performBatchSave = async () => {
+        const catalogCol = getCatalogCollectionRef();
+        const CHUNK_SIZE = 450;
+        for (let i = 0; i < operations.length; i += CHUNK_SIZE) {
+          const chunk = operations.slice(i, i + CHUNK_SIZE);
+          await executeFirestoreWrite(() => {
+            const batch = writeBatch(state.db);
+            for (const op of chunk) {
+              batch.set(doc(catalogCol, op.id), op.data);
+            }
+            return batch.commit();
+          });
+        }
+      };
+
+      try {
+        await performBatchSave();
+        state.pendingBulkRetryFn = null;
+        showSaveConfirmation(`יובאו ${operations.length} מוצרים בהצלחה`);
+
+        dom.bulkImportTitle.textContent = "הייבוא הושלם ונשמר בהצלחה";
+        dom.bulkImportStatusText.textContent = `נוספו ${addedCount} מוצרים חדשים ועודכנו (נדרסו) ${overwrittenCount} מוצרים קיימים בקטלוג.`;
+        dom.bulkImportFormatHelp.classList.add("hidden");
+        dom.bulkImportRetryBtn.classList.add("hidden");
+        dom.bulkImportModal.classList.remove("hidden");
+      } catch (err) {
+        console.error("Bulk Firestore write failed:", err);
+        state.pendingBulkRetryFn = () => persistBulkCatalogRecords(records);
+        dom.bulkImportTitle.textContent = "שמירת הייבוא נכשלה";
+        dom.bulkImportStatusText.textContent =
+          err?.message || "הקובץ נקרא בהצלחה אך השמירה ב-Firebase נכשלה. ניתן לנסות שוב כעת.";
+        dom.bulkImportFormatHelp.classList.add("hidden");
+        dom.bulkImportRetryBtn.classList.remove("hidden");
+        dom.bulkImportModal.classList.remove("hidden");
+      }
+    }
+
+    // ==================== STRICT TWO-TAB NAVIGATION ====================
+
+    function switchTab(targetTab) {
+      state.activeTab = targetTab;
+      const isShopping = targetTab === "shopping";
+
+      dom.tabShoppingList.classList.toggle("hidden", !isShopping);
+      dom.tabProductCatalog.classList.toggle("hidden", isShopping);
+
+      dom.openAddShoppingItemBtn.classList.toggle("hidden", !isShopping);
+      dom.catalogThumbActions.classList.toggle("hidden", isShopping);
+
+      if (isShopping) {
+        dom.navTabShoppingBtn.className =
+          "flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 font-bold text-emerald-700 bg-emerald-50/80 transition";
+        dom.navTabShoppingBtn.setAttribute("aria-current", "page");
+
+        dom.navTabCatalogBtn.className =
+          "flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 font-medium text-slate-500 hover:text-slate-800 transition";
+        dom.navTabCatalogBtn.removeAttribute("aria-current");
+      } else {
+        dom.navTabCatalogBtn.className =
+          "flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 font-bold text-indigo-700 bg-indigo-50/80 transition";
+        dom.navTabCatalogBtn.setAttribute("aria-current", "page");
+
+        dom.navTabShoppingBtn.className =
+          "flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 font-medium text-slate-500 hover:text-slate-800 transition";
+        dom.navTabShoppingBtn.removeAttribute("aria-current");
+      }
+    }
+
+    // ==================== EVENT LISTENERS BINDING ====================
+
+    function bindEvents() {
+      // Bottom 2-Tab Navigation
+      dom.navTabShoppingBtn.addEventListener("click", () => switchTab("shopping"));
+      dom.navTabCatalogBtn.addEventListener("click", () => switchTab("catalog"));
+
+      // Global Error Retry Banner
+      dom.globalRetryBtn.addEventListener("click", () => {
+        if (typeof state.pendingRetryFn === "function") {
+          const fn = state.pendingRetryFn;
+          hideGlobalError();
+          fn();
+        }
+      });
+      dom.globalDismissErrBtn.addEventListener("click", hideGlobalError);
+
+      // Tab 1: Add/Edit Shopping Item Modal
+      dom.openAddShoppingItemBtn.addEventListener("click", openAddShoppingModal);
+      dom.closeShoppingFormBtn.addEventListener("click", closeShoppingModal);
+      dom.shoppingFormBackdrop.addEventListener("click", closeShoppingModal);
+
+      // Live Autocomplete on typing in "שם הפריט"
+      dom.itemNameInput.addEventListener("input", () => {
+        dom.itemNameValidationMsg.classList.add("hidden");
+        updateAutocompleteSuggestions();
+      });
+      dom.itemNameInput.addEventListener("focus", () => {
+        if (dom.itemNameInput.value.trim()) updateAutocompleteSuggestions();
+      });
+
+      // Quantity +/- buttons inside the Add/Edit Form
+      dom.formQtyPlusBtn.addEventListener("click", () => {
+        dom.itemQtyInput.value = stepQuantityValue(dom.itemQtyInput.value, 1);
+      });
+      dom.formQtyMinusBtn.addEventListener("click", () => {
+        dom.itemQtyInput.value = stepQuantityValue(dom.itemQtyInput.value, -1);
+      });
+
+      // Form Submission & Form Retry
+      dom.shoppingItemForm.addEventListener("submit", submitShoppingItemForm);
+      dom.shoppingFormRetryBtn.addEventListener("click", () => submitShoppingItemForm(null));
+
+      // Tab 2: Add/Edit Catalog Product Modal
+      dom.openAddCatalogProductBtn.addEventListener("click", openAddCatalogModal);
+      dom.closeCatalogFormBtn.addEventListener("click", closeCatalogModal);
+      dom.catalogFormBackdrop.addEventListener("click", closeCatalogModal);
+      dom.catalogNameInput.addEventListener("input", () => {
+        dom.catalogDuplicateMsg.classList.add("hidden");
+      });
+      dom.catalogProductForm.addEventListener("submit", submitCatalogProductForm);
+      dom.catalogFormRetryBtn.addEventListener("click", () => submitCatalogProductForm(null));
+
+      // Tab 2: Filter & Bulk JSON/YAML Upload
+      dom.catalogFilterInput.addEventListener("input", (e) => {
+        state.catalogFilterQuery = e.target.value || "";
+        renderCatalogView();
+      });
+      dom.openBulkUploadBtn.addEventListener("click", () => dom.bulkFileInput.click());
+      dom.bulkFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleBulkFileSelected(file);
+      });
+
+      // Bulk Import Modal Actions
+      dom.bulkImportCloseBtn.addEventListener("click", () =>
+        dom.bulkImportModal.classList.add("hidden")
+      );
+      dom.bulkImportBackdrop.addEventListener("click", () =>
+        dom.bulkImportModal.classList.add("hidden")
+      );
+      dom.bulkImportRetryBtn.addEventListener("click", () => {
+        if (typeof state.pendingBulkRetryFn === "function") {
+          dom.bulkImportModal.classList.add("hidden");
+          state.pendingBulkRetryFn();
+        }
+      });
+
+      // Delete Confirmation Modal
+      dom.confirmDeleteYesBtn.addEventListener("click", executeConfirmedDelete);
+      dom.confirmDeleteCancelBtn.addEventListener("click", () => {
+        state.pendingDeleteAction = null;
+        dom.confirmDeleteModal.classList.add("hidden");
+      });
+      dom.confirmDeleteBackdrop.addEventListener("click", () => {
+        state.pendingDeleteAction = null;
+        dom.confirmDeleteModal.classList.add("hidden");
+      });
+
+      // Firebase / GitHub Pages Connection Modal
+      dom.openFirebaseConfigBtn.addEventListener("click", () => {
+        dom.fbNamespaceInput.value = state.namespace;
+        const standalone = loadStandaloneConfigFromUrlOrWindow();
+        if (standalone && standalone.config) {
+          dom.fbConfigTextarea.value = JSON.stringify(standalone.config, null, 2);
+        }
+        dom.fbSetupErrorMsg.classList.add("hidden");
+        dom.firebaseSetupModal.classList.remove("hidden");
+      });
+      dom.closeFirebaseSetupBtn.addEventListener("click", () =>
+        dom.firebaseSetupModal.classList.add("hidden")
+      );
+      dom.firebaseSetupBackdrop.addEventListener("click", () =>
+        dom.firebaseSetupModal.classList.add("hidden")
+      );
+      dom.saveFirebaseSetupBtn.addEventListener("click", async () => {
+        dom.fbSetupErrorMsg.classList.add("hidden");
+        const ns = cleanDisplayText(dom.fbNamespaceInput.value).replace(/\s+/g, "_") || GITHUB_PAGES_DB_NAMESPACE;
+        const rawCfg = dom.fbConfigTextarea.value.trim();
+
+        if (!rawCfg && state.isCanvasEnv) {
+          state.namespace = ns;
+          dom.firebaseSetupModal.classList.add("hidden");
+          await initFirebaseConnection();
+          showSaveConfirmation("החיבור עודכן");
+          return;
+        }
+
+        try {
+          const parsedCfg = parseFirebaseConfigInput(rawCfg);
+          if (!parsedCfg || !parsedCfg.projectId) {
+            throw new Error("נא להדביק אובייקט firebaseConfig תקין הכולל projectId ו-apiKey.");
+          }
+          try {
+            if (window.localStorage) {
+              window.localStorage.setItem("gh_supermarket_fb_cfg", JSON.stringify(parsedCfg));
+              window.localStorage.setItem("gh_supermarket_fb_ns", ns);
+            }
+          } catch (_) {}
+
+          dom.firebaseSetupModal.classList.add("hidden");
+          await initFirebaseConnection(parsedCfg, ns);
+          if (state.dbReady) {
+            showSaveConfirmation("חובר ל-Firebase בהצלחה");
+          }
+        } catch (err) {
+          dom.fbSetupErrorMsg.textContent = err?.message || "קונפיגורציית Firebase לא תקינה.";
+          dom.fbSetupErrorMsg.classList.remove("hidden");
+        }
+      });
+    }
+
+    // ==================== BOOTSTRAP (Opens directly in Tab 1 with empty state) ====================
+    switchTab("shopping");
+    bindEvents();
+    initFirebaseConnection();
+  </script>
+</body>
+</html>
