@@ -1545,6 +1545,75 @@
       border: 1px solid var(--indigo-soft-border);
     }
 
+    /* Active Collections Info Strip & Collapsible Advanced Config */
+    .collections-info-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-block-end: 0.85rem;
+    }
+    .collection-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding-block: 0.22rem;
+      padding-inline: 0.62rem;
+      border-radius: 0.68rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .collection-pill code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      color: var(--text-main);
+      direction: ltr;
+    }
+
+    .mono-ltr-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      direction: ltr;
+      text-align: left;
+    }
+
+    details.advanced-fb-details {
+      border-radius: 1rem;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      overflow: clip;
+    }
+    details.advanced-fb-details > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      min-block-size: 46px;
+      padding-block: 0.55rem;
+      padding-inline: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background-color: var(--bg-subtle);
+    }
+    details.advanced-fb-details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.advanced-fb-details[open] > summary {
+      border-block-end: 1px solid var(--border-subtle);
+    }
+    details.advanced-fb-details .details-body {
+      padding: 0.85rem;
+    }
+    details.advanced-fb-details:not([open]) .category-chevron {
+      transform: rotate(90deg);
+    }
+
     .code-help-box {
       background-color: var(--bg-subtle);
       border-radius: 1rem;
@@ -1938,7 +2007,7 @@
             type="text"
             autocomplete="off"
             required
-            placeholder="לדוגמה: גבינה צהובה 28%"
+            placeholder="לדוגמה: גבינה צהובה, מלפפון..."
             class="text-input focus-indigo"
           />
           <p id="catalogDuplicateMsg" class="validation-msg hidden" role="alert"></p>
@@ -1946,14 +2015,14 @@
 
         <div class="field-group">
           <label for="catalogCategoryInput" class="field-label">
-            קטגוריה <span class="field-hint">(אופציונלי — אם ריק יוצג תחת "ללא קטגוריה")</span>
+            קטגוריה <span class="field-hint">(אופציונלי — ללא בחירה יוצג תחת "ללא קטגוריה")</span>
           </label>
           <input
             id="catalogCategoryInput"
             type="text"
             list="existingCategoriesDatalist"
             autocomplete="off"
-            placeholder="בחר קטגוריה קיימת או הקלד חדשה..."
+            placeholder="לדוגמה: מוצרי חלב, ירקות ופירות, מאפים..."
             class="text-input focus-indigo"
           />
           <datalist id="existingCategoriesDatalist"></datalist>
@@ -1970,23 +2039,26 @@
         </div>
 
         <button id="catalogFormSubmitBtn" type="submit" class="btn-submit-indigo">
-          <span id="catalogFormSubmitText">שמירה בקטלוג</span>
+          <span id="catalogFormSubmitText">הוספה לקטלוג</span>
         </button>
       </form>
     </div>
   </dialog>
 
-  <!-- ==================== NATIVE <dialog> 3: אישור מחיקה ==================== -->
+  <!-- ==================== NATIVE <dialog> 3: אישור מחיקת פריט / מוצר ==================== -->
   <dialog
     id="confirmDeleteModal"
     closedby="any"
     aria-labelledby="confirmDeleteTitle"
     class="app-dialog card-dialog"
   >
-    <div class="dialog-body" style="padding-block-end:1.25rem;">
-      <h3 id="confirmDeleteTitle" class="sheet-title" style="font-size:1.05rem;margin-block-end:0.45rem;">מחיקת פריט</h3>
-      <p id="confirmDeleteDesc" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.55;margin-block-end:0.9rem;"></p>
-      <div id="confirmDeleteErr" class="form-error-box hidden" role="alert" style="margin-block-end:0.75rem;font-size:0.78rem;font-weight:600;color:var(--rose-text);"></div>
+    <div class="dialog-body">
+      <h3 id="confirmDeleteTitle" class="sheet-title" style="font-size:1.05rem;margin-block-end:0.45rem;">
+        אישור מחיקה
+      </h3>
+      <p id="confirmDeleteDesc" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.55;"></p>
+      <p id="confirmDeleteErr" class="validation-msg hidden" role="alert" style="margin-block-start:0.55rem;"></p>
+
       <div class="dialog-actions-row">
         <button id="confirmDeleteYesBtn" type="button" class="btn-dialog-danger">מחק</button>
         <button id="confirmDeleteCancelBtn" type="button" class="btn-dialog-neutral">ביטול</button>
@@ -1994,7 +2066,7 @@
     </div>
   </dialog>
 
-  <!-- ==================== NATIVE <dialog> 4: הגדרות מסד נתונים (FIREBASE CONFIG) ==================== -->
+  <!-- ==================== NATIVE <dialog> 4: הגדרות מסד נתונים (FIREBASE CONFIG & COLLECTIONS) ==================== -->
   <dialog
     id="firebaseSetupModal"
     closedby="any"
@@ -2014,27 +2086,83 @@
         מחובר להגדרות ברירת המחדל המובנות
       </div>
 
-      <p style="font-size:0.82rem;color:var(--text-secondary);line-height:1.55;margin-block-end:0.85rem;">
-        רשימת הקניות (<code>grocery_shopping_list</code>) וקטלוג המוצרים (<code>grocery_product_catalog</code>) נשמרים בשני אוספים נפרדים ב-Firestore. ניתן לערוך ולהחליף כאן לפרויקט Firebase אחר או לשחזר לברירת המחדל בכל עת.
+      <!-- Active Connected Collection Names Summary -->
+      <div class="collections-info-strip" aria-live="polite">
+        <span class="collection-pill">
+          רשימה פעילה: <code id="activeShoppingColLabel">grocery_shopping_list</code>
+        </span>
+        <span class="collection-pill">
+          קטלוג פעיל: <code id="activeCatalogColLabel">grocery_product_catalog</code>
+        </span>
+      </div>
+
+      <p style="font-size:0.82rem;color:var(--text-secondary);line-height:1.55;margin-block-end:0.9rem;">
+        ניתן לבחור לאילו אוספים (Collections) ב-Firestore האפליקציה קוראת וכותבת. השארת שדה ריק תשתמש בשם ברירת המחדל.
       </p>
 
-      <div class="form-stack" style="gap:0.75rem;">
-        <div>
-          <label for="fbConfigTextarea" class="field-label" style="font-size:0.8rem;">
-            אובייקט <code>firebaseConfig</code> הפעיל (JSON או אובייקט JS):
+      <div class="form-stack" style="gap:0.85rem;">
+        <!-- Custom Shopping List Collection Name -->
+        <div class="field-group">
+          <label for="shoppingCollectionInput" class="field-label" style="font-size:0.84rem;">
+            שם Collection לרשימת הקניות
+            <span class="field-hint">(ברירת מחדל: <code dir="ltr">grocery_shopping_list</code>)</span>
           </label>
-          <textarea
-            id="fbConfigTextarea"
-            rows="8"
+          <input
+            id="shoppingCollectionInput"
+            type="text"
             dir="ltr"
-            class="config-textarea"
-          ></textarea>
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="grocery_shopping_list"
+            class="text-input mono-ltr-input"
+          />
         </div>
 
-        <div id="fbSetupErrorMsg" class="form-error-box hidden" role="alert" style="font-size:0.78rem;font-weight:600;color:var(--rose-text);"></div>
+        <!-- Custom Product Catalog Collection Name -->
+        <div class="field-group">
+          <label for="catalogCollectionInput" class="field-label" style="font-size:0.84rem;">
+            שם Collection לקטלוג המוצרים
+            <span class="field-hint">(ברירת מחדל: <code dir="ltr">grocery_product_catalog</code>)</span>
+          </label>
+          <input
+            id="catalogCollectionInput"
+            type="text"
+            dir="ltr"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="grocery_product_catalog"
+            class="text-input mono-ltr-input focus-indigo"
+          />
+        </div>
 
-        <div class="dialog-actions-row" style="flex-wrap:wrap;">
-          <button id="saveFirebaseSetupBtn" type="button" class="btn-submit-emerald" style="flex:2;min-block-size:48px;font-size:0.9rem;">
+        <!-- Collapsible Section for Full Firebase Project JSON Config -->
+        <details id="fbProjectConfigDetails" class="advanced-fb-details">
+          <summary>
+            <span>הגדרות חיבור Firebase (JSON)</span>
+            <span class="category-chevron" aria-hidden="true" style="display:inline-flex;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </span>
+          </summary>
+          <div class="details-body">
+            <label for="fbConfigTextarea" class="field-label" style="font-size:0.79rem;">
+              אובייקט <code>firebaseConfig</code> הפעיל (JSON או אובייקט JS):
+            </label>
+            <textarea
+              id="fbConfigTextarea"
+              rows="7"
+              dir="ltr"
+              spellcheck="false"
+              class="config-textarea"
+            ></textarea>
+          </div>
+        </details>
+
+        <div id="fbSetupErrorMsg" class="form-error-box hidden" role="alert" style="font-size:0.8rem;font-weight:600;color:var(--rose-text);"></div>
+
+        <div class="dialog-actions-row" style="flex-wrap:wrap;margin-block-start:0.25rem;">
+          <button id="saveFirebaseSetupBtn" type="button" class="btn-submit-emerald" style="flex:2;min-block-size:48px;font-size:0.92rem;">
             שמור והתחבר
           </button>
           <button id="resetFirebaseDefaultBtn" type="button" class="btn-dialog-neutral" style="flex:1;min-block-size:48px;font-size:0.85rem;white-space:nowrap;padding-inline:0.85rem;">
@@ -2103,9 +2231,10 @@
     };
 
     const CUSTOM_CONFIG_STORAGE_KEY = "grocery_custom_firebase_config";
+    const CUSTOM_COLLECTIONS_STORAGE_KEY = "grocery_custom_collections";
     const THEME_STORAGE_KEY = "grocery_theme_preference";
-    const SHOPPING_COLLECTION_NAME = "grocery_shopping_list";
-    const CATALOG_COLLECTION_NAME = "grocery_product_catalog";
+    const DEFAULT_SHOPPING_COLLECTION = "grocery_shopping_list";
+    const DEFAULT_CATALOG_COLLECTION = "grocery_product_catalog";
     const UNCATEGORIZED_LABEL = "ללא קטגוריה";
     const WRITE_TIMEOUT_MS = 10000;
 
@@ -2124,7 +2253,11 @@
       db: null,
       dbReady: false,
       usingCustomConfig: false,
+      usingCustomCollections: false,
       activeConfig: DEFAULT_FIREBASE_CONFIG,
+      shoppingCollectionName: DEFAULT_SHOPPING_COLLECTION,
+      catalogCollectionName: DEFAULT_CATALOG_COLLECTION,
+      connectGeneration: 0,
       unsubShopping: null,
       unsubCatalog: null,
       pendingRetryFn: null,
@@ -2218,6 +2351,11 @@
       firebaseSetupModal: document.getElementById("firebaseSetupModal"),
       closeFirebaseSetupBtn: document.getElementById("closeFirebaseSetupBtn"),
       fbConfigModeBadge: document.getElementById("fbConfigModeBadge"),
+      activeShoppingColLabel: document.getElementById("activeShoppingColLabel"),
+      activeCatalogColLabel: document.getElementById("activeCatalogColLabel"),
+      shoppingCollectionInput: document.getElementById("shoppingCollectionInput"),
+      catalogCollectionInput: document.getElementById("catalogCollectionInput"),
+      fbProjectConfigDetails: document.getElementById("fbProjectConfigDetails"),
       fbConfigTextarea: document.getElementById("fbConfigTextarea"),
       fbSetupErrorMsg: document.getElementById("fbSetupErrorMsg"),
       saveFirebaseSetupBtn: document.getElementById("saveFirebaseSetupBtn"),
@@ -2637,12 +2775,78 @@
       return null;
     }
 
+    /**
+     * Validates and resolves a Firestore root collection ID.
+     * - Trims whitespace; if empty, falls back to `defaultName`.
+     * - Rejects `/` slashes, `.` or `..`, and reserved `__*__` names with clear Hebrew errors.
+     */
+    function validateAndResolveCollectionName(rawInput, defaultName, fieldHebrewLabel) {
+      const trimmed = String(rawInput ?? "").trim();
+      if (!trimmed) {
+        return defaultName;
+      }
+      if (trimmed.includes("/")) {
+        throw new Error(`${fieldHebrewLabel} אינו יכול להכיל לוכסן ("/"). יש להזין שם Collection יחיד.`);
+      }
+      if (trimmed === "." || trimmed === "..") {
+        throw new Error(`${fieldHebrewLabel} אינו יכול להיות "." או "..".`);
+      }
+      if (/^__.*__$/.test(trimmed)) {
+        throw new Error(`${fieldHebrewLabel} אינו יכול להתחיל ולהסתיים בשני קווים תחתונים (__...__) — זהו מזהה שמור ב-Firestore.`);
+      }
+      if (new TextEncoder().encode(trimmed).length > 1500) {
+        throw new Error(`${fieldHebrewLabel} ארוך מדי.`);
+      }
+      return trimmed;
+    }
+
+    function getStoredCollectionNames() {
+      try {
+        if (!window.localStorage) {
+          return {
+            shopping: DEFAULT_SHOPPING_COLLECTION,
+            catalog: DEFAULT_CATALOG_COLLECTION
+          };
+        }
+        const raw = window.localStorage.getItem(CUSTOM_COLLECTIONS_STORAGE_KEY);
+        if (!raw) {
+          return {
+            shopping: DEFAULT_SHOPPING_COLLECTION,
+            catalog: DEFAULT_CATALOG_COLLECTION
+          };
+        }
+        const parsed = JSON.parse(raw);
+        const shopping = validateAndResolveCollectionName(
+          parsed?.shopping,
+          DEFAULT_SHOPPING_COLLECTION,
+          "שם Collection לרשימת הקניות"
+        );
+        const catalog = validateAndResolveCollectionName(
+          parsed?.catalog,
+          DEFAULT_CATALOG_COLLECTION,
+          "שם Collection לקטלוג המוצרים"
+        );
+        if (shopping === catalog) {
+          return {
+            shopping: DEFAULT_SHOPPING_COLLECTION,
+            catalog: DEFAULT_CATALOG_COLLECTION
+          };
+        }
+        return { shopping, catalog };
+      } catch (_) {
+        return {
+          shopping: DEFAULT_SHOPPING_COLLECTION,
+          catalog: DEFAULT_CATALOG_COLLECTION
+        };
+      }
+    }
+
     function getShoppingCollectionRef() {
-      return collection(state.db, SHOPPING_COLLECTION_NAME);
+      return collection(state.db, state.shoppingCollectionName);
     }
 
     function getCatalogCollectionRef() {
-      return collection(state.db, CATALOG_COLLECTION_NAME);
+      return collection(state.db, state.catalogCollectionName);
     }
 
     function clearAllLoadedDataInUi() {
@@ -2654,12 +2858,17 @@
 
       state.catalogProducts.clear();
       renderCatalogView();
+      if (dom.shoppingFormModal.open) {
+        updateAutocompleteSuggestions();
+      }
     }
 
     async function connectToFirebase() {
+      const currentGen = ++state.connectGeneration;
       try {
         setDbStatus("connecting", "מתחבר ל-Firebase...");
 
+        // Immediately detach previous listeners and clear UI so old collection items never linger
         if (state.unsubShopping) {
           state.unsubShopping();
           state.unsubShopping = null;
@@ -2668,12 +2877,20 @@
           state.unsubCatalog();
           state.unsubCatalog = null;
         }
+        clearAllLoadedDataInUi();
+        hideGlobalError();
+
         if (state.firebaseApp) {
-          try {
-            await deleteApp(state.firebaseApp);
-          } catch (_) {}
+          const prevApp = state.firebaseApp;
           state.firebaseApp = null;
+          state.db = null;
+          state.dbReady = false;
+          try {
+            await deleteApp(prevApp);
+          } catch (_) {}
         }
+
+        if (currentGen !== state.connectGeneration) return false;
 
         const customCfg = getStoredCustomFirebaseConfig();
         if (customCfg) {
@@ -2684,110 +2901,141 @@
           state.usingCustomConfig = false;
         }
 
-        const appInstanceName = "groceryApp_" + Date.now();
+        const storedCollections = getStoredCollectionNames();
+        state.shoppingCollectionName = storedCollections.shopping;
+        state.catalogCollectionName = storedCollections.catalog;
+        state.usingCustomCollections =
+          state.shoppingCollectionName !== DEFAULT_SHOPPING_COLLECTION ||
+          state.catalogCollectionName !== DEFAULT_CATALOG_COLLECTION;
+
+        const appInstanceName = "groceryApp_" + Date.now() + "_" + currentGen;
         state.firebaseApp = initializeApp(state.activeConfig, appInstanceName);
         state.db = getFirestore(state.firebaseApp);
         state.dbReady = true;
 
-        clearAllLoadedDataInUi();
-        subscribeToCollections();
+        return await subscribeToCollections(currentGen);
       } catch (err) {
         console.error("Firebase init error:", err);
         state.dbReady = false;
         setDbStatus("error", "שגיאת חיבור ל-Firebase");
+        return false;
       }
     }
 
-    function subscribeToCollections() {
-      const shoppingCol = getShoppingCollectionRef();
-      const catalogCol = getCatalogCollectionRef();
+    function subscribeToCollections(connectionGen) {
+      return new Promise((resolve) => {
+        const shoppingCol = getShoppingCollectionRef();
+        const catalogCol = getCatalogCollectionRef();
 
-      let shoppingInitialSynced = false;
-      let catalogInitialSynced = false;
+        let shoppingInitialSynced = false;
+        let catalogInitialSynced = false;
+        let settled = false;
 
-      const updateConnectedLabel = () => {
-        if (shoppingInitialSynced && catalogInitialSynced) {
-          const suffix = state.usingCustomConfig ? " (מותאם אישית)" : "";
-          setDbStatus("connected", `מסונכרן לענן${suffix}`);
-        }
-      };
-
-      // 1. Shopping List Real-Time Listener (DOM-preserving updates via docChanges)
-      state.unsubShopping = onSnapshot(
-        shoppingCol,
-        (snapshot) => {
-          const isInitial = !shoppingInitialSynced;
-          shoppingInitialSynced = true;
-          updateConnectedLabel();
-
-          const applyChanges = () => {
-            snapshot.docChanges().forEach((change) => {
-              const docId = change.doc.id;
-              const data = change.doc.data();
-
-              if (change.type === "removed") {
-                state.shoppingItems.delete(docId);
-                removeShoppingRowDom(docId);
-              } else {
-                const item = {
-                  id: docId,
-                  name: String(data.name || ""),
-                  quantity: String(data.quantity ?? ""),
-                  note: String(data.note || ""),
-                  checked: Boolean(data.checked),
-                  createdAt: Number(data.createdAt || 0)
-                };
-                state.shoppingItems.set(docId, item);
-                // Updates existing DOM element in-place without recreating it!
-                upsertShoppingRowDom(item);
-              }
-            });
-            refreshShoppingListLayoutAndOrders();
-          };
-
-          if (isInitial) {
-            applyChanges();
-          } else {
-            runWithViewTransition(applyChanges);
+        const settleOnce = (ok) => {
+          if (!settled) {
+            settled = true;
+            resolve(ok);
           }
-        },
-        (err) => {
-          console.error("Shopping list listener error:", err);
-          setDbStatus("error", "שגיאת הרשאות / סנכרון ברשימה");
-        }
-      );
+        };
 
-      // 2. Product Catalog Real-Time Listener (Separate collection)
-      state.unsubCatalog = onSnapshot(
-        catalogCol,
-        (snapshot) => {
-          catalogInitialSynced = true;
-          updateConnectedLabel();
-
-          state.catalogProducts.clear();
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            const cleanName = cleanDisplayText(data.name || "");
-            if (!cleanName) return;
-            state.catalogProducts.set(docSnap.id, {
-              id: docSnap.id,
-              name: cleanName,
-              category: cleanDisplayText(data.category || ""),
-              normalizedName: normalizeProductName(cleanName),
-              updatedAt: Number(data.updatedAt || 0)
-            });
-          });
-
-          renderCatalogView();
-          if (dom.shoppingFormModal.open) {
-            updateAutocompleteSuggestions();
+        const updateConnectedLabel = () => {
+          if (connectionGen !== state.connectGeneration) return;
+          if (shoppingInitialSynced && catalogInitialSynced) {
+            const customListBadge =
+              state.shoppingCollectionName !== DEFAULT_SHOPPING_COLLECTION
+                ? ` · ${state.shoppingCollectionName}`
+                : state.usingCustomCollections
+                  ? ` · ${state.catalogCollectionName}`
+                  : "";
+            const projSuffix = state.usingCustomConfig ? ` (${state.activeConfig.projectId})` : "";
+            setDbStatus("connected", `מסונכרן לענן${projSuffix}${customListBadge}`);
+            settleOnce(true);
           }
-        },
-        (err) => {
-          console.error("Catalog listener error:", err);
-          setDbStatus("error", "שגיאת הרשאות / סנכרון בקטלוג");
-        }
-      );
+        };
+
+        // 1. Shopping List Real-Time Listener (DOM-preserving updates via docChanges)
+        state.unsubShopping = onSnapshot(
+          shoppingCol,
+          (snapshot) => {
+            if (connectionGen !== state.connectGeneration) return;
+            const isInitial = !shoppingInitialSynced;
+            shoppingInitialSynced = true;
+            updateConnectedLabel();
+
+            const applyChanges = () => {
+              snapshot.docChanges().forEach((change) => {
+                const docId = change.doc.id;
+                const data = change.doc.data();
+
+                if (change.type === "removed") {
+                  state.shoppingItems.delete(docId);
+                  removeShoppingRowDom(docId);
+                } else {
+                  const item = {
+                    id: docId,
+                    name: String(data.name || ""),
+                    quantity: String(data.quantity ?? ""),
+                    note: String(data.note || ""),
+                    checked: Boolean(data.checked),
+                    createdAt: Number(data.createdAt || 0)
+                  };
+                  state.shoppingItems.set(docId, item);
+                  // Updates existing DOM element in-place without recreating it!
+                  upsertShoppingRowDom(item);
+                }
+              });
+              refreshShoppingListLayoutAndOrders();
+            };
+
+            if (isInitial) {
+              applyChanges();
+            } else {
+              runWithViewTransition(applyChanges);
+            }
+          },
+          (err) => {
+            if (connectionGen !== state.connectGeneration) return;
+            console.error("Shopping list listener error:", err);
+            setDbStatus("error", `שגיאת הרשאות / סנכרון (${state.shoppingCollectionName})`);
+            settleOnce(false);
+          }
+        );
+
+        // 2. Product Catalog Real-Time Listener (Separate collection)
+        state.unsubCatalog = onSnapshot(
+          catalogCol,
+          (snapshot) => {
+            if (connectionGen !== state.connectGeneration) return;
+            catalogInitialSynced = true;
+            updateConnectedLabel();
+
+            state.catalogProducts.clear();
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              const cleanName = cleanDisplayText(data.name || "");
+              if (!cleanName) return;
+              state.catalogProducts.set(docSnap.id, {
+                id: docSnap.id,
+                name: cleanName,
+                category: cleanDisplayText(data.category || ""),
+                normalizedName: normalizeProductName(cleanName),
+                updatedAt: Number(data.updatedAt || 0)
+              });
+            });
+
+            renderCatalogView();
+            if (dom.shoppingFormModal.open) {
+              updateAutocompleteSuggestions();
+            }
+          },
+          (err) => {
+            if (connectionGen !== state.connectGeneration) return;
+            console.error("Catalog listener error:", err);
+            setDbStatus("error", `שגיאת הרשאות / סנכרון (${state.catalogCollectionName})`);
+            settleOnce(false);
+          }
+        );
+      });
     }
 
     // ==================== TAB 1: SHOPPING LIST DOM STABILITY & VIEW TRANSITIONS ====================
@@ -3742,27 +3990,36 @@
       } catch (err) {
         console.error("Bulk Firestore write failed:", err);
         state.pendingBulkRetryFn = () => persistBulkCatalogRecords(records);
-        dom.bulkImportTitle.textContent = "שמירת הייבוא נכשלה";
+        dom.bulkImportTitle.textContent = "שמירת הייבוא במסד הנתונים נכשלה";
         dom.bulkImportStatusText.textContent =
-          err?.message || "הקובץ נקרא בהצלחה אך השמירה ב-Firebase נכשלה. ניתן לנסות שוב כעת.";
+          err?.message || "הקובץ נקרא בהצלחה, אך השמירה ב-Firebase נכשלה. ניתן לנסות שוב.";
         dom.bulkImportFormatHelp.classList.add("hidden");
         dom.bulkImportRetryBtn.classList.remove("hidden");
         openModalDialog(dom.bulkImportModal);
       }
     }
 
-    // ==================== FIREBASE CONFIG EDIT & RESET <dialog> ====================
+    // ==================== FIREBASE CONFIG & COLLECTIONS EDIT / RESET <dialog> ====================
 
     function refreshFirebaseModalUi() {
+      dom.shoppingCollectionInput.value = state.shoppingCollectionName;
+      dom.catalogCollectionInput.value = state.catalogCollectionName;
+      dom.activeShoppingColLabel.textContent = state.shoppingCollectionName;
+      dom.activeCatalogColLabel.textContent = state.catalogCollectionName;
+
       dom.fbConfigTextarea.value = JSON.stringify(state.activeConfig, null, 2);
       dom.fbSetupErrorMsg.classList.add("hidden");
+      dom.fbProjectConfigDetails.open = Boolean(state.usingCustomConfig);
 
-      if (state.usingCustomConfig) {
+      if (state.usingCustomConfig || state.usingCustomCollections) {
         dom.fbConfigModeBadge.className = "config-mode-badge mode-custom";
-        dom.fbConfigModeBadge.textContent = `פעיל כעת: הגדרות מותאמות אישית (${state.activeConfig.projectId})`;
+        const parts = [];
+        if (state.usingCustomCollections) parts.push("שמות Collection מותאמים");
+        if (state.usingCustomConfig) parts.push(`פרויקט ${state.activeConfig.projectId}`);
+        dom.fbConfigModeBadge.textContent = `פעיל כעת: ${parts.join(" · ")}`;
       } else {
         dom.fbConfigModeBadge.className = "config-mode-badge mode-default";
-        dom.fbConfigModeBadge.textContent = `פעיל כעת: הגדרות ברירת המחדל המובנות (${DEFAULT_FIREBASE_CONFIG.projectId})`;
+        dom.fbConfigModeBadge.textContent = `פעיל כעת: ברירת מחדל (${DEFAULT_FIREBASE_CONFIG.projectId})`;
       }
     }
 
@@ -3834,29 +4091,39 @@
       });
 
       dom.shoppingItemForm.addEventListener("submit", submitShoppingItemForm);
-      dom.shoppingFormRetryBtn.addEventListener("click", () => submitShoppingItemForm(null));
+      dom.shoppingFormRetryBtn.addEventListener("click", () => submitShoppingItemForm());
 
-      // Catalog Form Dialog
+      dom.shoppingFormModal.addEventListener("click", (event) => {
+        if (
+          event.target !== dom.itemNameInput &&
+          !dom.catalogSuggestionsBox.contains(event.target)
+        ) {
+          hideAutocompleteListbox();
+        }
+      });
+
+      // Catalog Form & Filter Listeners
       dom.openAddCatalogProductBtn.addEventListener("click", openAddCatalogModal);
       dom.closeCatalogFormBtn.addEventListener("click", closeCatalogModal);
       attachDialogLightDismissFallback(dom.catalogFormModal, closeCatalogModal);
+
       dom.catalogNameInput.addEventListener("input", () => {
         dom.catalogDuplicateMsg.classList.add("hidden");
       });
       dom.catalogProductForm.addEventListener("submit", submitCatalogProductForm);
-      dom.catalogFormRetryBtn.addEventListener("click", () => submitCatalogProductForm(null));
+      dom.catalogFormRetryBtn.addEventListener("click", () => submitCatalogProductForm());
 
-      // Catalog Filter & Bulk Upload
-      dom.catalogFilterInput.addEventListener("input", (e) => {
-        state.catalogFilterQuery = e.target.value || "";
+      dom.catalogFilterInput.addEventListener("input", () => {
+        state.catalogFilterQuery = dom.catalogFilterInput.value;
         renderCatalogView();
       });
+
+      // Bulk JSON / YAML Upload Listeners
       dom.openBulkUploadBtn.addEventListener("click", () => dom.bulkFileInput.click());
-      dom.bulkFileInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
+      dom.bulkFileInput.addEventListener("change", (event) => {
+        const file = event.target.files?.[0];
         if (file) handleBulkFileSelected(file);
       });
-
       dom.bulkImportCloseBtn.addEventListener("click", () => closeModalDialog(dom.bulkImportModal));
       dom.bulkImportTopCloseBtn.addEventListener("click", () => closeModalDialog(dom.bulkImportModal));
       attachDialogLightDismissFallback(dom.bulkImportModal);
@@ -3867,7 +4134,7 @@
         }
       });
 
-      // Confirm Delete Dialog
+      // Confirm Delete Dialog Listeners
       dom.confirmDeleteYesBtn.addEventListener("click", executeConfirmedDelete);
       dom.confirmDeleteCancelBtn.addEventListener("click", () => {
         state.pendingDeleteAction = null;
@@ -3878,7 +4145,7 @@
         closeModalDialog(dom.confirmDeleteModal);
       });
 
-      // Firebase Config Edit & Reset Dialog
+      // Firebase Config & Collections Edit / Reset Dialog
       dom.openFirebaseConfigBtn.addEventListener("click", () => {
         refreshFirebaseModalUi();
         openModalDialog(dom.firebaseSetupModal);
@@ -3889,30 +4156,67 @@
       dom.saveFirebaseSetupBtn.addEventListener("click", async () => {
         dom.fbSetupErrorMsg.classList.add("hidden");
         try {
+          const nextShoppingCol = validateAndResolveCollectionName(
+            dom.shoppingCollectionInput.value,
+            DEFAULT_SHOPPING_COLLECTION,
+            "שם Collection לרשימת הקניות"
+          );
+          const nextCatalogCol = validateAndResolveCollectionName(
+            dom.catalogCollectionInput.value,
+            DEFAULT_CATALOG_COLLECTION,
+            "שם Collection לקטלוג המוצרים"
+          );
+
+          if (nextShoppingCol === nextCatalogCol) {
+            throw new Error("שם ה-Collection של רשימת הקניות ושם ה-Collection של הקטלוג חייבים להיות שונים זה מזה.");
+          }
+
           const parsedCfg = parseFirebaseConfigInput(dom.fbConfigTextarea.value);
           if (!parsedCfg || !parsedCfg.projectId || !parsedCfg.apiKey) {
+            dom.fbProjectConfigDetails.open = true;
             throw new Error("נא להדביק אובייקט firebaseConfig תקין הכולל projectId ו-apiKey.");
           }
 
-          const isSameAsDefault =
+          const isSameConfigAsDefault =
             parsedCfg.projectId === DEFAULT_FIREBASE_CONFIG.projectId &&
             parsedCfg.apiKey === DEFAULT_FIREBASE_CONFIG.apiKey &&
             parsedCfg.appId === DEFAULT_FIREBASE_CONFIG.appId;
 
+          const isSameCollectionsAsDefault =
+            nextShoppingCol === DEFAULT_SHOPPING_COLLECTION &&
+            nextCatalogCol === DEFAULT_CATALOG_COLLECTION;
+
           if (window.localStorage) {
-            if (isSameAsDefault) {
+            if (isSameConfigAsDefault) {
               window.localStorage.removeItem(CUSTOM_CONFIG_STORAGE_KEY);
             } else {
               window.localStorage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(parsedCfg));
             }
+
+            if (isSameCollectionsAsDefault) {
+              window.localStorage.removeItem(CUSTOM_COLLECTIONS_STORAGE_KEY);
+            } else {
+              window.localStorage.setItem(
+                CUSTOM_COLLECTIONS_STORAGE_KEY,
+                JSON.stringify({ shopping: nextShoppingCol, catalog: nextCatalogCol })
+              );
+            }
           }
 
+          dom.saveFirebaseSetupBtn.disabled = true;
+          dom.saveFirebaseSetupBtn.textContent = "מתחבר...";
           closeModalDialog(dom.firebaseSetupModal);
-          await connectToFirebase();
-          showSaveConfirmation("הגדרות מסד הנתונים נשמרו");
+
+          const connectedOk = await connectToFirebase();
+          if (connectedOk) {
+            showSaveConfirmation(`מחובר ל-${state.shoppingCollectionName}`);
+          }
         } catch (err) {
-          dom.fbSetupErrorMsg.textContent = err?.message || "קונפיגורציית Firebase לא תקינה.";
+          dom.fbSetupErrorMsg.textContent = err?.message || "הגדרות מסד הנתונים אינן תקינות.";
           dom.fbSetupErrorMsg.classList.remove("hidden");
+        } finally {
+          dom.saveFirebaseSetupBtn.disabled = false;
+          dom.saveFirebaseSetupBtn.textContent = "שמור והתחבר";
         }
       });
 
@@ -3921,13 +4225,20 @@
         try {
           if (window.localStorage) {
             window.localStorage.removeItem(CUSTOM_CONFIG_STORAGE_KEY);
+            window.localStorage.removeItem(CUSTOM_COLLECTIONS_STORAGE_KEY);
           }
+          dom.resetFirebaseDefaultBtn.disabled = true;
           closeModalDialog(dom.firebaseSetupModal);
-          await connectToFirebase();
-          showSaveConfirmation("שוחזר להגדרות ברירת המחדל");
+
+          const connectedOk = await connectToFirebase();
+          if (connectedOk) {
+            showSaveConfirmation("שוחזר להגדרות ברירת המחדל");
+          }
         } catch (err) {
           dom.fbSetupErrorMsg.textContent = err?.message || "שגיאה בשחזור לברירת המחדל.";
           dom.fbSetupErrorMsg.classList.remove("hidden");
+        } finally {
+          dom.resetFirebaseDefaultBtn.disabled = false;
         }
       });
     }
