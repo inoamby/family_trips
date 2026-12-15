@@ -6,12 +6,11 @@
   <meta name="color-scheme" content="light dark" />
   <title>ניהול קניות בסופר</title>
 
-  <!-- Google Fonts: Heebo & Rubik for modern Israeli typography -->
+  <!-- Google Fonts: Heebo & Rubik for crisp Hebrew typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Modern Web Guidance Production CSS (Zero external CSS CDN warnings) -->
   <style>
     :root {
       color-scheme: light dark;
@@ -34,7 +33,7 @@
       --border-subtle: light-dark(oklch(0.91 0.01 245), oklch(0.3 0.018 252));
       --border-strong: light-dark(oklch(0.84 0.014 245), oklch(0.37 0.02 252));
 
-      /* Fresh Emerald Accent (Shopping List) */
+      /* Fresh Emerald Accent (Shopping List & Add-to-Cart) */
       --emerald-accent: light-dark(oklch(0.59 0.165 156), oklch(0.68 0.165 156));
       --emerald-hover: light-dark(oklch(0.53 0.16 156), oklch(0.73 0.16 156));
       --emerald-on: light-dark(oklch(0.99 0 0), oklch(0.14 0.03 156));
@@ -72,11 +71,10 @@
         0 12px 30px -4px oklch(0 0 0 / 0.52)
       );
       --shadow-sheet: light-dark(
-        0 -12px 42px oklch(0.18 0.02 252 / 0.22),
-        0 -14px 46px oklch(0 0 0 / 0.65)
+        0 14px 42px oklch(0.18 0.02 252 / 0.24),
+        0 16px 46px oklch(0 0 0 / 0.68)
       );
 
-      /* Native Browser Controls */
       accent-color: var(--emerald-accent);
       scrollbar-width: thin;
       scrollbar-color: var(--border-strong) transparent;
@@ -108,11 +106,9 @@
       text-wrap: balance;
     }
 
-    p {
-      text-wrap: pretty;
-    }
+    p { text-wrap: pretty; }
 
-    button, input, textarea {
+    button, input, textarea, select {
       font: inherit;
       color: inherit;
     }
@@ -134,13 +130,8 @@
       outline-offset: 2px;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
+    .hidden { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
 
     /* ==================== TOP COMPACT HEADER ==================== */
     .app-header {
@@ -253,12 +244,8 @@
       background-color: var(--bg-subtle);
       border-color: var(--border-strong);
     }
-    .header-pill-btn:active {
-      transform: scale(0.96);
-    }
-    .theme-btn {
-      padding-inline: 0;
-    }
+    .header-pill-btn:active { transform: scale(0.96); }
+    .theme-btn { padding-inline: 0; }
 
     /* ==================== GLOBAL RETRY ERROR BANNER ==================== */
     .error-banner {
@@ -511,7 +498,6 @@
         box-shadow 0.2s ease;
     }
 
-    /* Reactive CSS :has() state styling without needing extra JS classes */
     .shopping-row:has(.row-checkbox:checked),
     .shopping-row[data-checked="true"] {
       background-color: color-mix(in oklch, var(--bg-surface) 60%, var(--bg-app));
@@ -552,9 +538,7 @@
       transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
       flex-shrink: 0;
     }
-    .row-checkbox:active {
-      transform: scale(0.9);
-    }
+    .row-checkbox:active { transform: scale(0.9); }
     .row-checkbox:checked {
       background-color: var(--emerald-accent);
       border-color: var(--emerald-accent);
@@ -563,9 +547,6 @@
       content: "";
       inline-size: 0.72rem;
       block-size: 0.44rem;
-      border-inline-start: 2.5px solid #ffffff;
-      border-block-end: 2.5px solid #ffffff;
-      /* Logical RTL-safe checkmark rotation */
       border-left: 2.5px solid #ffffff;
       border-bottom: 2.5px solid #ffffff;
       border-right: none;
@@ -600,12 +581,8 @@
       user-select: none;
       transition: background-color 0.14s ease, transform 0.1s ease;
     }
-    .row-qty-btn:hover {
-      background-color: var(--bg-surface);
-    }
-    .row-qty-btn:active {
-      transform: scale(0.9);
-    }
+    .row-qty-btn:hover { background-color: var(--bg-surface); }
+    .row-qty-btn:active { transform: scale(0.9); }
     .row-qty-plus { color: var(--emerald-text); }
     .row-qty-minus { color: var(--text-secondary); }
 
@@ -661,7 +638,7 @@
     .row-actions {
       display: flex;
       align-items: center;
-      gap: 0.12rem;
+      gap: 0.15rem;
       flex-shrink: 0;
     }
     .icon-action-btn {
@@ -688,7 +665,6 @@
       background-color: var(--rose-soft);
     }
 
-    /* Container Queries for Narrow vs Roomy Shopping List Viewports */
     @container shopping-list (max-width: 375px) {
       .shopping-row {
         flex-wrap: wrap;
@@ -716,10 +692,68 @@
       }
     }
 
-    /* ==================== TAB 2: CATALOG & COLLAPSIBLE <details> ==================== */
+    /* ==================== TAB 2: CATALOG CONTROLS, PICKLIST & ADD-TO-CART ==================== */
+    .catalog-controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-block-end: 0.95rem;
+    }
+
+    /* Category Picklist Bar at Top of Catalog */
+    .category-picklist-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .category-picklist-icon {
+      position: absolute;
+      inset-inline-start: 0.9rem;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      color: var(--indigo-accent);
+      pointer-events: none;
+    }
+
+    .category-picklist-chevron {
+      position: absolute;
+      inset-inline-end: 0.9rem;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .category-picklist-select {
+      appearance: none;
+      -webkit-appearance: none;
+      inline-size: 100%;
+      min-block-size: 48px;
+      padding-block: 0.65rem;
+      padding-inline-start: 2.55rem;
+      padding-inline-end: 2.4rem;
+      border-radius: 1rem;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--indigo-soft-border);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .category-picklist-select:hover {
+      border-color: var(--indigo-accent);
+    }
+    .category-picklist-select:focus {
+      border-color: var(--indigo-accent);
+      box-shadow: 0 0 0 3px color-mix(in oklch, var(--indigo-accent) 20%, transparent);
+    }
+
     .search-box-wrap {
       position: relative;
-      margin-block-end: 0.9rem;
     }
     .search-input {
       inline-size: 100%;
@@ -803,7 +837,6 @@
       transform: rotate(90deg);
     }
 
-    /* Smooth modern <details> content height interpolation */
     details.category-card::details-content {
       transition: block-size 0.24s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.2s ease, content-visibility 0.24s allow-discrete;
       block-size: 0;
@@ -841,23 +874,74 @@
     }
 
     .catalog-product-row {
-      padding-block: 0.5rem;
-      padding-inline: 1rem;
+      padding-block: 0.55rem;
+      padding-inline: 0.85rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: 0.55rem;
       border-block-start: 1px solid var(--border-subtle);
     }
     .catalog-product-row:first-child {
       border-block-start: none;
     }
+
+    .catalog-product-start {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    /* One-Tap Add-to-Cart Button in Catalog */
+    .btn-add-to-cart {
+      min-inline-size: 2.65rem;
+      min-block-size: 2.65rem;
+      border-radius: 0.82rem;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-soft-border);
+      color: var(--emerald-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-add-to-cart:hover {
+      background-color: var(--emerald-accent);
+      border-color: var(--emerald-accent);
+      color: var(--emerald-on);
+    }
+    .btn-add-to-cart:active {
+      transform: scale(0.92);
+    }
+
+    .catalog-product-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.5rem;
+      min-inline-size: 0;
+    }
+
     .catalog-product-name {
-      font-size: 0.92rem;
+      font-size: 0.93rem;
       font-weight: 600;
       color: var(--text-main);
       word-break: break-word;
-      flex: 1;
+    }
+
+    .in-cart-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding-block: 0.08rem;
+      padding-inline: 0.48rem;
+      border-radius: 9999px;
+      background-color: var(--emerald-soft);
+      color: var(--emerald-text);
+      border: 1px solid var(--emerald-soft-border);
+      white-space: nowrap;
     }
 
     /* ==================== THUMB FLOATING ACTION BAR ==================== */
@@ -980,9 +1064,7 @@
       color: var(--text-secondary);
       transition: color 0.18s ease, background-color 0.18s ease;
     }
-    .nav-tab-btn:hover {
-      color: var(--text-main);
-    }
+    .nav-tab-btn:hover { color: var(--text-main); }
     .nav-tab-btn.active-shopping {
       font-weight: 800;
       color: var(--emerald-text);
@@ -994,11 +1076,8 @@
       background-color: var(--indigo-soft);
     }
 
-    .nav-active-pill {
-      display: none;
-    }
+    .nav-active-pill { display: none; }
 
-    /* CSS Anchor Positioning progressive enhancement for sliding active tab indicator */
     @supports (anchor-name: --active-tab) {
       .nav-tab-btn.active-shopping,
       .nav-tab-btn.active-catalog {
@@ -1026,19 +1105,57 @@
       }
     }
 
-    /* ==================== NATIVE TOP-LAYER <dialog> SHEETS & @starting-style ==================== */
+    /* ==================== NATIVE TOP-LAYER <dialog> MODALS ==================== */
     dialog.app-dialog {
       border: none;
       background-color: var(--bg-surface-elevated);
       color: var(--text-main);
       padding: 0;
       max-inline-size: 100%;
-      max-block-size: 92dvh;
+      max-block-size: 90dvh;
       overflow-y: auto;
       box-shadow: var(--shadow-sheet);
     }
 
-    /* Bottom-sheet layout on mobile */
+    /*
+     * TOP-ANCHORED FORM DIALOG ON MOBILE (Anti-Keyboard-Jump Solution):
+     * Anchoring the form card near the top of the screen ensures that opening or closing
+     * the virtual keyboard NEVER shifts the dialog's vertical position under the user's thumb!
+     */
+    dialog.top-form-dialog {
+      position: fixed;
+      inset-block-start: max(0.65rem, env(safe-area-inset-top, 0px));
+      inset-block-end: auto;
+      inset-inline: 0;
+      margin-inline: auto;
+      margin-block: 0;
+      inline-size: calc(100% - 1.1rem);
+      max-inline-size: 33rem;
+      border-radius: 1.45rem;
+      border: 1px solid var(--border-subtle);
+
+      opacity: 0;
+      transform: translateY(-1rem) scale(0.98);
+      transition:
+        transform 0.24s cubic-bezier(0.2, 0.9, 0.2, 1),
+        opacity 0.2s ease,
+        overlay 0.24s allow-discrete,
+        display 0.24s allow-discrete;
+    }
+
+    dialog.top-form-dialog[open] {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+      dialog.top-form-dialog[open] {
+        opacity: 0;
+        transform: translateY(-1rem) scale(0.98);
+      }
+    }
+
+    /* Bottom-sheet layout for non-keyboard utility sheets (Firebase Settings / Bulk Import) */
     dialog.sheet-dialog {
       position: fixed;
       inset-block-start: auto;
@@ -1073,8 +1190,8 @@
       }
     }
 
-    /* Centered card on wide desktop viewports */
     @media (min-width: 640px) {
+      dialog.top-form-dialog,
       dialog.sheet-dialog {
         inset-block: 0;
         margin: auto;
@@ -1084,10 +1201,12 @@
         box-shadow: var(--shadow-float);
         transform: translateY(1.25rem) scale(0.97);
       }
+      dialog.top-form-dialog[open],
       dialog.sheet-dialog[open] {
         transform: translateY(0) scale(1);
       }
       @starting-style {
+        dialog.top-form-dialog[open],
         dialog.sheet-dialog[open] {
           opacity: 0;
           transform: translateY(1.25rem) scale(0.97);
@@ -1098,7 +1217,7 @@
       }
     }
 
-    /* Alert / Confirmation centered dialog */
+    /* Centered confirmation dialog */
     dialog.card-dialog {
       position: fixed;
       inset: 0;
@@ -1142,20 +1261,20 @@
         display 0.28s allow-discrete;
     }
 
-    dialog.app-dialog[open]::backdrop {
-      opacity: 1;
-    }
+    dialog.app-dialog[open]::backdrop { opacity: 1; }
 
     @starting-style {
-      dialog.app-dialog[open]::backdrop {
-        opacity: 0;
-      }
+      dialog.app-dialog[open]::backdrop { opacity: 0; }
     }
 
     .dialog-body {
       padding-block-start: 1rem;
+      padding-block-end: 1.25rem;
+      padding-inline: 1.15rem;
+    }
+
+    dialog.sheet-dialog .dialog-body {
       padding-block-end: calc(env(safe-area-inset-bottom, 0px) + 1.4rem);
-      padding-inline: 1.25rem;
     }
 
     .sheet-handle {
@@ -1171,11 +1290,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-block-end: 1rem;
+      margin-block-end: 0.85rem;
       gap: 0.5rem;
     }
     .sheet-title {
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--text-main);
     }
@@ -1200,33 +1319,31 @@
     .form-stack {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 0.85rem;
     }
     .field-group {
       position: relative;
     }
     .field-label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--text-main);
-      margin-block-end: 0.38rem;
+      margin-block-end: 0.32rem;
     }
     .field-hint {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 400;
       color: var(--text-muted);
     }
-    .required-star {
-      color: var(--rose-accent);
-    }
+    .required-star { color: var(--rose-accent); }
 
     .text-input {
       inline-size: 100%;
-      min-block-size: 50px;
-      padding-block: 0.75rem;
-      padding-inline: 1rem;
-      border-radius: 1rem;
+      min-block-size: 48px;
+      padding-block: 0.65rem;
+      padding-inline: 0.95rem;
+      border-radius: 0.95rem;
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-strong);
       font-size: 1rem;
@@ -1248,11 +1365,10 @@
       box-shadow: 0 0 0 3px color-mix(in oklch, var(--indigo-accent) 20%, transparent);
     }
 
-    /* Auto-growing note textarea using modern field-sizing: content */
     textarea.note-textarea {
       field-sizing: content;
-      min-block-size: 50px;
-      max-block-size: 8.5rem;
+      min-block-size: 48px;
+      max-block-size: 7rem;
       resize: vertical;
       line-height: 1.45;
     }
@@ -1261,33 +1377,33 @@
       anchor-name: --item-input-anchor;
     }
 
-    /* Live Catalog Autocomplete Listbox (Fallback + CSS Anchor Positioning) */
+    /* Live Catalog Autocomplete Listbox */
     .suggestions-dropdown {
-      margin-block-start: 0.4rem;
+      position: absolute;
+      inset-block-start: calc(100% + 0.3rem);
+      inset-inline: 0;
       background-color: var(--bg-surface-elevated);
       border-radius: 1rem;
       border: 1px solid var(--border-strong);
       box-shadow: var(--shadow-float);
-      max-block-size: 12.5rem;
+      max-block-size: 11.5rem;
       overflow-y: auto;
-      z-index: 30;
+      z-index: 40;
     }
 
     @supports (anchor-name: --item-input-anchor) {
       .suggestions-dropdown {
-        position: absolute;
         position-anchor: --item-input-anchor;
-        inset-block-start: calc(anchor(bottom) + 0.35rem);
+        inset-block-start: calc(anchor(bottom) + 0.3rem);
         inset-inline-start: 0;
         inset-inline-end: 0;
-        margin-block-start: 0;
       }
     }
 
     .suggestion-item-btn {
       inline-size: 100%;
       min-block-size: 46px;
-      padding-block: 0.6rem;
+      padding-block: 0.55rem;
       padding-inline: 0.9rem;
       text-align: start;
       display: flex;
@@ -1342,8 +1458,8 @@
     }
     .qty-step-btn-plus {
       min-inline-size: 52px;
-      min-block-size: 50px;
-      border-radius: 1rem;
+      min-block-size: 48px;
+      border-radius: 0.95rem;
       background-color: var(--emerald-soft);
       border: 1px solid var(--emerald-soft-border);
       color: var(--emerald-text);
@@ -1360,8 +1476,8 @@
 
     .qty-step-btn-minus {
       min-inline-size: 52px;
-      min-block-size: 50px;
-      border-radius: 1rem;
+      min-block-size: 48px;
+      border-radius: 0.95rem;
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-strong);
       color: var(--text-main);
@@ -1388,13 +1504,13 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.4rem;
-      margin-block-start: 0.6rem;
+      margin-block-start: 0.55rem;
     }
     .cat-chip {
-      min-block-size: 36px;
-      padding-block: 0.25rem;
-      padding-inline: 0.78rem;
-      border-radius: 0.78rem;
+      min-block-size: 34px;
+      padding-block: 0.22rem;
+      padding-inline: 0.75rem;
+      border-radius: 0.75rem;
       font-size: 0.78rem;
       font-weight: 600;
       transition: transform 0.1s ease, filter 0.15s ease;
@@ -1416,7 +1532,7 @@
       border-radius: 1rem;
       background-color: var(--rose-soft);
       border: 1px solid var(--rose-border);
-      padding: 0.85rem;
+      padding: 0.8rem;
     }
     .form-error-inner {
       display: flex;
@@ -1445,7 +1561,7 @@
 
     .btn-submit-emerald {
       inline-size: 100%;
-      min-block-size: 54px;
+      min-block-size: 52px;
       border-radius: 1rem;
       background-color: var(--emerald-accent);
       color: var(--emerald-on);
@@ -1462,7 +1578,7 @@
 
     .btn-submit-indigo {
       inline-size: 100%;
-      min-block-size: 54px;
+      min-block-size: 52px;
       border-radius: 1rem;
       background-color: var(--indigo-accent);
       color: var(--indigo-on);
@@ -1545,7 +1661,6 @@
       border: 1px solid var(--indigo-soft-border);
     }
 
-    /* Active Collections Info Strip & Collapsible Advanced Config */
     .collections-info-strip {
       display: flex;
       flex-wrap: wrap;
@@ -1601,18 +1716,12 @@
       color: var(--text-main);
       background-color: var(--bg-subtle);
     }
-    details.advanced-fb-details > summary::-webkit-details-marker {
-      display: none;
-    }
+    details.advanced-fb-details > summary::-webkit-details-marker { display: none; }
     details.advanced-fb-details[open] > summary {
       border-block-end: 1px solid var(--border-subtle);
     }
-    details.advanced-fb-details .details-body {
-      padding: 0.85rem;
-    }
-    details.advanced-fb-details:not([open]) .category-chevron {
-      transform: rotate(90deg);
-    }
+    details.advanced-fb-details .details-body { padding: 0.85rem; }
+    details.advanced-fb-details:not([open]) .category-chevron { transform: rotate(90deg); }
 
     .code-help-box {
       background-color: var(--bg-subtle);
@@ -1699,7 +1808,7 @@
     </div>
   </header>
 
-  <!-- Global Error Retry Banner (For inline actions like checking/stepping quantity) -->
+  <!-- Global Error Retry Banner (For inline actions like checking/stepping quantity/add-to-cart) -->
   <div id="globalErrorBanner" class="error-banner hidden" role="alert">
     <div class="container-lg error-banner-inner">
       <div id="globalErrorText" class="error-banner-text">
@@ -1716,7 +1825,7 @@
     </div>
   </div>
 
-  <!-- Top-Layer Native Popover API Toast (Renders cleanly even above open <dialog> modals) -->
+  <!-- Top-Layer Native Popover API Toast (Renders cleanly above all layers) -->
   <div id="saveToast" popover="manual" class="toast-popover" role="status" aria-live="polite">
     <div class="toast-pill">
       <span class="toast-check" aria-hidden="true">✓</span>
@@ -1781,18 +1890,38 @@
         </div>
       </div>
 
-      <!-- Quick Filter inside Catalog -->
-      <div class="search-box-wrap">
-        <input
-          id="catalogFilterInput"
-          type="search"
-          aria-label="סינון מהיר בקטלוג לפי שם או קטגוריה"
-          placeholder="סינון מהיר בקטלוג לפי שם או קטגוריה..."
-          class="search-input"
-        />
-        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-        </svg>
+      <!-- Category Picklist + Text Search Bar -->
+      <div class="catalog-controls-stack">
+        <!-- Category Picklist: Select a category to view ONLY items in that category -->
+        <div class="category-picklist-wrap">
+          <svg class="category-picklist-icon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+          </svg>
+          <select
+            id="catalogCategorySelect"
+            aria-label="סינון קטלוג לפי קטגוריה"
+            class="category-picklist-select"
+          >
+            <option value="__ALL__">כל הקטגוריות</option>
+          </select>
+          <svg class="category-picklist-chevron" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </div>
+
+        <!-- Quick Text Search inside Catalog -->
+        <div class="search-box-wrap">
+          <input
+            id="catalogFilterInput"
+            type="search"
+            aria-label="חיפוש מוצר בקטלוג"
+            placeholder="חיפוש מוצר בקטלוג..."
+            class="search-input"
+          />
+          <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </div>
       </div>
 
       <!-- Empty State for Product Catalog -->
@@ -1804,7 +1933,7 @@
         </div>
         <h2 class="empty-title">קטלוג המוצרים ריק</h2>
         <p class="empty-desc">
-          הוסף מוצרים ידנית או העלה קובץ <strong>JSON / YAML</strong> כדי לקבל הצעות אוטומטיות בעת בניית רשימת הקניות.
+          הוסף מוצרים ידנית או העלה קובץ <strong>JSON / YAML</strong> כדי לקבל הצעות אוטומטיות ולהוסיף פריטים לעגלה בלחיצה.
         </p>
       </div>
 
@@ -1883,16 +2012,14 @@
     </div>
   </nav>
 
-  <!-- ==================== NATIVE <dialog> 1: הוספת / עריכת פריט ברשימת קניות ==================== -->
+  <!-- ==================== NATIVE <dialog> 1: הוספת / עריכת פריט (TOP-ANCHORED ON MOBILE) ==================== -->
   <dialog
     id="shoppingFormModal"
-    closedby="any"
+    closedby="closerequest"
     aria-labelledby="shoppingFormTitle"
-    class="app-dialog sheet-dialog"
+    class="app-dialog top-form-dialog"
   >
     <div class="dialog-body">
-      <div class="sheet-handle" aria-hidden="true"></div>
-
       <div class="sheet-header">
         <h2 id="shoppingFormTitle" class="sheet-title">הוספת פריט לרשימה</h2>
         <button id="closeShoppingFormBtn" type="button" class="close-x-btn" aria-label="סגור טופס">✕</button>
@@ -1918,7 +2045,7 @@
           />
           <p id="itemNameValidationMsg" class="validation-msg hidden" role="alert">נא להזין את שם הפריט.</p>
 
-          <!-- Live Suggestions Listbox anchored via --item-input-anchor -->
+          <!-- Live Suggestions Listbox -->
           <div
             id="catalogSuggestionsBox"
             role="listbox"
@@ -1950,7 +2077,7 @@
           </div>
         </div>
 
-        <!-- Field 3: הערה (Optional free text with field-sizing: content) -->
+        <!-- Field 3: הערה (Optional free text) -->
         <div class="field-group">
           <label for="itemNoteInput" class="field-label">
             הערה <span class="field-hint">(אופציונלי)</span>
@@ -1982,16 +2109,14 @@
     </div>
   </dialog>
 
-  <!-- ==================== NATIVE <dialog> 2: הוספת / עריכת מוצר בקטלוג ==================== -->
+  <!-- ==================== NATIVE <dialog> 2: הוספת / עריכת מוצר בקטלוג (TOP-ANCHORED ON MOBILE) ==================== -->
   <dialog
     id="catalogFormModal"
-    closedby="any"
+    closedby="closerequest"
     aria-labelledby="catalogFormTitle"
-    class="app-dialog sheet-dialog"
+    class="app-dialog top-form-dialog"
   >
     <div class="dialog-body">
-      <div class="sheet-handle" aria-hidden="true"></div>
-
       <div class="sheet-header">
         <h2 id="catalogFormTitle" class="sheet-title">הוספת מוצר לקטלוג</h2>
         <button id="closeCatalogFormBtn" type="button" class="close-x-btn" aria-label="סגור טופס">✕</button>
@@ -2236,6 +2361,7 @@
     const DEFAULT_SHOPPING_COLLECTION = "grocery_shopping_list";
     const DEFAULT_CATALOG_COLLECTION = "grocery_product_catalog";
     const UNCATEGORIZED_LABEL = "ללא קטגוריה";
+    const ALL_CATEGORIES_VALUE = "__ALL__";
     const WRITE_TIMEOUT_MS = 10000;
 
     // ==================== APPLICATION STATE (Starts completely empty) ====================
@@ -2245,9 +2371,10 @@
       shoppingItems: new Map(),   // permanentId -> { id, name, quantity, note, checked, createdAt }
       catalogProducts: new Map(), // permanentId -> { id, name, category, normalizedName, updatedAt }
       collapsedCategories: new Set(),
+      selectedCatalogCategory: ALL_CATEGORIES_VALUE,
+      catalogFilterQuery: "",
       editingShoppingId: null,
       editingCatalogId: null,
-      catalogFilterQuery: "",
       activeSuggestionIdx: -1,
       firebaseApp: null,
       db: null,
@@ -2302,6 +2429,7 @@
       purchasedDivider: document.getElementById("purchasedDivider"),
 
       catalogCountBadge: document.getElementById("catalogCountBadge"),
+      catalogCategorySelect: document.getElementById("catalogCategorySelect"),
       catalogFilterInput: document.getElementById("catalogFilterInput"),
       catalogEmptyState: document.getElementById("catalogEmptyState"),
       catalogCategoriesContainer: document.getElementById("catalogCategoriesContainer"),
@@ -2377,9 +2505,6 @@
         ? window.matchMedia("(prefers-reduced-motion: reduce)")
         : { matches: false };
 
-    /**
-     * Wraps DOM mutations in View Transitions API when supported & motion is allowed.
-     */
     function runWithViewTransition(mutationFn) {
       if (
         typeof document.startViewTransition === "function" &&
@@ -2397,9 +2522,6 @@
       }
     }
 
-    /**
-     * Yields back to main thread during heavy loops to protect INP responsiveness.
-     */
     async function yieldToMainThread() {
       if (typeof globalThis.scheduler?.yield === "function") {
         await globalThis.scheduler.yield();
@@ -2408,9 +2530,6 @@
       }
     }
 
-    /**
-     * Opens a native top-layer `<dialog>` modal with `.showModal()`.
-     */
     function openModalDialog(dialogEl) {
       if (!dialogEl) return;
       if (typeof dialogEl.showModal === "function") {
@@ -2420,9 +2539,6 @@
       }
     }
 
-    /**
-     * Closes a native `<dialog>` safely.
-     */
     function closeModalDialog(dialogEl) {
       if (!dialogEl) return;
       if (typeof dialogEl.close === "function") {
@@ -2432,9 +2548,6 @@
       }
     }
 
-    /**
-     * Backdrop light-dismiss fallback for browsers that do not yet implement `closedby="any"`.
-     */
     function attachDialogLightDismissFallback(dialogEl, onDismiss) {
       if (!dialogEl) return;
       dialogEl.addEventListener("click", (event) => {
@@ -2448,9 +2561,6 @@
       });
     }
 
-    /**
-     * Produces a safe CSS `<custom-ident>` for `viewTransitionName` per persistent row.
-     */
     function toSafeViewTransitionName(rawId) {
       return "item-" + String(rawId || "").replace(/[^a-zA-Z0-9_-]/g, "_");
     }
@@ -2521,7 +2631,7 @@
 
     /**
      * Quantity stepper (+1 / -1) preserving any unit suffix (e.g. "2 ק"ג" -> "3 ק"ג")
-     * and stopping cleanly at 1 when pressing minus (never drops to 0 or negative).
+     * and stopping cleanly at 1 when pressing minus.
      */
     function stepQuantityValue(currentRaw, delta) {
       const trimmed = String(currentRaw || "").trim();
@@ -2775,11 +2885,6 @@
       return null;
     }
 
-    /**
-     * Validates and resolves a Firestore root collection ID.
-     * - Trims whitespace; if empty, falls back to `defaultName`.
-     * - Rejects `/` slashes, `.` or `..`, and reserved `__*__` names with clear Hebrew errors.
-     */
     function validateAndResolveCollectionName(rawInput, defaultName, fieldHebrewLabel) {
       const trimmed = String(rawInput ?? "").trim();
       if (!trimmed) {
@@ -2857,6 +2962,7 @@
       refreshShoppingListLayoutAndOrders();
 
       state.catalogProducts.clear();
+      state.selectedCatalogCategory = ALL_CATEGORIES_VALUE;
       renderCatalogView();
       if (dom.shoppingFormModal.open) {
         updateAutocompleteSuggestions();
@@ -2868,7 +2974,6 @@
       try {
         setDbStatus("connecting", "מתחבר ל-Firebase...");
 
-        // Immediately detach previous listeners and clear UI so old collection items never linger
         if (state.unsubShopping) {
           state.unsubShopping();
           state.unsubShopping = null;
@@ -2991,6 +3096,11 @@
               applyChanges();
             } else {
               runWithViewTransition(applyChanges);
+            }
+
+            // Keep "ברשימה" badges in catalog synchronized with current unpurchased shopping items
+            if (state.catalogProducts.size > 0) {
+              renderCatalogView();
             }
           },
           (err) => {
@@ -3218,7 +3328,6 @@
 
       const entry = shoppingRowDomMap.get(rowId);
 
-      // Smoothly glide the persistent row DOM node to bottom or back to top via View Transition
       runWithViewTransition(() => {
         if (entry) applyRowVisualState(entry, existing);
         refreshShoppingListLayoutAndOrders();
@@ -3267,7 +3376,7 @@
       }
     }
 
-    // ==================== ADD / EDIT SHOPPING ITEM NATIVE <dialog> ====================
+    // ==================== ADD / EDIT SHOPPING ITEM NATIVE <dialog> (TOP-ANCHORED) ====================
 
     function hideAutocompleteListbox() {
       state.activeSuggestionIdx = -1;
@@ -3313,12 +3422,15 @@
       closeModalDialog(dom.shoppingFormModal);
     }
 
+    /**
+     * Fills the item name from the selected catalog suggestion and keeps the form open
+     * WITHOUT jumping focus to another input or shifting the top-anchored modal.
+     */
     function selectCatalogSuggestion(prod) {
       dom.itemNameInput.value = prod.name;
       dom.itemNameValidationMsg.classList.add("hidden");
       hideAutocompleteListbox();
-      // Keep form open so user can adjust quantity and note!
-      dom.itemQtyInput.focus();
+      dom.itemNameInput.blur();
     }
 
     function updateAutocompleteSuggestions() {
@@ -3367,6 +3479,8 @@
 
         btn.append(nameSpan, catBadge);
 
+        // Prevent unintended blur shift before click fires on mobile
+        btn.addEventListener("mousedown", (e) => e.preventDefault());
         btn.addEventListener("click", () => selectCatalogSuggestion(prod));
         dom.catalogSuggestionsBox.appendChild(btn);
       });
@@ -3472,7 +3586,7 @@
       }
     }
 
-    // ==================== TAB 2: PRODUCT CATALOG (<details open> + <datalist>) ====================
+    // ==================== TAB 2: CATALOG, CATEGORY PICKLIST & ONE-TAP ADD TO CART ====================
 
     function getSortedUniqueCategories() {
       const set = new Set();
@@ -3482,14 +3596,111 @@
       return Array.from(set).sort((a, b) => a.localeCompare(b, "he"));
     }
 
+    /**
+     * Quick one-tap Add to Cart from Catalog:
+     * Adds the catalog product to the Firestore shopping list with quantity "1".
+     */
+    async function handleAddCatalogProductToCart(prod, triggerBtn) {
+      if (!prod) return;
+      if (triggerBtn) triggerBtn.disabled = true;
+
+      try {
+        const permanentId = generatePermanentId();
+        const rowRef = doc(getShoppingCollectionRef(), permanentId);
+        const payload = {
+          id: permanentId,
+          name: prod.name,
+          quantity: "1",
+          note: "",
+          checked: false,
+          createdAt: Date.now()
+        };
+        await executeFirestoreWrite(() => setDoc(rowRef, payload));
+        showSaveConfirmation(`"${prod.name}" נוסף לעגלה (1)`);
+      } catch (err) {
+        console.error("Add catalog item to cart failed:", err);
+        showGlobalError(`הוספת "${prod.name}" לעגלה נכשלה. ניתן לנסות שוב.`, () =>
+          handleAddCatalogProductToCart(prod, triggerBtn)
+        );
+      } finally {
+        if (triggerBtn) triggerBtn.disabled = false;
+      }
+    }
+
+    /**
+     * Populates the top Category Picklist (`<select>`) with "כל הקטגוריות", all active categories,
+     * and "ללא קטגוריה" (when uncategorized items exist), preserving user selection safely.
+     */
+    function syncCatalogCategoryPicklist() {
+      const countsByCat = new Map();
+      let uncategorizedCount = 0;
+
+      for (const prod of state.catalogProducts.values()) {
+        if (prod.category) {
+          countsByCat.set(prod.category, (countsByCat.get(prod.category) || 0) + 1);
+        } else {
+          uncategorizedCount++;
+        }
+      }
+
+      const sortedCats = Array.from(countsByCat.keys()).sort((a, b) => a.localeCompare(b, "he"));
+      const validValues = new Set([ALL_CATEGORIES_VALUE, ...sortedCats]);
+      if (uncategorizedCount > 0) validValues.add(UNCATEGORIZED_LABEL);
+
+      if (!validValues.has(state.selectedCatalogCategory)) {
+        state.selectedCatalogCategory = ALL_CATEGORIES_VALUE;
+      }
+
+      dom.catalogCategorySelect.innerHTML = "";
+
+      const allOpt = document.createElement("option");
+      allOpt.value = ALL_CATEGORIES_VALUE;
+      allOpt.textContent =
+        state.catalogProducts.size > 0
+          ? `כל הקטגוריות (${state.catalogProducts.size})`
+          : "כל הקטגוריות";
+      dom.catalogCategorySelect.appendChild(allOpt);
+
+      for (const cat of sortedCats) {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = `${cat} (${countsByCat.get(cat)})`;
+        dom.catalogCategorySelect.appendChild(opt);
+      }
+
+      if (uncategorizedCount > 0) {
+        const uncatOpt = document.createElement("option");
+        uncatOpt.value = UNCATEGORIZED_LABEL;
+        uncatOpt.textContent = `${UNCATEGORIZED_LABEL} (${uncategorizedCount})`;
+        dom.catalogCategorySelect.appendChild(uncatOpt);
+      }
+
+      dom.catalogCategorySelect.value = state.selectedCatalogCategory;
+    }
+
     function renderCatalogView() {
       const totalProducts = state.catalogProducts.size;
       dom.catalogCountBadge.textContent = `${totalProducts} מוצרים`;
 
+      syncCatalogCategoryPicklist();
+
+      // Build set of normalized names currently on the active (unpurchased) shopping list
+      const activeUnpurchasedNames = new Set();
+      for (const item of state.shoppingItems.values()) {
+        if (!item.checked) {
+          activeUnpurchasedNames.add(normalizeProductName(item.name));
+        }
+      }
+
+      const selectedCat = state.selectedCatalogCategory;
       const filterNorm = normalizeProductName(state.catalogFilterQuery);
+
       const filteredProducts = Array.from(state.catalogProducts.values()).filter((p) => {
-        if (!filterNorm) return true;
         const catLabel = p.category || UNCATEGORIZED_LABEL;
+        if (selectedCat !== ALL_CATEGORIES_VALUE && catLabel !== selectedCat) {
+          return false;
+        }
+        if (!filterNorm) return true;
         return (
           p.normalizedName.includes(filterNorm) ||
           normalizeProductName(catLabel).includes(filterNorm)
@@ -3503,7 +3714,7 @@
         const noMatchDiv = document.createElement("div");
         noMatchDiv.className = "empty-card";
         noMatchDiv.style.padding = "1.5rem";
-        noMatchDiv.innerHTML = `<p class="empty-desc">לא נמצאו מוצרים בקטלוג התואמים לחיפוש.</p>`;
+        noMatchDiv.innerHTML = `<p class="empty-desc">לא נמצאו מוצרים בקטלוג התואמים לסינון שנבחר.</p>`;
         dom.catalogCategoriesContainer.appendChild(noMatchDiv);
         return;
       }
@@ -3521,6 +3732,8 @@
         return a.localeCompare(b, "he");
       });
 
+      const forceExpand = Boolean(filterNorm) || selectedCat !== ALL_CATEGORIES_VALUE;
+
       for (const categoryName of sortedGroupNames) {
         const productsInGroup = groups
           .get(categoryName)
@@ -3530,11 +3743,11 @@
 
         const detailsCard = document.createElement("details");
         detailsCard.className = "category-card";
-        if (!state.collapsedCategories.has(categoryName) || filterNorm) {
+        if (!state.collapsedCategories.has(categoryName) || forceExpand) {
           detailsCard.open = true;
         }
         detailsCard.addEventListener("toggle", () => {
-          if (filterNorm) return;
+          if (forceExpand) return;
           if (detailsCard.open) {
             state.collapsedCategories.delete(categoryName);
           } else {
@@ -3573,9 +3786,39 @@
           const row = document.createElement("div");
           row.className = "catalog-product-row";
 
+          const startWrap = document.createElement("div");
+          startWrap.className = "catalog-product-start";
+
+          // Cart+ Icon Button: Adds item directly to shopping list with quantity 1
+          const addCartBtn = document.createElement("button");
+          addCartBtn.type = "button";
+          addCartBtn.className = "btn-add-to-cart";
+          addCartBtn.title = `הוסף את "${prod.name}" לרשימת הקניות (כמות 1)`;
+          addCartBtn.setAttribute("aria-label", `הוסף את ${prod.name} לעגלה בכמות 1`);
+          addCartBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+              <path d="M12 6v6"/><path d="M9 9h6"/>
+            </svg>`;
+          addCartBtn.addEventListener("click", () => handleAddCatalogProductToCart(prod, addCartBtn));
+
+          const infoWrap = document.createElement("div");
+          infoWrap.className = "catalog-product-info";
+
           const prodNameSpan = document.createElement("span");
           prodNameSpan.className = "catalog-product-name";
           prodNameSpan.textContent = prod.name;
+          infoWrap.appendChild(prodNameSpan);
+
+          if (activeUnpurchasedNames.has(prod.normalizedName)) {
+            const inCartBadge = document.createElement("span");
+            inCartBadge.className = "in-cart-badge";
+            inCartBadge.textContent = "ברשימה";
+            infoWrap.appendChild(inCartBadge);
+          }
+
+          startWrap.append(addCartBtn, infoWrap);
 
           const btnGroup = document.createElement("div");
           btnGroup.className = "row-actions";
@@ -3601,7 +3844,7 @@
           delBtn.addEventListener("click", () => requestDeleteCatalogProduct(prod.id));
 
           btnGroup.append(editBtn, delBtn);
-          row.append(prodNameSpan, btnGroup);
+          row.append(startWrap, btnGroup);
           listEl.appendChild(row);
         }
 
@@ -3619,6 +3862,7 @@
       clearChip.type = "button";
       clearChip.textContent = UNCATEGORIZED_LABEL;
       clearChip.className = "cat-chip cat-chip-clear";
+      clearChip.addEventListener("mousedown", (e) => e.preventDefault());
       clearChip.addEventListener("click", () => {
         dom.catalogCategoryInput.value = "";
       });
@@ -3633,6 +3877,7 @@
         chip.type = "button";
         chip.textContent = cat;
         chip.className = "cat-chip cat-chip-indigo";
+        chip.addEventListener("mousedown", (e) => e.preventDefault());
         chip.addEventListener("click", () => {
           dom.catalogCategoryInput.value = cat;
         });
@@ -3645,7 +3890,11 @@
       dom.catalogFormTitle.textContent = "הוספת מוצר לקטלוג";
       dom.catalogFormSubmitText.textContent = "הוספה לקטלוג";
       dom.catalogNameInput.value = "";
-      dom.catalogCategoryInput.value = "";
+      dom.catalogCategoryInput.value =
+        state.selectedCatalogCategory !== ALL_CATEGORIES_VALUE &&
+        state.selectedCatalogCategory !== UNCATEGORIZED_LABEL
+          ? state.selectedCatalogCategory
+          : "";
       dom.catalogDuplicateMsg.classList.add("hidden");
       dom.catalogFormErrorBox.classList.add("hidden");
       renderCategoryDatalistAndChips();
@@ -3895,7 +4144,6 @@
           return;
         }
 
-        // Deduplicate within file (later entry overwrites earlier entry), yielding every 250 items for snappy INP
         const deduplicatedByNorm = new Map();
         for (let i = 0; i < rawRecords.length; i++) {
           if (i > 0 && i % 250 === 0) {
@@ -4069,10 +4317,9 @@
       });
       dom.globalDismissErrBtn.addEventListener("click", hideGlobalError);
 
-      // Shopping Form Dialog
+      // Shopping Form Dialog (Top-anchored + protected from accidental backdrop tap when keyboard closes)
       dom.openAddShoppingItemBtn.addEventListener("click", openAddShoppingModal);
       dom.closeShoppingFormBtn.addEventListener("click", closeShoppingModal);
-      attachDialogLightDismissFallback(dom.shoppingFormModal, closeShoppingModal);
 
       dom.itemNameInput.addEventListener("input", () => {
         dom.itemNameValidationMsg.classList.add("hidden");
@@ -4082,6 +4329,10 @@
         if (dom.itemNameInput.value.trim()) updateAutocompleteSuggestions();
       });
       dom.itemNameInput.addEventListener("keydown", handleSuggestionKeyboardNav);
+
+      // Prevent +/- buttons from stealing focus or shifting keyboard state
+      dom.formQtyPlusBtn.addEventListener("mousedown", (e) => e.preventDefault());
+      dom.formQtyMinusBtn.addEventListener("mousedown", (e) => e.preventDefault());
 
       dom.formQtyPlusBtn.addEventListener("click", () => {
         dom.itemQtyInput.value = stepQuantityValue(dom.itemQtyInput.value, 1);
@@ -4102,16 +4353,20 @@
         }
       });
 
-      // Catalog Form & Filter Listeners
+      // Catalog Form, Category Picklist & Search Listeners
       dom.openAddCatalogProductBtn.addEventListener("click", openAddCatalogModal);
       dom.closeCatalogFormBtn.addEventListener("click", closeCatalogModal);
-      attachDialogLightDismissFallback(dom.catalogFormModal, closeCatalogModal);
 
       dom.catalogNameInput.addEventListener("input", () => {
         dom.catalogDuplicateMsg.classList.add("hidden");
       });
       dom.catalogProductForm.addEventListener("submit", submitCatalogProductForm);
       dom.catalogFormRetryBtn.addEventListener("click", () => submitCatalogProductForm());
+
+      dom.catalogCategorySelect.addEventListener("change", () => {
+        state.selectedCatalogCategory = dom.catalogCategorySelect.value;
+        renderCatalogView();
+      });
 
       dom.catalogFilterInput.addEventListener("input", () => {
         state.catalogFilterQuery = dom.catalogFilterInput.value;
