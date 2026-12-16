@@ -514,6 +514,13 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .family-auth-card { margin-block-end: .8rem; text-align: center; }
+    .family-auth-card .empty-title { margin-block-end: .35rem; }
+    .family-auth-card .empty-desc { margin-block-end: .75rem; }
+    .family-auth-card .btn-submit-emerald { inline-size: auto; min-inline-size: 10rem; max-inline-size: 100%; padding-inline: .95rem; }
+    .settings-drawer-section > .settings-row + .settings-row { margin-block-start: .42rem; }
+    #googleAuthCaption { overflow-wrap: anywhere; }
+    html:not([data-grocery-signed-in]) :is(#shoppingCountBadge, #checkedCountText, #shareShoppingListBtn, #openAddShoppingItemBtn) { display: none; }
     .shopping-list-switcher { display: flex; align-items: center; gap: .31rem; margin-block: -.24rem .55rem; min-inline-size: 0; }
     .shopping-list-tabs {
       display: flex; gap: .29rem; overflow-x: auto; min-inline-size: 0;
@@ -1948,6 +1955,12 @@
       </section>
       <section class="settings-drawer-section" aria-labelledby="drawerConnectionTitle">
         <h3 id="drawerConnectionTitle">חיבור</h3>
+        <button id="googleAuthBtn" type="button" class="settings-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.4"/><path d="M5 20v-1a7 7 0 0 1 14 0v1H5z"/>
+          </svg>
+          <span class="settings-row-label"><span id="googleAuthLabel" class="settings-row-title">התחברות עם Google</span><span id="googleAuthCaption" class="settings-row-caption"></span></span>
+        </button>
         <button id="openFirebaseConfigBtn" type="button" class="settings-row" aria-haspopup="dialog" aria-controls="firebaseSetupModal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/>
@@ -2051,6 +2064,11 @@
         </button>
       </div>
 
+      <section id="familyConnectionCard" class="empty-card family-auth-card" aria-labelledby="familyConnectionTitle">
+        <h2 id="familyConnectionTitle" class="empty-title">מתחבר לרשימת הקניות</h2>
+        <p id="familyConnectionHelp" class="empty-desc" role="status"></p>
+        <button id="familyConnectionBtn" type="button" class="btn-submit-emerald hidden">התחברות עם Google</button>
+      </section>
       <div id="shoppingListSwitcher" class="shopping-list-switcher hidden">
         <div id="shoppingListTabs" class="shopping-list-tabs" role="tablist" aria-label="רשימות קניות"></div>
         <button id="newShoppingListBtn" type="button" class="new-shopping-list-btn" aria-label="יצירת רשימת קניות" aria-haspopup="dialog" disabled>+</button>
@@ -2432,93 +2450,20 @@
         <button id="closeFirebaseSetupBtn" type="button" class="close-x-btn" aria-label="סגור חלון הגדרות">✕</button>
       </div>
 
-      <!-- Active Config Source Indicator Badge -->
-      <div id="fbConfigModeBadge" class="config-mode-badge mode-default">
-        מחובר להגדרות ברירת המחדל המובנות
-      </div>
-
-      <!-- Active Connected Collection Names Summary -->
-      <div class="collections-info-strip" aria-live="polite">
-        <span class="collection-pill">
-          רשימה פעילה: <code id="activeShoppingColLabel">grocery_shopping_list</code>
-        </span>
-        <span class="collection-pill">
-          קטלוג פעיל: <code id="activeCatalogColLabel">grocery_product_catalog</code>
-        </span>
-      </div>
-
-      <p style="font-size:0.82rem;color:var(--text-secondary);line-height:1.55;margin-block-end:0.9rem;">
-        ניתן לבחור לאילו אוספים (Collections) ב-Firestore האפליקציה קוראת וכותבת. השארת שדה ריק תשתמש בשם ברירת המחדל.
-      </p>
-
+      <div id="fbConfigModeBadge" class="config-mode-badge mode-default" aria-live="polite">לא נבחר מסד נתונים</div>
+      <p id="fbSetupHelp" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.55;margin-block-end:0.9rem;"></p>
       <div class="form-stack" style="gap:0.85rem;">
-        <!-- Custom Shopping List Collection Name -->
-        <div class="field-group">
-          <label for="shoppingCollectionInput" class="field-label" style="font-size:0.84rem;">
-            שם Collection לרשימת הקניות
-            <span class="field-hint">(ברירת מחדל: <code dir="ltr">grocery_shopping_list</code>)</span>
-          </label>
-          <input
-            id="shoppingCollectionInput"
-            type="text"
-            dir="ltr"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="grocery_shopping_list"
-            class="text-input mono-ltr-input"
-          />
-        </div>
-
-        <!-- Custom Product Catalog Collection Name -->
-        <div class="field-group">
-          <label for="catalogCollectionInput" class="field-label" style="font-size:0.84rem;">
-            שם Collection לקטלוג המוצרים
-            <span class="field-hint">(ברירת מחדל: <code dir="ltr">grocery_product_catalog</code>)</span>
-          </label>
-          <input
-            id="catalogCollectionInput"
-            type="text"
-            dir="ltr"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="grocery_product_catalog"
-            class="text-input mono-ltr-input focus-indigo"
-          />
-        </div>
-
-        <!-- Collapsible Section for Full Firebase Project JSON Config -->
         <details id="fbProjectConfigDetails" class="advanced-fb-details">
-          <summary>
-            <span>הגדרות חיבור Firebase (JSON)</span>
-            <span class="category-chevron" aria-hidden="true" style="display:inline-flex;">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6"/>
-              </svg>
-            </span>
-          </summary>
+          <summary>הגדרות חיבור Firebase (JSON)</summary>
           <div class="details-body">
-            <label for="fbConfigTextarea" class="field-label" style="font-size:0.79rem;">
-              אובייקט <code>firebaseConfig</code> הפעיל (JSON או אובייקט JS):
-            </label>
-            <textarea
-              id="fbConfigTextarea"
-              rows="7"
-              dir="ltr"
-              spellcheck="false"
-              class="config-textarea"
-            ></textarea>
+            <label for="fbConfigTextarea" class="field-label">הגדרות פרויקט Firebase</label>
+            <textarea id="fbConfigTextarea" rows="7" dir="ltr" spellcheck="false" class="config-textarea"></textarea>
           </div>
         </details>
-
-        <div id="fbSetupErrorMsg" class="form-error-box hidden" role="alert" style="font-size:0.8rem;font-weight:600;color:var(--rose-text);"></div>
-
-        <div class="dialog-actions-row" style="flex-wrap:wrap;margin-block-start:0.25rem;">
-          <button id="saveFirebaseSetupBtn" type="button" class="btn-submit-emerald" style="flex:2;min-block-size:48px;font-size:0.92rem;">
-            שמור והתחבר
-          </button>
-          <button id="resetFirebaseDefaultBtn" type="button" class="btn-dialog-neutral" style="flex:1;min-block-size:48px;font-size:0.85rem;white-space:nowrap;padding-inline:0.85rem;">
-            שחזור לברירת מחדל
-          </button>
+        <p id="fbSetupErrorMsg" class="form-error-box hidden" role="alert"></p>
+        <div class="dialog-actions-row" style="flex-wrap:wrap;">
+          <button id="saveFirebaseSetupBtn" type="button" class="btn-submit-emerald">שמור הגדרות</button>
+          <button id="copyFirebaseSetupLinkBtn" type="button" class="btn-dialog-neutral hidden">העתק קישור הגדרה</button>
         </div>
       </div>
     </div>
@@ -2557,6 +2502,8 @@
   <!-- ==================== APPLICATION LOGIC & FIREBASE MODULAR SDK v10 ==================== -->
   <script type="module">
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut }
+      from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -2569,26 +2516,13 @@
       writeBatch
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    /**
-     * Built-in Default Firebase Configuration (Connects automatically on startup unless overridden in localStorage)
-     */
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDambYUQgi1aa31aDfaTZMdwAGq7c2cAVA",
-      authDomain: "euro-rv-planner.firebaseapp.com",
-      projectId: "euro-rv-planner",
-      storageBucket: "euro-rv-planner.firebasestorage.app",
-      messagingSenderId: "366112577291",
-      appId: "1:366112577291:web:d0b1b848b3c7a9cd65740e",
-      measurementId: "G-HSGGSM12EV"
-    };
+    const FIREBASE_SETUP_FRAGMENT = "firebase-setup";
 
     const CUSTOM_CONFIG_STORAGE_KEY = "grocery_custom_firebase_config";
     const CUSTOM_COLLECTIONS_STORAGE_KEY = "grocery_custom_collections";
     const THEME_STORAGE_KEY = "grocery_theme_preference";
     const DEFAULT_SHOPPING_COLLECTION = "grocery_shopping_list";
     const DEFAULT_CATALOG_COLLECTION = "grocery_product_catalog";
-    // Enable in a reviewed follow-up only after Rules and browser identity are verified.
-    // Not a security boundary; Firestore Rules still control all direct access.
     const SHARED_SHOPPING_TABS_ENABLED = true;
     const DEFAULT_LIST_ID = "supermarket";
     const DEFAULT_LIST_LABEL = "סופר";
@@ -2623,7 +2557,14 @@
       dbReady: false,
       usingCustomConfig: false,
       usingCustomCollections: false,
-      activeConfig: DEFAULT_FIREBASE_CONFIG,
+      activeConfig: null,
+      pendingSetupConfig: null,
+      auth: null,
+      authUser: null,
+      authStage: "checking",
+      authBusy: false,
+      unsubAuth: null,
+      configGeneration: 0,
       shoppingCollectionName: DEFAULT_SHOPPING_COLLECTION,
       catalogCollectionName: DEFAULT_CATALOG_COLLECTION,
       connectGeneration: 0,
@@ -2745,15 +2686,19 @@
       firebaseSetupModal: document.getElementById("firebaseSetupModal"),
       closeFirebaseSetupBtn: document.getElementById("closeFirebaseSetupBtn"),
       fbConfigModeBadge: document.getElementById("fbConfigModeBadge"),
-      activeShoppingColLabel: document.getElementById("activeShoppingColLabel"),
-      activeCatalogColLabel: document.getElementById("activeCatalogColLabel"),
-      shoppingCollectionInput: document.getElementById("shoppingCollectionInput"),
-      catalogCollectionInput: document.getElementById("catalogCollectionInput"),
       fbProjectConfigDetails: document.getElementById("fbProjectConfigDetails"),
       fbConfigTextarea: document.getElementById("fbConfigTextarea"),
       fbSetupErrorMsg: document.getElementById("fbSetupErrorMsg"),
+      fbSetupHelp: document.getElementById("fbSetupHelp"),
+      copyFirebaseSetupLinkBtn: document.getElementById("copyFirebaseSetupLinkBtn"),
+      familyConnectionCard: document.getElementById("familyConnectionCard"),
+      familyConnectionTitle: document.getElementById("familyConnectionTitle"),
+      familyConnectionHelp: document.getElementById("familyConnectionHelp"),
+      familyConnectionBtn: document.getElementById("familyConnectionBtn"),
+      googleAuthBtn: document.getElementById("googleAuthBtn"),
+      googleAuthLabel: document.getElementById("googleAuthLabel"),
+      googleAuthCaption: document.getElementById("googleAuthCaption"),
       saveFirebaseSetupBtn: document.getElementById("saveFirebaseSetupBtn"),
-      resetFirebaseDefaultBtn: document.getElementById("resetFirebaseDefaultBtn"),
 
       bulkImportModal: document.getElementById("bulkImportModal"),
       bulkImportTitle: document.getElementById("bulkImportTitle"),
@@ -2965,8 +2910,9 @@
     }
 
     async function executeFirestoreWrite(writePromiseFactory) {
-      if (!state.db || !state.dbReady) {
-        throw new Error("מסד הנתונים אינו מחובר. בדוק את הגדרות ה-Firebase בכפתור 'מסד נתונים'.");
+      if (!state.db || !state.dbReady || state.authStage !== "signed-in" || state.authBusy ||
+          !state.lists.get(DEFAULT_LIST_ID)?.ready || state.catalogSyncState !== "ready") {
+        throw new Error("אין חיבור מאומת לרשימת הקניות. בדוק התחברות וסנכרון בתפריט.");
       }
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         throw new Error("אין חיבור לאינטרנט. השמירה בענן נכשלה.");
@@ -3157,17 +3103,43 @@
       throw new Error("מבנה firebaseConfig לא תקין. ודא שהוא כולל לפחות apiKey ו-projectId.");
     }
 
+    function validatedFirebaseConfig(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("הגדרות הפרויקט אינן תקינות.");
+      const { projectId, apiKey, appId } = raw;
+      if (typeof projectId !== "string" || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId) ||
+          typeof apiKey !== "string" || !/^[A-Za-z0-9_-]{20,128}$/.test(apiKey) ||
+          (appId != null && (typeof appId !== "string" || !/^1:\d{1,20}:web:[0-9a-f]{4,80}$/i.test(appId)))) {
+        throw new Error("נדרשים פרטי פרויקט Firebase תקינים.");
+      }
+      const authDomain = `${projectId}.firebaseapp.com`;
+      if (raw.authDomain != null && raw.authDomain !== authDomain) {
+        throw new Error("דומיין ההתחברות אינו הדומיין הרשמי של הפרויקט הזה. בדוק את פרטי הפרויקט עם בעליו.");
+      }
+      return { apiKey, projectId, authDomain, ...(appId == null ? {} : { appId }) };
+    }
+
     function getStoredCustomFirebaseConfig() {
+      const raw = window.localStorage.getItem(CUSTOM_CONFIG_STORAGE_KEY);
+      return raw ? validatedFirebaseConfig(JSON.parse(raw)) : null;
+    }
+
+    function readSetupLink() {
+      const url = new URL(window.location.href);
+      const params = new URLSearchParams(url.hash.slice(1));
+      if (!params.has(FIREBASE_SETUP_FRAGMENT)) return;
+      const encoded = params.get(FIREBASE_SETUP_FRAGMENT);
+      params.delete(FIREBASE_SETUP_FRAGMENT);
+      url.hash = params.toString();
+      window.history.replaceState(window.history.state, "", url);
       try {
-        if (!window.localStorage) return null;
-        const raw = window.localStorage.getItem(CUSTOM_CONFIG_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.apiKey && parsed.projectId) {
-          return parsed;
-        }
-      } catch (_) {}
-      return null;
+        if (!encoded || encoded.length > 900) throw new Error("קישור ההגדרה אינו תקין.");
+        state.pendingSetupConfig = validatedFirebaseConfig(JSON.parse(encoded));
+        showFirebaseSetup();
+      } catch (err) {
+        showFirebaseSetup();
+        dom.fbSetupErrorMsg.textContent = err.message;
+        dom.fbSetupErrorMsg.classList.remove("hidden");
+      }
     }
 
     function validateAndResolveCollectionName(rawInput, defaultName, fieldHebrewLabel) {
@@ -3191,44 +3163,17 @@
     }
 
     function getStoredCollectionNames() {
-      try {
-        if (!window.localStorage) {
-          return {
-            shopping: DEFAULT_SHOPPING_COLLECTION,
-            catalog: DEFAULT_CATALOG_COLLECTION
-          };
-        }
-        const raw = window.localStorage.getItem(CUSTOM_COLLECTIONS_STORAGE_KEY);
-        if (!raw) {
-          return {
-            shopping: DEFAULT_SHOPPING_COLLECTION,
-            catalog: DEFAULT_CATALOG_COLLECTION
-          };
-        }
-        const parsed = JSON.parse(raw);
-        const shopping = validateAndResolveCollectionName(
-          parsed?.shopping,
-          DEFAULT_SHOPPING_COLLECTION,
-          "שם Collection לרשימת הקניות"
-        );
-        const catalog = validateAndResolveCollectionName(
-          parsed?.catalog,
-          DEFAULT_CATALOG_COLLECTION,
-          "שם Collection לקטלוג המוצרים"
-        );
-        if (shopping === catalog) {
-          return {
-            shopping: DEFAULT_SHOPPING_COLLECTION,
-            catalog: DEFAULT_CATALOG_COLLECTION
-          };
-        }
-        return { shopping, catalog };
-      } catch (_) {
-        return {
-          shopping: DEFAULT_SHOPPING_COLLECTION,
-          catalog: DEFAULT_CATALOG_COLLECTION
-        };
+      const raw = window.localStorage.getItem(CUSTOM_COLLECTIONS_STORAGE_KEY);
+      if (!raw) return { shopping: DEFAULT_SHOPPING_COLLECTION, catalog: DEFAULT_CATALOG_COLLECTION };
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.shopping !== "string" || !parsed.shopping.trim() ||
+          typeof parsed.catalog !== "string" || !parsed.catalog.trim()) {
+        throw new Error("לא ניתן לזהות את הרשימה והקטלוג הקודמים. לא בוצע מעבר לאוספים אחרים.");
       }
+      const shopping = validateAndResolveCollectionName(parsed.shopping, DEFAULT_SHOPPING_COLLECTION, "שם הרשימה");
+      const catalog = validateAndResolveCollectionName(parsed.catalog, DEFAULT_CATALOG_COLLECTION, "שם הקטלוג");
+      if (shopping === catalog) throw new Error("הרשימה והקטלוג הקודמים מוגדרים לאותו אוסף. לא בוצע חיבור.");
+      return { shopping, catalog };
     }
 
     function getListDirectoryRef() {
@@ -3283,70 +3228,177 @@
       }
     }
 
-    async function connectToFirebase() {
-      const currentGen = ++state.connectGeneration;
+    function clearFirebaseSession() {
+      ++state.connectGeneration;
+      state.db = null;
+      state.dbReady = false;
+      state.unsubCatalog?.();
+      state.unsubCatalog = null;
+      resetShoppingLists();
+      clearAllLoadedDataInUi();
+      hideGlobalError();
+      state.pendingDeleteAction = null;
+      state.pendingBulkRetryFn = null;
+      state.editingShoppingTarget = null;
+      for (const dialog of [dom.shoppingFormModal, dom.catalogFormModal, dom.confirmDeleteModal, dom.bulkImportModal, dom.newShoppingListDialog]) {
+        closeModalDialog(dialog);
+      }
+    }
+
+    function renderAuthUi() {
+      const stage = state.authStage;
+      const signedIn = stage === "signed-in";
+      const needsSetup = stage === "unconfigured" || stage === "config-error";
+      const signedOut = stage === "signed-out";
+      const user = state.authUser;
+      const account = user?.displayName || user?.email || "חשבון Google";
+      document.documentElement.toggleAttribute("data-grocery-signed-in", signedIn);
+      dom.googleAuthLabel.textContent = signedIn ? "התנתקות מ-Google" : "התחברות עם Google";
+      dom.googleAuthCaption.textContent = signedIn ? account : needsSetup ? "נדרשות הגדרות חיבור" : "חשבון שקיבל הרשאה לפרויקט";
+      dom.googleAuthBtn.disabled = state.authBusy || stage === "checking";
+      dom.familyConnectionCard.classList.toggle("hidden", signedIn);
+      dom.shoppingListSwitcher.classList.toggle("hidden", !signedIn || !SHARED_SHOPPING_TABS_ENABLED);
+      dom.shoppingListPanel.hidden = !signedIn;
+      dom.openAddShoppingItemBtn.disabled = !signedIn || !state.lists.get(state.activeListId)?.ready;
+      dom.shareShoppingListBtn.disabled = dom.openAddShoppingItemBtn.disabled;
+      dom.openAddCatalogProductBtn.disabled = !signedIn;
+      dom.openBulkUploadBtn.disabled = !signedIn;
+      dom.familyConnectionTitle.textContent = needsSetup ? "חיבור לרשימת הקניות" : signedOut ? "כניסה לרשימת הקניות" : "בודק התחברות";
+      dom.familyConnectionHelp.textContent = needsSetup
+        ? "פתח קישור הגדרה שקיבלת או הזן את פרטי פרויקט Firebase."
+        : signedOut ? "התחבר עם חשבון Google שקיבל הרשאה לרשימה." : "ממתין לאימות החשבון…";
+      dom.familyConnectionBtn.classList.toggle("hidden", !needsSetup && !signedOut);
+      dom.familyConnectionBtn.disabled = state.authBusy;
+      dom.familyConnectionBtn.textContent = needsSetup ? "הגדרת חיבור" : "התחברות עם Google";
+    }
+
+    async function handleGoogleAuthClick() {
+      if (state.authStage === "unconfigured" || state.authStage === "config-error") {
+        showFirebaseSetup();
+        return;
+      }
+      const auth = state.auth;
+      if (!auth || state.authBusy || state.authStage === "checking") return;
+      const signingOut = state.authStage === "signed-in";
+      state.authBusy = true;
+      renderAuthUi();
       try {
-        setDbStatus("connecting", "מתחבר ל-Firebase...");
-
-        if (state.unsubCatalog) {
-          state.unsubCatalog();
-          state.unsubCatalog = null;
+        if (signingOut) await signOut(auth);
+        else {
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          // Avoid a cross-origin redirect fallback on GitHub Pages. The browser may block its session.
+          await signInWithPopup(auth, provider);
         }
-        resetShoppingLists();
-        clearAllLoadedDataInUi();
-        hideGlobalError();
-
-        if (state.firebaseApp) {
-          const prevApp = state.firebaseApp;
-          state.firebaseApp = null;
-          state.db = null;
-          state.dbReady = false;
-          try {
-            await deleteApp(prevApp);
-          } catch (_) {}
-        }
-
-        if (currentGen !== state.connectGeneration) return false;
-
-        const customCfg = getStoredCustomFirebaseConfig();
-        if (customCfg) {
-          state.activeConfig = customCfg;
-          state.usingCustomConfig = true;
-        } else {
-          state.activeConfig = DEFAULT_FIREBASE_CONFIG;
-          state.usingCustomConfig = false;
-        }
-
-        const storedCollections = getStoredCollectionNames();
-        state.shoppingCollectionName = storedCollections.shopping;
-        state.catalogCollectionName = storedCollections.catalog;
-        state.usingCustomCollections =
-          state.shoppingCollectionName !== DEFAULT_SHOPPING_COLLECTION ||
-          state.catalogCollectionName !== DEFAULT_CATALOG_COLLECTION;
-
-        const appInstanceName = "groceryApp_" + Date.now() + "_" + currentGen;
-        state.firebaseApp = initializeApp(state.activeConfig, appInstanceName);
-        state.db = getFirestore(state.firebaseApp);
-        state.dbReady = true;
-
-        return await subscribeToCollections(currentGen);
       } catch (err) {
-        console.error("Firebase init error:", err);
-        state.dbReady = false;
-        setDbStatus("error", "שגיאת חיבור ל-Firebase");
+        if (state.auth !== auth) return;
+        const code = err?.code || "";
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
+        const message = signingOut ? "ההתנתקות נכשלה. אפשר לנסות שוב."
+          : code === "auth/popup-blocked" || code === "auth/web-storage-unsupported" ? "החלון לא נפתח. פתח את הרשימה בדפדפן רגיל ואפשר חלונות קופצים."
+          : code === "auth/unauthorized-domain" ? "בעל הפרויקט צריך לאשר את כתובת האתר בהגדרות ההתחברות של Firebase."
+          : code === "auth/operation-not-allowed" ? "בעל הפרויקט צריך להפעיל את Google בהגדרות ההתחברות של Firebase."
+          : "ההתחברות עם Google נכשלה. בדוק את החיבור ונסה שוב.";
+        if (!signingOut) state.authStage = "signed-out";
+        renderAuthUi();
+        dom.googleAuthCaption.textContent = message;
+        if (!signingOut) dom.familyConnectionHelp.textContent = message;
+      } finally {
+        if (state.auth === auth) {
+          state.authBusy = false;
+          dom.googleAuthBtn.disabled = state.authStage === "checking";
+          dom.familyConnectionBtn.disabled = false;
+        }
+      }
+    }
+
+    async function connectToFirebase() {
+      const generation = ++state.configGeneration;
+      state.authStage = "checking";
+      state.authUser = null;
+      state.authBusy = false;
+      state.unsubAuth?.();
+      state.unsubAuth = null;
+      state.auth = null;
+      const previous = state.firebaseApp;
+      state.firebaseApp = null;
+      clearFirebaseSession();
+      renderAuthUi();
+      try {
+        if (previous) await deleteApp(previous);
+        if (generation !== state.configGeneration) return false;
+        state.activeConfig = getStoredCustomFirebaseConfig();
+        state.usingCustomConfig = Boolean(state.activeConfig);
+        if (!state.activeConfig) {
+          state.authStage = "unconfigured";
+          renderAuthUi();
+          updateShoppingCloudStatus();
+          dismissLoadingSplash();
+          return false;
+        }
+        const stored = getStoredCollectionNames();
+        state.shoppingCollectionName = stored.shopping;
+        state.catalogCollectionName = stored.catalog;
+        state.usingCustomCollections = stored.shopping !== DEFAULT_SHOPPING_COLLECTION || stored.catalog !== DEFAULT_CATALOG_COLLECTION;
+        const app = initializeApp(state.activeConfig, `groceryApp_${state.activeConfig.projectId}`);
+        state.firebaseApp = app;
+        const auth = getAuth(app);
+        state.auth = auth;
+        auth.useDeviceLanguage();
+        state.unsubAuth = onAuthStateChanged(auth, (user) => {
+          if (generation !== state.configGeneration || state.auth !== auth) return;
+          state.authStage = user && user.providerData.some((profile) => profile.providerId === "google.com") ? "signed-in" : "signed-out";
+          state.authUser = state.authStage === "signed-in" ? user : null;
+          clearFirebaseSession();
+          renderAuthUi();
+          if (state.authStage !== "signed-in") {
+            dismissLoadingSplash();
+            return;
+          }
+          try {
+            state.db = getFirestore(app);
+            state.dbReady = true;
+            subscribeToCollections(state.connectGeneration);
+          } catch (_) {
+            state.authStage = "config-error";
+            clearFirebaseSession();
+            renderAuthUi();
+            dismissLoadingSplash();
+          }
+        }, () => {
+          if (generation !== state.configGeneration || state.auth !== auth) return;
+          state.authStage = "config-error";
+          clearFirebaseSession();
+          renderAuthUi();
+          dismissLoadingSplash();
+        });
+        return true;
+      } catch (err) {
+        if (generation !== state.configGeneration) return false;
+        state.authStage = "config-error";
+        renderAuthUi();
+        updateShoppingCloudStatus();
+        dismissLoadingSplash();
         return false;
       }
     }
 
     function updateShoppingCloudStatus() {
+      if (state.authStage === "unconfigured" || state.authStage === "config-error") {
+        setDbStatus("idle", state.authStage === "unconfigured" ? "נדרשות הגדרות חיבור" : "בדוק את הגדרות החיבור");
+        return;
+      }
+      if (state.authStage === "signed-out") {
+        setDbStatus("idle", "נדרשת התחברות עם Google");
+        return;
+      }
       const list = state.lists.get(state.activeListId);
       if (list?.error || state.catalogSyncState === "error") {
         setDbStatus("error", "שגיאת הרשאות / סנכרון");
       } else if (list?.ready && state.catalogSyncState === "ready") {
-        const suffix = state.usingCustomConfig ? ` (${state.activeConfig.projectId})` : "";
         const custom = state.shoppingCollectionName !== DEFAULT_SHOPPING_COLLECTION ? ` · ${state.shoppingCollectionName}` :
           state.usingCustomCollections ? ` · ${state.catalogCollectionName}` : "";
-        setDbStatus("connected", `מסונכרן לענן${suffix}${custom}`);
+        setDbStatus("connected", `מסונכרן לענן${custom}`);
       } else {
         setDbStatus("connecting", "מתחבר ל-Firebase...");
       }
@@ -3570,7 +3622,7 @@
         refreshShoppingListLayoutAndOrders();
         dom.shoppingListPanel.setAttribute("aria-busy", String(!list.ready && !list.error));
         dom.activeShoppingListStatus.classList.toggle("hidden", !SHARED_SHOPPING_TABS_ENABLED || list.ready);
-        dom.activeShoppingListStatus.textContent = list.error ? "הרשימה לא סונכרנה. אפשר לנסות שוב דרך תפריט ההגדרות." : "טוען את הרשימה…";
+        dom.activeShoppingListStatus.textContent = list.error ? "הרשימה לא סונכרנה. בדוק בתפריט ההגדרות שהתחברת עם החשבון שקיבל הרשאה." : "טוען את הרשימה…";
         dom.openAddShoppingItemBtn.disabled = !list.ready;
         dom.shareShoppingListBtn.disabled = !list.ready;
         updateShoppingCloudStatus();
@@ -4851,27 +4903,36 @@
       }
     }
 
-    // ==================== FIREBASE CONFIG & COLLECTIONS EDIT / RESET <dialog> ====================
+    // ==================== PROJECT SETUP ====================
 
-    function refreshFirebaseModalUi() {
-      dom.shoppingCollectionInput.value = state.shoppingCollectionName;
-      dom.catalogCollectionInput.value = state.catalogCollectionName;
-      dom.activeShoppingColLabel.textContent = state.shoppingCollectionName;
-      dom.activeCatalogColLabel.textContent = state.catalogCollectionName;
-
-      dom.fbConfigTextarea.value = JSON.stringify(state.activeConfig, null, 2);
+    function showFirebaseSetup() {
+      const current = state.activeConfig;
+      const pending = state.pendingSetupConfig;
+      dom.fbConfigTextarea.value = pending || current ? JSON.stringify(pending || current, null, 2) : "";
       dom.fbSetupErrorMsg.classList.add("hidden");
-      dom.fbProjectConfigDetails.open = Boolean(state.usingCustomConfig);
+      dom.fbProjectConfigDetails.open = !current && !pending;
+      dom.fbConfigModeBadge.textContent = pending ? `הקישור ממלא את הפרויקט ${pending.projectId}. החיבור עוד לא השתנה.`
+        : current ? `פרויקט פעיל: ${current.projectId}` : "לא נבחר מסד נתונים";
+      dom.fbSetupHelp.textContent = pending
+        ? "בדוק שזה הפרויקט שביקשת לחבר ושמור. אחר כך התחבר עם חשבון Google שקיבל הרשאה."
+        : "פתח קישור הגדרה שקיבלת או הזן את הגדרות הפרויקט ממסוף Firebase. הקישור לא נותן גישה לרשימות.";
+      dom.copyFirebaseSetupLinkBtn.classList.toggle("hidden", !current || Boolean(pending));
+      openModalDialog(dom.firebaseSetupModal);
+    }
 
-      if (state.usingCustomConfig || state.usingCustomCollections) {
-        dom.fbConfigModeBadge.className = "config-mode-badge mode-custom";
-        const parts = [];
-        if (state.usingCustomCollections) parts.push("שמות Collection מותאמים");
-        if (state.usingCustomConfig) parts.push(`פרויקט ${state.activeConfig.projectId}`);
-        dom.fbConfigModeBadge.textContent = `פעיל כעת: ${parts.join(" · ")}`;
-      } else {
-        dom.fbConfigModeBadge.className = "config-mode-badge mode-default";
-        dom.fbConfigModeBadge.textContent = `פעיל כעת: ברירת מחדל (${DEFAULT_FIREBASE_CONFIG.projectId})`;
+    async function copyFirebaseSetupLink() {
+      try {
+        if (!state.activeConfig || state.usingCustomCollections) {
+          throw new Error("לא נוצר קישור: הרשימה הזו אינה משתמשת בנתיבים הרגילים או שאין פרויקט פעיל.");
+        }
+        const config = validatedFirebaseConfig(state.activeConfig);
+        const url = new URL(window.location.origin + window.location.pathname);
+        url.hash = new URLSearchParams({ [FIREBASE_SETUP_FRAGMENT]: JSON.stringify(config) });
+        await copyTextToSystemClipboard(url.href);
+        showSaveConfirmation("קישור ההגדרה הועתק");
+      } catch (err) {
+        dom.fbSetupErrorMsg.textContent = err.message;
+        dom.fbSetupErrorMsg.classList.remove("hidden");
       }
     }
 
@@ -5042,101 +5103,41 @@
         closeModalDialog(dom.confirmDeleteModal);
       });
 
-      // Firebase Config & Collections Edit / Reset Dialog
       dom.openFirebaseConfigBtn.addEventListener("click", () => {
         closeSettingsDrawer();
-        refreshFirebaseModalUi();
-        openModalDialog(dom.firebaseSetupModal);
+        showFirebaseSetup();
       });
+      dom.googleAuthBtn.addEventListener("click", () => {
+        if (state.authStage === "unconfigured" || state.authStage === "config-error") closeSettingsDrawer();
+        handleGoogleAuthClick();
+      });
+      dom.familyConnectionBtn.addEventListener("click", handleGoogleAuthClick);
       dom.closeFirebaseSetupBtn.addEventListener("click", () => closeModalDialog(dom.firebaseSetupModal));
+      dom.firebaseSetupModal.addEventListener("close", () => { state.pendingSetupConfig = null; });
       attachDialogLightDismissFallback(dom.firebaseSetupModal);
+      dom.copyFirebaseSetupLinkBtn.addEventListener("click", copyFirebaseSetupLink);
 
       dom.saveFirebaseSetupBtn.addEventListener("click", async () => {
         dom.fbSetupErrorMsg.classList.add("hidden");
         try {
-          const nextShoppingCol = validateAndResolveCollectionName(
-            dom.shoppingCollectionInput.value,
-            DEFAULT_SHOPPING_COLLECTION,
-            "שם Collection לרשימת הקניות"
-          );
-          const nextCatalogCol = validateAndResolveCollectionName(
-            dom.catalogCollectionInput.value,
-            DEFAULT_CATALOG_COLLECTION,
-            "שם Collection לקטלוג המוצרים"
-          );
-
-          if (nextShoppingCol === nextCatalogCol) {
-            throw new Error("שם ה-Collection של רשימת הקניות ושם ה-Collection של הקטלוג חייבים להיות שונים זה מזה.");
+          const nextConfig = validatedFirebaseConfig(parseFirebaseConfigInput(dom.fbConfigTextarea.value));
+          const stored = getStoredCollectionNames();
+          const legacy = stored.shopping !== DEFAULT_SHOPPING_COLLECTION || stored.catalog !== DEFAULT_CATALOG_COLLECTION;
+          const previous = getStoredCustomFirebaseConfig();
+          if (legacy && (previous?.projectId !== nextConfig.projectId || previous?.apiKey !== nextConfig.apiKey)) {
+            throw new Error("לא ניתן לשייך את האוספים הקודמים לפרויקט החדש באופן בטוח. פנה לבעל הפרויקט לפני המעבר.");
           }
-
-          const parsedCfg = parseFirebaseConfigInput(dom.fbConfigTextarea.value);
-          if (!parsedCfg || !parsedCfg.projectId || !parsedCfg.apiKey) {
-            dom.fbProjectConfigDetails.open = true;
-            throw new Error("נא להדביק אובייקט firebaseConfig תקין הכולל projectId ו-apiKey.");
-          }
-
-          const isSameConfigAsDefault =
-            parsedCfg.projectId === DEFAULT_FIREBASE_CONFIG.projectId &&
-            parsedCfg.apiKey === DEFAULT_FIREBASE_CONFIG.apiKey &&
-            parsedCfg.appId === DEFAULT_FIREBASE_CONFIG.appId;
-
-          const isSameCollectionsAsDefault =
-            nextShoppingCol === DEFAULT_SHOPPING_COLLECTION &&
-            nextCatalogCol === DEFAULT_CATALOG_COLLECTION;
-
-          if (window.localStorage) {
-            if (isSameConfigAsDefault) {
-              window.localStorage.removeItem(CUSTOM_CONFIG_STORAGE_KEY);
-            } else {
-              window.localStorage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(parsedCfg));
-            }
-
-            if (isSameCollectionsAsDefault) {
-              window.localStorage.removeItem(CUSTOM_COLLECTIONS_STORAGE_KEY);
-            } else {
-              window.localStorage.setItem(
-                CUSTOM_COLLECTIONS_STORAGE_KEY,
-                JSON.stringify({ shopping: nextShoppingCol, catalog: nextCatalogCol })
-              );
-            }
-          }
-
+          window.localStorage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(nextConfig));
           dom.saveFirebaseSetupBtn.disabled = true;
-          dom.saveFirebaseSetupBtn.textContent = "מתחבר...";
+          state.pendingSetupConfig = null;
           closeModalDialog(dom.firebaseSetupModal);
-
-          const connectedOk = await connectToFirebase();
-          if (connectedOk) {
-            showSaveConfirmation(`מחובר ל-${state.shoppingCollectionName}`);
-          }
+          if (await connectToFirebase()) showSaveConfirmation("הגדרות הפרויקט נשמרו");
         } catch (err) {
-          dom.fbSetupErrorMsg.textContent = err?.message || "הגדרות מסד הנתונים אינן תקינות.";
+          dom.fbSetupErrorMsg.textContent = err.message;
           dom.fbSetupErrorMsg.classList.remove("hidden");
+          dom.fbProjectConfigDetails.open = true;
         } finally {
           dom.saveFirebaseSetupBtn.disabled = false;
-          dom.saveFirebaseSetupBtn.textContent = "שמור והתחבר";
-        }
-      });
-
-      dom.resetFirebaseDefaultBtn.addEventListener("click", async () => {
-        dom.fbSetupErrorMsg.classList.add("hidden");
-        try {
-          if (window.localStorage) {
-            window.localStorage.removeItem(CUSTOM_CONFIG_STORAGE_KEY);
-            window.localStorage.removeItem(CUSTOM_COLLECTIONS_STORAGE_KEY);
-          }
-          dom.resetFirebaseDefaultBtn.disabled = true;
-          closeModalDialog(dom.firebaseSetupModal);
-
-          const connectedOk = await connectToFirebase();
-          if (connectedOk) {
-            showSaveConfirmation("שוחזר להגדרות ברירת המחדל");
-          }
-        } catch (err) {
-          dom.fbSetupErrorMsg.textContent = err?.message || "שגיאה בשחזור לברירת המחדל.";
-          dom.fbSetupErrorMsg.classList.remove("hidden");
-        } finally {
-          dom.resetFirebaseDefaultBtn.disabled = false;
         }
       });
     }
@@ -5144,7 +5145,6 @@
     // ==================== BOOTSTRAP ====================
     if (SHARED_SHOPPING_TABS_ENABLED) {
       document.documentElement.setAttribute("data-shopping-tabs", "");
-      dom.shoppingListSwitcher.classList.remove("hidden");
     } else {
       dom.shoppingListPanel.removeAttribute("role");
       dom.shoppingListPanel.removeAttribute("tabindex");
@@ -5153,6 +5153,8 @@
     switchTab("shopping", false);
     bindEvents();
     connectToFirebase();
+    readSetupLink();
+    window.addEventListener("hashchange", readSetupLink);
   </script>
 </body>
 </html>
