@@ -514,6 +514,44 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .shopping-list-switcher { display: flex; align-items: center; gap: .31rem; margin-block: -.24rem .55rem; min-inline-size: 0; }
+    .shopping-list-tabs {
+      display: flex; gap: .29rem; overflow-x: auto; min-inline-size: 0;
+      padding: .2rem .12rem; scrollbar-width: thin; overscroll-behavior-inline: contain;
+    }
+    .shopping-list-chip, .new-shopping-list-btn {
+      flex: none; display: inline-flex; align-items: center; gap: .28rem; min-block-size: 44px;
+      max-inline-size: min(12rem, 60vw); padding-inline: .56rem; border: 1px solid var(--border-strong);
+      border-radius: 999px; background: var(--bg-surface); color: var(--text-main);
+      font-size: .82rem; font-weight: 730; white-space: nowrap;
+    }
+    @media (max-width: 450px) {
+      .shopping-list-chip { gap: .2rem; padding-inline: .36rem; }
+      .shopping-list-chip-count { min-inline-size: 1.23rem; }
+    }
+    .shopping-list-chip[aria-selected="true"] {
+      background: var(--emerald-soft); color: var(--emerald-text); border-color: var(--emerald-soft-border);
+    }
+    .shopping-list-chip-name, #activeShoppingDestination, #activeShoppingListTitle { overflow: hidden; text-overflow: ellipsis; }
+    .shopping-list-chip-count {
+      display: inline-grid; place-items: center; min-inline-size: 1.27rem; block-size: 1.27rem;
+      padding-inline: .24rem; border-radius: 999px; background: color-mix(in oklch, var(--border-strong) 52%, var(--bg-surface));
+      font-size: .7rem; font-variant-numeric: tabular-nums;
+    }
+    .shopping-list-chip[aria-selected="true"] .shopping-list-chip-count { background: var(--emerald-accent); color: white; }
+    .shopping-list-chip:focus-visible, .new-shopping-list-btn:focus-visible { outline: 2px solid var(--emerald-accent); outline-offset: 1px; }
+    .new-shopping-list-btn { justify-content: center; inline-size: 44px; font-size: 1.23rem; padding: 0; border-style: dashed; margin-inline-start: auto; }
+    .shopping-list-status { color: var(--text-secondary); font-size: .82rem; margin-block: .25rem .7rem; }
+    .shopping-list-status button { text-decoration: underline; color: var(--emerald-text); font-weight: 700; padding-inline: .35rem; }
+    #activeShoppingListTitle { min-inline-size: 0; white-space: nowrap; }
+    #shoppingCountBadge { flex: none; }
+    #newShoppingListError:empty { display: none; }
+    html[data-shopping-tabs] #tabProductCatalog .section-title-group { display: grid; grid-template-columns: minmax(0, 1fr) auto; flex: 1; min-inline-size: 0; }
+    html[data-shopping-tabs] .catalog-header-copy { display: grid; gap: .15rem; min-inline-size: 0; }
+    html[data-shopping-tabs] #catalogCountBadge { white-space: nowrap; }
+    #activeShoppingDestination { display: none; color: var(--text-secondary); font-size: .78rem; max-inline-size: 100%; white-space: nowrap; }
+    html[data-shopping-tabs] #activeShoppingDestination { display: block; }
+
     /* Empty States */
     .empty-card {
       background-color: var(--bg-surface);
@@ -1982,7 +2020,7 @@
     >
       <div class="section-header-bar">
         <div class="section-title-group">
-          <span class="section-label">הקנייה הנוכחית</span>
+          <bdi id="activeShoppingListTitle" class="section-label">הקנייה הנוכחית</bdi>
           <span id="shoppingCountBadge" class="badge-emerald tabular-nums">0 לקנייה</span>
         </div>
         <span id="checkedCountText" class="checked-subtext tabular-nums"></span>
@@ -2013,8 +2051,15 @@
         </button>
       </div>
 
+      <div id="shoppingListSwitcher" class="shopping-list-switcher hidden">
+        <div id="shoppingListTabs" class="shopping-list-tabs" role="tablist" aria-label="רשימות קניות"></div>
+        <button id="newShoppingListBtn" type="button" class="new-shopping-list-btn" aria-label="יצירת רשימת קניות" aria-haspopup="dialog" disabled>+</button>
+      </div>
+      <p id="shoppingListsNotice" class="shopping-list-status hidden" role="status">רשימות נוספות אינן זמינות כרגע. <button id="retryShoppingListsBtn" type="button">נסה שוב</button></p>
+      <div id="shoppingListPanel" role="tabpanel" aria-busy="true" tabindex="0">
+        <p id="activeShoppingListStatus" class="shopping-list-status" role="status">טוען את הרשימה…</p>
       <!-- Empty State (Starts completely empty, zero demo items) -->
-      <div id="shoppingEmptyState" class="empty-card">
+      <div id="shoppingEmptyState" class="empty-card hidden">
         <div class="empty-icon-box empty-icon-emerald" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
@@ -2036,6 +2081,7 @@
           <div class="purchased-divider-line"></div>
         </div>
       </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 2: קטלוג מוצרים ==================== -->
@@ -2047,7 +2093,10 @@
     >
       <div class="section-header-bar">
         <div class="section-title-group">
-          <span class="section-label">מאגר מוצרים לשימוש חוזר</span>
+          <span class="catalog-header-copy">
+            <span class="section-label">מאגר מוצרים לשימוש חוזר</span>
+            <span id="activeShoppingDestination"></span>
+          </span>
           <span id="catalogCountBadge" class="badge-indigo tabular-nums">0 מוצרים</span>
         </div>
       </div>
@@ -2332,6 +2381,21 @@
     </div>
   </dialog>
 
+  <dialog id="newShoppingListDialog" closedby="any" aria-labelledby="newShoppingListTitle" class="app-dialog card-dialog">
+    <div class="dialog-body">
+      <div class="sheet-header">
+        <h2 id="newShoppingListTitle" class="sheet-title">רשימת קניות חדשה</h2>
+        <button id="cancelNewShoppingListBtn" type="button" class="close-x-btn" aria-label="סגור">✕</button>
+      </div>
+      <form id="newShoppingListForm" class="form-stack">
+        <label for="newShoppingListName" class="field-label">שם הרשימה</label>
+        <input id="newShoppingListName" type="text" maxlength="30" autocomplete="off" placeholder="למשל: ירקנייה" required autofocus class="text-input">
+        <p id="newShoppingListError" class="shopping-list-status" role="alert"></p>
+        <button id="submitNewShoppingListBtn" type="submit" class="btn-submit-emerald">יצירת רשימה</button>
+      </form>
+    </div>
+  </dialog>
+
   <!-- ==================== NATIVE <dialog> 3: אישור מחיקת פריט / מוצר ==================== -->
   <dialog
     id="confirmDeleteModal"
@@ -2501,6 +2565,7 @@
       updateDoc,
       deleteDoc,
       onSnapshot,
+      runTransaction,
       writeBatch
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -2522,6 +2587,14 @@
     const THEME_STORAGE_KEY = "grocery_theme_preference";
     const DEFAULT_SHOPPING_COLLECTION = "grocery_shopping_list";
     const DEFAULT_CATALOG_COLLECTION = "grocery_product_catalog";
+    // Enable in a reviewed follow-up only after Rules and browser identity are verified.
+    // Not a security boundary; Firestore Rules still control all direct access.
+    const SHARED_SHOPPING_TABS_ENABLED = true;
+    const DEFAULT_LIST_ID = "supermarket";
+    const DEFAULT_LIST_LABEL = "סופר";
+    const LIST_GROUPS_COLLECTION = "grocery_list_groups";
+    const MAX_LIST_NAME = 30;
+    const newListRecord = (name, createdAt = 0) => ({ name, createdAt, items: new Map(), ready: false, error: false, unsubscribe: null });
     const UNCATEGORIZED_LABEL = "ללא קטגוריה";
     const ALL_CATEGORIES_VALUE = "__ALL__";
     const WRITE_TIMEOUT_MS = 10000;
@@ -2530,7 +2603,14 @@
     const state = {
       activeTab: "shopping",
       themeMode: "auto",          // 'auto' | 'light' | 'dark'
-      shoppingItems: new Map(),   // permanentId -> { id, name, quantity, note, checked, createdAt }
+      shoppingItems: new Map(),   // item rows in the selected list only
+      activeListId: DEFAULT_LIST_ID,
+      lists: new Map([[DEFAULT_LIST_ID, newListRecord(DEFAULT_LIST_LABEL)]]),
+      listDirectoryState: "loading",
+      unsubscribeListDirectory: null,
+      pendingCreatedListId: null,
+      catalogSyncState: "loading",
+      editingShoppingTarget: null,
       catalogProducts: new Map(), // permanentId -> { id, name, category, normalizedName, updatedAt }
       collapsedCategories: new Set(),
       selectedCatalogCategory: ALL_CATEGORIES_VALUE,
@@ -2547,7 +2627,6 @@
       shoppingCollectionName: DEFAULT_SHOPPING_COLLECTION,
       catalogCollectionName: DEFAULT_CATALOG_COLLECTION,
       connectGeneration: 0,
-      unsubShopping: null,
       unsubCatalog: null,
       pendingRetryFn: null,
       pendingBulkRetryFn: null,
@@ -2592,6 +2671,21 @@
       openAddShoppingItemBtn: document.getElementById("openAddShoppingItemBtn"),
       catalogThumbActions: document.getElementById("catalogThumbActions"),
 
+      shoppingListSwitcher: document.getElementById("shoppingListSwitcher"),
+      shoppingListTabs: document.getElementById("shoppingListTabs"),
+      shoppingListPanel: document.getElementById("shoppingListPanel"),
+      activeShoppingListStatus: document.getElementById("activeShoppingListStatus"),
+      shoppingListsNotice: document.getElementById("shoppingListsNotice"),
+      retryShoppingListsBtn: document.getElementById("retryShoppingListsBtn"),
+      newShoppingListBtn: document.getElementById("newShoppingListBtn"),
+      newShoppingListDialog: document.getElementById("newShoppingListDialog"),
+      newShoppingListForm: document.getElementById("newShoppingListForm"),
+      cancelNewShoppingListBtn: document.getElementById("cancelNewShoppingListBtn"),
+      newShoppingListName: document.getElementById("newShoppingListName"),
+      newShoppingListError: document.getElementById("newShoppingListError"),
+      submitNewShoppingListBtn: document.getElementById("submitNewShoppingListBtn"),
+      activeShoppingDestination: document.getElementById("activeShoppingDestination"),
+      activeShoppingListTitle: document.getElementById("activeShoppingListTitle"),
       shoppingCountBadge: document.getElementById("shoppingCountBadge"),
       checkedCountText: document.getElementById("checkedCountText"),
       clearPurchasedBtn: document.getElementById("clearPurchasedBtn"),
@@ -3137,8 +3231,37 @@
       }
     }
 
-    function getShoppingCollectionRef() {
-      return collection(state.db, state.shoppingCollectionName);
+    function getListDirectoryRef() {
+      if (!SHARED_SHOPPING_TABS_ENABLED) return null;
+      // Keep the family default and any existing custom shopping collection independent.
+      if ([state.shoppingCollectionName, state.catalogCollectionName].includes(LIST_GROUPS_COLLECTION)) return null;
+      return collection(state.db, LIST_GROUPS_COLLECTION, state.shoppingCollectionName, "lists");
+    }
+
+    function getShoppingCollectionRef(id = state.activeListId) {
+      if (id === DEFAULT_LIST_ID) return collection(state.db, state.shoppingCollectionName);
+      return collection(doc(getListDirectoryRef(), id), "items");
+    }
+
+    function activeShoppingListName() {
+      return state.lists.get(state.activeListId)?.name ?? DEFAULT_LIST_LABEL;
+    }
+
+    function captureShoppingTarget() {
+      const id = state.activeListId;
+      const list = state.lists.get(id);
+      if (!state.db || !state.dbReady || !list?.ready || list.error) return null;
+      return { id, list, connection: state.connectGeneration, db: state.db, collection: getShoppingCollectionRef(id) };
+    }
+
+    function isCurrentShoppingTarget(target) {
+      return Boolean(target && target.connection === state.connectGeneration && target.db === state.db &&
+        target.id === state.activeListId && state.lists.get(target.id) === target.list && target.list.ready && !target.list.error);
+    }
+
+    function requireShoppingTarget(target) {
+      if (!isCurrentShoppingTarget(target)) throw new Error("הרשימה השתנתה או אינה מסונכרנת. לא נשמרו שינויים.");
+      return target.collection;
     }
 
     function getCatalogCollectionRef() {
@@ -3165,14 +3288,11 @@
       try {
         setDbStatus("connecting", "מתחבר ל-Firebase...");
 
-        if (state.unsubShopping) {
-          state.unsubShopping();
-          state.unsubShopping = null;
-        }
         if (state.unsubCatalog) {
           state.unsubCatalog();
           state.unsubCatalog = null;
         }
+        resetShoppingLists();
         clearAllLoadedDataInUi();
         hideGlobalError();
 
@@ -3218,128 +3338,306 @@
       }
     }
 
+    function updateShoppingCloudStatus() {
+      const list = state.lists.get(state.activeListId);
+      if (list?.error || state.catalogSyncState === "error") {
+        setDbStatus("error", "שגיאת הרשאות / סנכרון");
+      } else if (list?.ready && state.catalogSyncState === "ready") {
+        const suffix = state.usingCustomConfig ? ` (${state.activeConfig.projectId})` : "";
+        const custom = state.shoppingCollectionName !== DEFAULT_SHOPPING_COLLECTION ? ` · ${state.shoppingCollectionName}` :
+          state.usingCustomCollections ? ` · ${state.catalogCollectionName}` : "";
+        setDbStatus("connected", `מסונכרן לענן${suffix}${custom}`);
+      } else {
+        setDbStatus("connecting", "מתחבר ל-Firebase...");
+      }
+    }
+
+    function resetShoppingLists() {
+      state.unsubscribeListDirectory?.();
+      state.unsubscribeListDirectory = null;
+      for (const list of state.lists.values()) list.unsubscribe?.();
+      state.lists = new Map([[DEFAULT_LIST_ID, newListRecord(DEFAULT_LIST_LABEL)]]);
+      state.activeListId = DEFAULT_LIST_ID;
+      state.listDirectoryState = "loading";
+      state.pendingCreatedListId = null;
+      state.catalogSyncState = "loading";
+      updateShoppingListScreen();
+    }
+
     function subscribeToCollections(connectionGen) {
       return new Promise((resolve) => {
-        const shoppingCol = getShoppingCollectionRef();
-        const catalogCol = getCatalogCollectionRef();
-
-        let shoppingInitialSynced = false;
-        let catalogInitialSynced = false;
         let settled = false;
-
-        const settleOnce = (ok) => {
-          if (!settled) {
+        const init = () => {
+          if (connectionGen !== state.connectGeneration || settled) return;
+          const supermarket = state.lists.get(DEFAULT_LIST_ID);
+          if (supermarket.error || state.catalogSyncState === "error") {
             settled = true;
-            resolve(ok);
+            dismissLoadingSplash();
+            resolve(false);
+          } else if (supermarket.ready && state.catalogSyncState === "ready") {
+            settled = true;
+            dismissLoadingSplash();
+            resolve(true);
+            if (SHARED_SHOPPING_TABS_ENABLED) subscribeToListDirectory(connectionGen);
           }
         };
-
-        const updateConnectedLabel = () => {
+        subscribeToShoppingList(DEFAULT_LIST_ID, connectionGen, init);
+        state.unsubCatalog = onSnapshot(getCatalogCollectionRef(), { includeMetadataChanges: SHARED_SHOPPING_TABS_ENABLED }, (snapshot) => {
           if (connectionGen !== state.connectGeneration) return;
-          if (shoppingInitialSynced && catalogInitialSynced) {
-            const customListBadge =
-              state.shoppingCollectionName !== DEFAULT_SHOPPING_COLLECTION
-                ? ` · ${state.shoppingCollectionName}`
-                : state.usingCustomCollections
-                  ? ` · ${state.catalogCollectionName}`
-                  : "";
-            const projSuffix = state.usingCustomConfig ? ` (${state.activeConfig.projectId})` : "";
-            setDbStatus("connected", `מסונכרן לענן${projSuffix}${customListBadge}`);
-            dismissLoadingSplash();
-            settleOnce(true);
-          }
-        };
-
-        // 1. Shopping List Real-Time Listener (DOM-preserving updates via docChanges)
-        state.unsubShopping = onSnapshot(
-          shoppingCol,
-          (snapshot) => {
-            if (connectionGen !== state.connectGeneration) return;
-            const isInitial = !shoppingInitialSynced;
-            shoppingInitialSynced = true;
-            updateConnectedLabel();
-
-            const applyChanges = () => {
-              snapshot.docChanges().forEach((change) => {
-                const docId = change.doc.id;
-                const data = change.doc.data();
-
-                if (change.type === "removed") {
-                  state.shoppingItems.delete(docId);
-                  removeShoppingRowDom(docId);
-                } else {
-                  const item = {
-                    id: docId,
-                    name: String(data.name || ""),
-                    quantity: String(data.quantity ?? ""),
-                    note: String(data.note || ""),
-                    checked: Boolean(data.checked),
-                    createdAt: Number(data.createdAt || 0)
-                  };
-                  state.shoppingItems.set(docId, item);
-                  // Updates existing DOM element in-place without recreating it!
-                  upsertShoppingRowDom(item);
-                }
-              });
-              refreshShoppingListLayoutAndOrders();
-            };
-
-            if (isInitial) {
-              applyChanges();
-            } else {
-              runWithViewTransition(applyChanges);
-            }
-
-            // Keep "ברשימה" badges in catalog synchronized with current unpurchased shopping items
-            if (state.catalogProducts.size > 0) {
-              renderCatalogView();
-            }
-          },
-          (err) => {
-            if (connectionGen !== state.connectGeneration) return;
-            console.error("Shopping list listener error:", err);
-            setDbStatus("error", `שגיאת הרשאות / סנכרון (${state.shoppingCollectionName})`);
-            dismissLoadingSplash();
-            settleOnce(false);
-          }
-        );
-
-        // 2. Product Catalog Real-Time Listener (Separate collection)
-        state.unsubCatalog = onSnapshot(
-          catalogCol,
-          (snapshot) => {
-            if (connectionGen !== state.connectGeneration) return;
-            catalogInitialSynced = true;
-            updateConnectedLabel();
-
-            state.catalogProducts.clear();
-            snapshot.forEach((docSnap) => {
-              const data = docSnap.data();
-              const cleanName = cleanDisplayText(data.name || "");
-              if (!cleanName) return;
-              state.catalogProducts.set(docSnap.id, {
-                id: docSnap.id,
-                name: cleanName,
-                category: cleanDisplayText(data.category || ""),
-                normalizedName: normalizeProductName(cleanName),
-                updatedAt: Number(data.updatedAt || 0)
-              });
+          const previousSync = state.catalogSyncState;
+          state.catalogSyncState = SHARED_SHOPPING_TABS_ENABLED && snapshot.metadata?.fromCache ? "loading" : "ready";
+          if (previousSync === state.catalogSyncState && !snapshot.docChanges().length) return;
+          state.catalogProducts.clear();
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const cleanName = cleanDisplayText(data.name || "");
+            if (!cleanName) return;
+            state.catalogProducts.set(docSnap.id, {
+              id: docSnap.id, name: cleanName, category: cleanDisplayText(data.category || ""),
+              normalizedName: normalizeProductName(cleanName), updatedAt: Number(data.updatedAt || 0)
             });
-
-            renderCatalogView();
-            if (dom.shoppingFormModal.open) {
-              updateAutocompleteSuggestions();
-            }
-          },
-          (err) => {
-            if (connectionGen !== state.connectGeneration) return;
-            console.error("Catalog listener error:", err);
-            setDbStatus("error", `שגיאת הרשאות / סנכרון (${state.catalogCollectionName})`);
-            dismissLoadingSplash();
-            settleOnce(false);
-          }
-        );
+          });
+          renderCatalogView();
+          if (dom.shoppingFormModal.open) updateAutocompleteSuggestions();
+          updateShoppingCloudStatus();
+          init();
+        }, (err) => {
+          if (connectionGen !== state.connectGeneration) return;
+          console.error("Catalog listener error:", err);
+          state.catalogSyncState = "error";
+          updateShoppingCloudStatus();
+          init();
+        });
       });
+    }
+
+    function subscribeToShoppingList(id, generation, afterSync = () => {}) {
+      const list = state.lists.get(id);
+      list.unsubscribe = onSnapshot(getShoppingCollectionRef(id), { includeMetadataChanges: SHARED_SHOPPING_TABS_ENABLED }, (snapshot) => {
+        if (generation !== state.connectGeneration || state.lists.get(id) !== list) return;
+        const wasReady = list.ready;
+        list.ready = !SHARED_SHOPPING_TABS_ENABLED || !snapshot.metadata?.fromCache;
+        list.error = false;
+        const changes = snapshot.docChanges();
+        for (const { type, doc: itemDoc } of changes) {
+          if (type === "removed") list.items.delete(itemDoc.id);
+          else {
+            const data = itemDoc.data();
+            list.items.set(itemDoc.id, {
+              id: itemDoc.id, name: String(data.name || ""), quantity: String(data.quantity ?? ""),
+              note: String(data.note || ""), checked: Boolean(data.checked), createdAt: Number(data.createdAt || 0)
+            });
+          }
+        }
+        if (id === state.activeListId && (changes.length || wasReady !== list.ready)) updateShoppingListScreen(wasReady && list.ready);
+        else renderShoppingListTabs();
+        afterSync();
+      }, (err) => {
+        if (generation !== state.connectGeneration || state.lists.get(id) !== list) return;
+        console.error("Shopping list listener error:", err);
+        list.ready = false;
+        list.error = true;
+        if (id === state.activeListId) updateShoppingListScreen();
+        else renderShoppingListTabs();
+        afterSync();
+      });
+    }
+
+    function subscribeToListDirectory(generation = state.connectGeneration) {
+      if (!SHARED_SHOPPING_TABS_ENABLED) return;
+      const ref = state.db && getListDirectoryRef();
+      if (!ref) {
+        state.listDirectoryState = "error";
+        renderShoppingListTabs();
+        return;
+      }
+      const previous = state.unsubscribeListDirectory;
+      previous?.();
+      state.listDirectoryState = "loading";
+      renderShoppingListTabs();
+      const unsubscribe = onSnapshot(ref, { includeMetadataChanges: true }, (snapshot) => {
+        if (generation !== state.connectGeneration || state.unsubscribeListDirectory !== unsubscribe) return;
+        state.listDirectoryState = snapshot.metadata?.fromCache ? "loading" : "ready";
+        if (snapshot.metadata?.fromCache) {
+          renderShoppingListTabs();
+          return;
+        }
+        const roster = new Set([DEFAULT_LIST_ID]);
+        snapshot.forEach((listDoc) => {
+          if (!listDoc.id.startsWith("list-")) return;
+          const data = listDoc.data();
+          const name = cleanDisplayText(data.name || "").slice(0, MAX_LIST_NAME);
+          if (!name) return;
+          roster.add(listDoc.id);
+          const current = state.lists.get(listDoc.id);
+          if (current) current.name = name;
+          else {
+            state.lists.set(listDoc.id, newListRecord(name, Number(data.createdAt || 0)));
+            subscribeToShoppingList(listDoc.id, generation);
+          }
+        });
+        for (const [id, list] of state.lists) {
+          if (roster.has(id)) continue;
+          list.unsubscribe?.();
+          state.lists.delete(id);
+        }
+        if (!state.lists.has(state.activeListId)) selectShoppingList(DEFAULT_LIST_ID);
+        else renderShoppingListTabs();
+        activateCreatedShoppingList();
+      }, (err) => {
+        if (generation !== state.connectGeneration || state.unsubscribeListDirectory !== unsubscribe) return;
+        console.error("Shopping list directory listener error:", err);
+        state.listDirectoryState = "error";
+        renderShoppingListTabs();
+      });
+      state.unsubscribeListDirectory = unsubscribe;
+    }
+
+    function renderShoppingListTabs() {
+      if (!SHARED_SHOPPING_TABS_ENABLED) return;
+      const ids = [...state.lists.keys()].sort((a, b) => a === DEFAULT_LIST_ID ? -1 : b === DEFAULT_LIST_ID ? 1 :
+        state.lists.get(a).createdAt - state.lists.get(b).createdAt || a.localeCompare(b));
+      const keys = Array.from(dom.shoppingListTabs.children, (b) => b.dataset.listId);
+      if (ids.join("|") !== keys.join("|")) {
+        const lastFocused = document.activeElement?.dataset.listId;
+        const prevScroll = dom.shoppingListTabs.scrollLeft;
+        dom.shoppingListTabs.replaceChildren(...ids.map((id, i) => {
+          const button = document.createElement("button");
+          button.id = `shoppingListTab-${i}`;
+          button.type = "button";
+          button.dataset.listId = id;
+          button.className = "shopping-list-chip";
+          button.setAttribute("role", "tab");
+          button.setAttribute("aria-controls", dom.shoppingListPanel.id);
+          const name = document.createElement("bdi");
+          name.className = "shopping-list-chip-name";
+          const count = document.createElement("span");
+          count.className = "shopping-list-chip-count";
+          count.setAttribute("aria-hidden", "true");
+          button.append(name, count);
+          button.addEventListener("click", () => selectShoppingList(id, true));
+          return button;
+        }));
+        dom.shoppingListTabs.scrollLeft = prevScroll;
+        if (lastFocused) [...dom.shoppingListTabs.children].find((b) => b.dataset.listId === (ids.includes(lastFocused) ? lastFocused : DEFAULT_LIST_ID))?.focus({ preventScroll: true });
+      }
+      for (const button of dom.shoppingListTabs.children) {
+        const id = button.dataset.listId;
+        const list = state.lists.get(id);
+        const active = id === state.activeListId;
+        let remaining = 0;
+        for (const item of list.items.values()) if (!item.checked) remaining++;
+        button.firstElementChild.textContent = list.name;
+        button.lastElementChild.textContent = list.ready ? String(remaining) : list.error ? "!" : "…";
+        button.setAttribute("aria-label", `${list.name}${list.ready ? `, ${remaining} לקנייה` : list.error ? ", לא מסונכרנת" : ", טוען"}`);
+        button.setAttribute("aria-selected", String(active));
+        button.tabIndex = active ? 0 : -1;
+        if (active) dom.shoppingListPanel.setAttribute("aria-labelledby", button.id);
+      }
+      dom.newShoppingListBtn.disabled = state.listDirectoryState !== "ready";
+      dom.shoppingListsNotice.classList.toggle("hidden", state.listDirectoryState !== "error");
+      const activeName = activeShoppingListName();
+      dom.activeShoppingDestination.textContent = `הוספה אל: ${activeName}`;
+      dom.activeShoppingListTitle.textContent = state.activeListId === DEFAULT_LIST_ID ? "הקנייה הנוכחית" : activeName;
+    }
+
+    function selectShoppingList(id, moveFocus = false) {
+      if (!SHARED_SHOPPING_TABS_ENABLED) return;
+      if (!state.lists.has(id)) return;
+      if (id !== state.activeListId) {
+        state.activeListId = id;
+        for (const oldId of Array.from(shoppingRowDomMap.keys())) removeShoppingRowDom(oldId);
+        hideGlobalError();
+        updateShoppingListScreen();
+      }
+      if (!moveFocus) return;
+      const target = [...dom.shoppingListTabs.children].find((b) => b.dataset.listId === id);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function updateShoppingListScreen(animate = false) {
+      const list = state.lists.get(state.activeListId);
+      const id = state.activeListId;
+      const generation = state.connectGeneration;
+      const apply = () => {
+        if (id !== state.activeListId || generation !== state.connectGeneration || state.lists.get(id) !== list) return;
+        state.shoppingItems = list.ready ? list.items : new Map();
+        for (const rowId of Array.from(shoppingRowDomMap.keys())) {
+          if (!state.shoppingItems.has(rowId)) removeShoppingRowDom(rowId);
+        }
+        for (const item of state.shoppingItems.values()) upsertShoppingRowDom(item);
+        refreshShoppingListLayoutAndOrders();
+        dom.shoppingListPanel.setAttribute("aria-busy", String(!list.ready && !list.error));
+        dom.activeShoppingListStatus.classList.toggle("hidden", !SHARED_SHOPPING_TABS_ENABLED || list.ready);
+        dom.activeShoppingListStatus.textContent = list.error ? "הרשימה לא סונכרנה. אפשר לנסות שוב דרך תפריט ההגדרות." : "טוען את הרשימה…";
+        dom.openAddShoppingItemBtn.disabled = !list.ready;
+        dom.shareShoppingListBtn.disabled = !list.ready;
+        updateShoppingCloudStatus();
+        if (state.catalogProducts.size > 0) renderCatalogView();
+      };
+      if (animate) runWithViewTransition(apply);
+      else apply();
+    }
+
+    function activateCreatedShoppingList() {
+      const id = state.pendingCreatedListId;
+      if (!id || !state.lists.has(id)) return;
+      state.pendingCreatedListId = null;
+      selectShoppingList(id, true);
+    }
+
+    function openNewShoppingList() {
+      if (!SHARED_SHOPPING_TABS_ENABLED) return;
+      if (state.listDirectoryState !== "ready") return;
+      dom.newShoppingListName.value = "";
+      dom.newShoppingListError.textContent = "";
+      openModalDialog(dom.newShoppingListDialog);
+    }
+
+    async function createShoppingList(event) {
+      event.preventDefault();
+      if (!SHARED_SHOPPING_TABS_ENABLED) return;
+      const name = cleanDisplayText(dom.newShoppingListName.value).slice(0, MAX_LIST_NAME);
+      const key = normalizeProductName(name);
+      if (!key || key === normalizeProductName(DEFAULT_LIST_LABEL)) {
+        dom.newShoppingListError.textContent = "יש לבחור שם אחר לרשימה.";
+        return;
+      }
+      const db = state.db;
+      const generation = state.connectGeneration;
+      if (!db || state.listDirectoryState !== "ready") {
+        dom.newShoppingListError.textContent = "לא ניתן ליצור רשימה ללא סנכרון.";
+        return;
+      }
+      let id;
+      try {
+        id = `list-${encodeURIComponent(key)}`;
+      } catch (_) {
+        dom.newShoppingListError.textContent = "יש לבחור שם תקין לרשימה.";
+        return;
+      }
+      const ref = doc(getListDirectoryRef(), id);
+      const createdAt = Date.now();
+      dom.submitNewShoppingListBtn.disabled = true;
+      dom.newShoppingListError.textContent = "";
+      try {
+        await executeFirestoreWrite(() => runTransaction(db, async (transaction) => {
+          const existing = await transaction.get(ref);
+          if (generation !== state.connectGeneration) throw new Error("החיבור השתנה. נסה שוב.");
+          if (existing.exists()) throw new Error("כבר קיימת רשימה בשם זה.");
+          transaction.set(ref, { name, createdAt });
+        }));
+        if (generation !== state.connectGeneration) return;
+        closeModalDialog(dom.newShoppingListDialog);
+        state.pendingCreatedListId = id;
+        activateCreatedShoppingList();
+        showSaveConfirmation("הרשימה נוצרה");
+      } catch (err) {
+        dom.newShoppingListError.textContent = err?.message === "כבר קיימת רשימה בשם זה." ? err.message : "לא ניתן ליצור את הרשימה. בדוק סנכרון ונסה שוב.";
+      } finally {
+        dom.submitNewShoppingListBtn.disabled = false;
+      }
     }
 
     // ==================== TAB 1: SHOPPING LIST DOM STABILITY & VIEW TRANSITIONS ====================
@@ -3505,16 +3803,19 @@
       }
 
       const total = allItems.length;
-      dom.shoppingEmptyState.classList.toggle("hidden", total > 0);
+      dom.shoppingEmptyState.classList.toggle("hidden", total > 0 || !state.lists.get(state.activeListId)?.ready);
       dom.purchasedDivider.classList.toggle("hidden", checkedCount === 0 || uncheckedCount === 0);
 
       dom.shoppingCountBadge.textContent =
         uncheckedCount === 0 && total > 0 ? "הכל נקנה!" : `${uncheckedCount} לקנייה`;
       dom.checkedCountText.textContent = checkedCount > 0 ? `${checkedCount} סומנו כנקנו` : "";
       dom.clearPurchasedBtn.classList.toggle("hidden", checkedCount === 0);
+      renderShoppingListTabs();
     }
 
     async function handleToggleShoppingItemCheck(rowId, nextChecked) {
+      const target = captureShoppingTarget();
+      if (!target) return;
       const existing = state.shoppingItems.get(rowId);
       if (!existing) return;
 
@@ -3529,11 +3830,12 @@
       });
 
       try {
-        const rowRef = doc(getShoppingCollectionRef(), rowId);
+        const rowRef = doc(requireShoppingTarget(target), rowId);
         await executeFirestoreWrite(() => updateDoc(rowRef, { checked: nextChecked }));
-        showSaveConfirmation(nextChecked ? "סומן כנקנה" : "הוחזר לרשימת הקנייה");
+        if (isCurrentShoppingTarget(target)) showSaveConfirmation(nextChecked ? "סומן כנקנה" : "הוחזר לרשימת הקנייה");
       } catch (err) {
         console.error("Failed to save checked state:", err);
+        if (!isCurrentShoppingTarget(target)) return;
         existing.checked = previousChecked;
         runWithViewTransition(() => {
           if (entry) applyRowVisualState(entry, existing);
@@ -3546,6 +3848,8 @@
     }
 
     async function handleInlineQuantityStep(rowId, delta) {
+      const target = captureShoppingTarget();
+      if (!target) return;
       const existing = state.shoppingItems.get(rowId);
       if (!existing) return;
 
@@ -3558,11 +3862,12 @@
       if (entry) applyRowVisualState(entry, existing);
 
       try {
-        const rowRef = doc(getShoppingCollectionRef(), rowId);
+        const rowRef = doc(requireShoppingTarget(target), rowId);
         await executeFirestoreWrite(() => updateDoc(rowRef, { quantity: nextQuantity }));
-        showSaveConfirmation("הכמות עודכנה");
+        if (isCurrentShoppingTarget(target)) showSaveConfirmation("הכמות עודכנה");
       } catch (err) {
         console.error("Failed to update quantity:", err);
+        if (!isCurrentShoppingTarget(target)) return;
         existing.quantity = previousQuantity;
         if (entry) applyRowVisualState(entry, existing);
         showGlobalError("עדכון הכמות נכשל. ניתן לנסות שוב.", () =>
@@ -3578,6 +3883,9 @@
      * is tapped. Uses the shared confirm dialog; the deletion itself is one batch write.
      */
     function handleClearPurchasedItems() {
+      const target = captureShoppingTarget();
+      if (!target) return;
+      const listName = target.list.name;
       const purchasedIds = [];
       for (const item of state.shoppingItems.values()) {
         if (item.checked) purchasedIds.push(item.id);
@@ -3588,7 +3896,7 @@
         return;
       }
 
-      dom.confirmDeleteTitle.textContent = "ניקוי פריטים שנקנו";
+      dom.confirmDeleteTitle.textContent = target.id === DEFAULT_LIST_ID ? "ניקוי פריטים שנקנו" : `ניקוי פריטים שנקנו: ${listName}`;
       dom.confirmDeleteDesc.textContent =
         purchasedIds.length === 1
           ? "למחוק פריט אחד שסומן כנקנה? הפעולה אינה ניתנת לביטול."
@@ -3596,8 +3904,8 @@
       dom.confirmDeleteErr.classList.add("hidden");
 
       state.pendingDeleteAction = async () => {
-        const shoppingCol = getShoppingCollectionRef();
-        const batch = writeBatch(state.db);
+        const shoppingCol = requireShoppingTarget(target);
+        const batch = writeBatch(target.db);
         for (const rowId of purchasedIds) {
           batch.delete(doc(shoppingCol, rowId));
         }
@@ -3647,6 +3955,8 @@
     }
 
     async function handleShareShoppingList() {
+      const target = captureShoppingTarget();
+      if (!target) return;
       const shareText = buildShoppingListShareText();
       if (!shareText) {
         showSaveConfirmation("אין פריטים שעדיין לא נקנו");
@@ -3657,7 +3967,7 @@
         showSaveConfirmation("הרשימה הועתקה ללוח — אפשר להדביק ולשתף");
       } catch (err) {
         console.error("Clipboard copy failed:", err);
-        showGlobalError("ההעתקה ללוח נכשלה. בדוק הרשאות דפדפן ונסה שוב.", handleShareShoppingList);
+        if (isCurrentShoppingTarget(target)) showGlobalError("ההעתקה ללוח נכשלה. בדוק הרשאות דפדפן ונסה שוב.", handleShareShoppingList);
       }
     }
 
@@ -3672,8 +3982,10 @@
     }
 
     function openAddShoppingModal() {
+      state.editingShoppingTarget = captureShoppingTarget();
+      if (!state.editingShoppingTarget) return;
       state.editingShoppingId = null;
-      dom.shoppingFormTitle.textContent = "הוספת פריט לרשימה";
+      dom.shoppingFormTitle.textContent = state.activeListId === DEFAULT_LIST_ID ? "הוספת פריט לרשימה" : `הוספת פריט: ${activeShoppingListName()}`;
       dom.shoppingFormSubmitText.textContent = "הוספה לרשימה";
       dom.itemNameInput.value = "";
       dom.itemQtyInput.value = "1"; // Default quantity is always "1"
@@ -3686,11 +3998,13 @@
     }
 
     function openEditShoppingModal(rowId) {
+      state.editingShoppingTarget = captureShoppingTarget();
+      if (!state.editingShoppingTarget) return;
       const item = state.shoppingItems.get(rowId);
       if (!item) return;
 
       state.editingShoppingId = rowId;
-      dom.shoppingFormTitle.textContent = "עריכת פריט ברשימה";
+      dom.shoppingFormTitle.textContent = state.activeListId === DEFAULT_LIST_ID ? "עריכת פריט ברשימה" : `עריכת פריט: ${activeShoppingListName()}`;
       dom.shoppingFormSubmitText.textContent = "שמירת שינויים";
       dom.itemNameInput.value = item.name;
       dom.itemQtyInput.value = item.quantity !== "" ? item.quantity : "1";
@@ -3831,8 +4145,9 @@
       dom.shoppingFormSubmitText.textContent = "שומר...";
 
       try {
+        const shoppingCol = requireShoppingTarget(state.editingShoppingTarget);
         if (state.editingShoppingId) {
-          const rowRef = doc(getShoppingCollectionRef(), state.editingShoppingId);
+          const rowRef = doc(shoppingCol, state.editingShoppingId);
           await executeFirestoreWrite(() =>
             updateDoc(rowRef, {
               name: cleanName,
@@ -3844,7 +4159,7 @@
           showSaveConfirmation("הפריט עודכן בהצלחה");
         } else {
           const permanentId = generatePermanentId();
-          const rowRef = doc(getShoppingCollectionRef(), permanentId);
+          const rowRef = doc(shoppingCol, permanentId);
           const payload = {
             id: permanentId,
             name: cleanName,
@@ -3886,12 +4201,13 @@
      * Adds the catalog product to the Firestore shopping list with quantity "1".
      */
     async function handleAddCatalogProductToCart(prod, triggerBtn) {
-      if (!prod) return;
+      const target = captureShoppingTarget();
+      if (!prod || !target) return;
       if (triggerBtn) triggerBtn.disabled = true;
 
       try {
         const permanentId = generatePermanentId();
-        const rowRef = doc(getShoppingCollectionRef(), permanentId);
+        const rowRef = doc(requireShoppingTarget(target), permanentId);
         const payload = {
           id: permanentId,
           name: prod.name,
@@ -3901,10 +4217,10 @@
           createdAt: Date.now()
         };
         await executeFirestoreWrite(() => setDoc(rowRef, payload));
-        showSaveConfirmation(`"${prod.name}" נוסף לעגלה (1)`);
+        if (isCurrentShoppingTarget(target)) showSaveConfirmation(`"${prod.name}" נוסף ל${target.list.name} (1)`);
       } catch (err) {
         console.error("Add catalog item to cart failed:", err);
-        showGlobalError(`הוספת "${prod.name}" לעגלה נכשלה. ניתן לנסות שוב.`, () =>
+        if (isCurrentShoppingTarget(target)) showGlobalError(`הוספת "${prod.name}" לרשימה נכשלה. ניתן לנסות שוב.`, () =>
           handleAddCatalogProductToCart(prod, triggerBtn)
         );
       } finally {
@@ -4078,8 +4394,9 @@
           const addCartBtn = document.createElement("button");
           addCartBtn.type = "button";
           addCartBtn.className = "btn-add-to-cart";
-          addCartBtn.title = `הוסף את "${prod.name}" לרשימת הקניות (כמות 1)`;
-          addCartBtn.setAttribute("aria-label", `הוסף את ${prod.name} לעגלה בכמות 1`);
+          addCartBtn.disabled = !state.lists.get(state.activeListId)?.ready;
+          addCartBtn.title = `הוסף את "${prod.name}" ל${activeShoppingListName()} (כמות 1)`;
+          addCartBtn.setAttribute("aria-label", state.activeListId === DEFAULT_LIST_ID ? `הוסף את ${prod.name} לעגלה בכמות 1` : addCartBtn.title);
           addCartBtn.innerHTML = `
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
@@ -4286,14 +4603,16 @@
     // ==================== DELETION NATIVE <dialog> ====================
 
     function requestDeleteShoppingItem(rowId) {
+      const target = captureShoppingTarget();
+      if (!target) return;
       const item = state.shoppingItems.get(rowId);
       if (!item) return;
 
       dom.confirmDeleteTitle.textContent = "מחיקת שורה מרשימת הקניות";
-      dom.confirmDeleteDesc.textContent = `למחוק את "${item.name}" מרשימת הקניות הנוכחית?`;
+      dom.confirmDeleteDesc.textContent = `למחוק את "${item.name}" מרשימת ${target.list.name}?`;
       dom.confirmDeleteErr.classList.add("hidden");
       state.pendingDeleteAction = async () => {
-        const rowRef = doc(getShoppingCollectionRef(), rowId);
+        const rowRef = doc(requireShoppingTarget(target), rowId);
         await executeFirestoreWrite(() => deleteDoc(rowRef));
         showSaveConfirmation("הפריט נמחק מהרשימה");
       };
@@ -4622,6 +4941,22 @@
       dom.globalDismissErrBtn.addEventListener("click", hideGlobalError);
 
       // Shopping Form Dialog (Top-anchored + protected from accidental backdrop tap when keyboard closes)
+      if (SHARED_SHOPPING_TABS_ENABLED) dom.shoppingListTabs.addEventListener("keydown", (event) => {
+        const buttons = [...dom.shoppingListTabs.children];
+        const index = buttons.indexOf(event.target);
+        if (index < 0) return;
+        const offset = event.key === "ArrowLeft" ? 1 : event.key === "ArrowRight" ? -1 : 0;
+        const next = offset ? (index + offset + buttons.length) % buttons.length :
+          event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : -1;
+        if (next < 0) return;
+        event.preventDefault();
+        selectShoppingList(buttons[next].dataset.listId, true);
+      });
+      dom.newShoppingListBtn.addEventListener("click", openNewShoppingList);
+      dom.retryShoppingListsBtn.addEventListener("click", () => subscribeToListDirectory());
+      dom.cancelNewShoppingListBtn.addEventListener("click", () => closeModalDialog(dom.newShoppingListDialog));
+      dom.newShoppingListForm.addEventListener("submit", createShoppingList);
+      attachDialogLightDismissFallback(dom.newShoppingListDialog);
       dom.clearPurchasedBtn.addEventListener("click", handleClearPurchasedItems);
       dom.shareShoppingListBtn.addEventListener("click", handleShareShoppingList);
 
@@ -4807,6 +5142,13 @@
     }
 
     // ==================== BOOTSTRAP ====================
+    if (SHARED_SHOPPING_TABS_ENABLED) {
+      document.documentElement.setAttribute("data-shopping-tabs", "");
+      dom.shoppingListSwitcher.classList.remove("hidden");
+    } else {
+      dom.shoppingListPanel.removeAttribute("role");
+      dom.shoppingListPanel.removeAttribute("tabindex");
+    }
     initThemePreference();
     switchTab("shopping", false);
     bindEvents();
