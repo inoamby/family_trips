@@ -520,6 +520,16 @@
     .family-auth-card .btn-submit-emerald { inline-size: auto; min-inline-size: 10rem; max-inline-size: 100%; padding-inline: .95rem; }
     .settings-drawer-section > .settings-row + .settings-row { margin-block-start: .42rem; }
     #googleAuthCaption { overflow-wrap: anywhere; }
+    .sharing-scope-note { font-size: .85rem; line-height: 1.5; color: var(--text-secondary); margin-block: .3rem .8rem; }
+    .grocery-invite-access { border: 0; padding: 0; margin: 0; display: grid; gap: .45rem; }
+    .grocery-invite-access legend { padding: 0; margin-block-end: .1rem; }
+    .invite-access-option { display: flex; align-items: center; gap: .5rem; min-block-size: 40px; font-size: .95rem; color: var(--text-main); }
+    .invite-access-option input { inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--emerald-accent); }
+    .invite-access-note { font-size: .8rem; line-height: 1.45; color: var(--text-secondary); margin: .1rem 0 0; }
+    #groceryInviteStatus:empty { display: none; }
+    #groceryInviteStatus { overflow-wrap: anywhere; }
+    #groceryInviteCopyBtn { min-block-size: 44px; }
+    .config-project-name { display: block; overflow-wrap: anywhere; }
     html:not([data-grocery-signed-in]) :is(#shoppingCountBadge, #checkedCountText, #shareShoppingListBtn, #openAddShoppingItemBtn) { display: none; }
     .shopping-list-switcher { display: flex; align-items: center; gap: .31rem; margin-block: -.24rem .55rem; min-inline-size: 0; }
     .shopping-list-tabs {
@@ -1961,6 +1971,12 @@
           </svg>
           <span class="settings-row-label"><span id="googleAuthLabel" class="settings-row-title">התחברות עם Google</span><span id="googleAuthCaption" class="settings-row-caption"></span></span>
         </button>
+        <button id="openGroceryInviteBtn" type="button" class="settings-row hidden" aria-haspopup="dialog" aria-controls="groceryInviteDialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="7.5" r="3"/><path d="M3 20v-1a6 6 0 0 1 10-4.5M18 10v8m-4-4h8"/>
+          </svg>
+          <span class="settings-row-label"><span class="settings-row-title">שיתוף גישה לקניות</span><span class="settings-row-caption">הוספת כתובת Google מורשית</span></span>
+        </button>
         <button id="openFirebaseConfigBtn" type="button" class="settings-row" aria-haspopup="dialog" aria-controls="firebaseSetupModal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/>
@@ -2469,6 +2485,31 @@
     </div>
   </dialog>
 
+  <dialog id="groceryInviteDialog" closedby="any" aria-labelledby="groceryInviteTitle" class="app-dialog card-dialog">
+    <div class="dialog-body">
+      <div class="sheet-header">
+        <h2 id="groceryInviteTitle" class="sheet-title">שיתוף גישה לקניות</h2>
+        <button id="closeGroceryInviteBtn" type="button" class="close-x-btn" aria-label="סגור שיתוף גישה">✕</button>
+      </div>
+      <p class="sharing-scope-note">הגישה כוללת צפייה ועריכה בכל רשימות הקניות ובקטלוג.</p>
+      <form id="groceryInviteForm" class="form-stack">
+        <div class="field-group">
+          <label for="groceryInviteEmail" class="field-label">כתובת חשבון Google</label>
+          <input id="groceryInviteEmail" type="email" dir="ltr" maxlength="254" autocomplete="off" required autofocus class="text-input">
+        </div>
+        <fieldset id="groceryInviteAccessGroup" class="field-group grocery-invite-access" aria-describedby="groceryInviteAccessNote">
+          <legend class="field-label">הרשאה לשימוש עתידי</legend>
+          <label class="invite-access-option"><input type="radio" name="groceryInviteAccess" value="write" required> צפייה ועריכה</label>
+          <label class="invite-access-option"><input type="radio" name="groceryInviteAccess" value="view"> צפייה בלבד</label>
+          <p id="groceryInviteAccessNote" class="invite-access-note">הבחירה נשמרת במסד הנתונים בלבד ולא נכללת בקישור. כרגע כל החברים עדיין יכולים לצפות ולערוך.</p>
+        </fieldset>
+        <button id="groceryInviteSubmitBtn" type="submit" class="btn-submit-emerald">הוספת כתובת מורשית</button>
+        <p id="groceryInviteStatus" class="shopping-list-status" role="status"></p>
+        <button id="groceryInviteCopyBtn" type="button" class="btn-dialog-neutral hidden">העתקת קישור להגדרה</button>
+      </form>
+    </div>
+  </dialog>
+
   <!-- ==================== NATIVE <dialog> 5: תוצאת ייבוא JSON / YAML ==================== -->
   <dialog
     id="bulkImportModal"
@@ -2517,6 +2558,11 @@
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const FIREBASE_SETUP_FRAGMENT = "firebase-setup";
+    const GROCERY_MEMBERS_COLLECTION = "grocery_access_members";
+    const normalizeMembershipEmail = (email) => {
+      const value = String(email || "").trim().toLowerCase();
+      return value.length <= 254 && /^[^\s/@]+@[^\s/@]+\.[^\s/@]+$/.test(value) ? value : "";
+    };
 
     const CUSTOM_CONFIG_STORAGE_KEY = "grocery_custom_firebase_config";
     const CUSTOM_COLLECTIONS_STORAGE_KEY = "grocery_custom_collections";
@@ -2564,6 +2610,11 @@
       authStage: "checking",
       authBusy: false,
       unsubAuth: null,
+      unsubscribeMembership: null,
+      accessState: "checking",
+      canInvite: false,
+      inviteReady: false,
+      inviteDialogRevision: 0,
       configGeneration: 0,
       shoppingCollectionName: DEFAULT_SHOPPING_COLLECTION,
       catalogCollectionName: DEFAULT_CATALOG_COLLECTION,
@@ -2698,6 +2749,15 @@
       googleAuthBtn: document.getElementById("googleAuthBtn"),
       googleAuthLabel: document.getElementById("googleAuthLabel"),
       googleAuthCaption: document.getElementById("googleAuthCaption"),
+      openGroceryInviteBtn: document.getElementById("openGroceryInviteBtn"),
+      groceryInviteDialog: document.getElementById("groceryInviteDialog"),
+      closeGroceryInviteBtn: document.getElementById("closeGroceryInviteBtn"),
+      groceryInviteForm: document.getElementById("groceryInviteForm"),
+      groceryInviteEmail: document.getElementById("groceryInviteEmail"),
+      groceryInviteAccessGroup: document.getElementById("groceryInviteAccessGroup"),
+      groceryInviteStatus: document.getElementById("groceryInviteStatus"),
+      groceryInviteSubmitBtn: document.getElementById("groceryInviteSubmitBtn"),
+      groceryInviteCopyBtn: document.getElementById("groceryInviteCopyBtn"),
       saveFirebaseSetupBtn: document.getElementById("saveFirebaseSetupBtn"),
 
       bulkImportModal: document.getElementById("bulkImportModal"),
@@ -2910,7 +2970,7 @@
     }
 
     async function executeFirestoreWrite(writePromiseFactory) {
-      if (!state.db || !state.dbReady || state.authStage !== "signed-in" || state.authBusy ||
+      if (!state.db || !state.dbReady || state.authStage !== "signed-in" || state.accessState !== "allowed" || state.authBusy ||
           !state.lists.get(DEFAULT_LIST_ID)?.ready || state.catalogSyncState !== "ready") {
         throw new Error("אין חיבור מאומת לרשימת הקניות. בדוק התחברות וסנכרון בתפריט.");
       }
@@ -3172,7 +3232,9 @@
       }
       const shopping = validateAndResolveCollectionName(parsed.shopping, DEFAULT_SHOPPING_COLLECTION, "שם הרשימה");
       const catalog = validateAndResolveCollectionName(parsed.catalog, DEFAULT_CATALOG_COLLECTION, "שם הקטלוג");
-      if (shopping === catalog) throw new Error("הרשימה והקטלוג הקודמים מוגדרים לאותו אוסף. לא בוצע חיבור.");
+      if (shopping === catalog || [shopping, catalog].includes(GROCERY_MEMBERS_COLLECTION)) {
+        throw new Error("נתיבי הקניות הקודמים מתנגשים עם הגדרות החיבור. לא בוצע חיבור.");
+      }
       return { shopping, catalog };
     }
 
@@ -3240,7 +3302,7 @@
       state.pendingDeleteAction = null;
       state.pendingBulkRetryFn = null;
       state.editingShoppingTarget = null;
-      for (const dialog of [dom.shoppingFormModal, dom.catalogFormModal, dom.confirmDeleteModal, dom.bulkImportModal, dom.newShoppingListDialog]) {
+      for (const dialog of [dom.shoppingFormModal, dom.catalogFormModal, dom.confirmDeleteModal, dom.bulkImportModal, dom.newShoppingListDialog, dom.groceryInviteDialog]) {
         closeModalDialog(dialog);
       }
     }
@@ -3248,37 +3310,43 @@
     function renderAuthUi() {
       const stage = state.authStage;
       const signedIn = stage === "signed-in";
+      const canOpenLists = signedIn && state.accessState === "allowed";
       const needsSetup = stage === "unconfigured" || stage === "config-error";
       const signedOut = stage === "signed-out";
       const user = state.authUser;
       const account = user?.displayName || user?.email || "חשבון Google";
-      document.documentElement.toggleAttribute("data-grocery-signed-in", signedIn);
+      document.documentElement.toggleAttribute("data-grocery-signed-in", canOpenLists);
       dom.googleAuthLabel.textContent = signedIn ? "התנתקות מ-Google" : "התחברות עם Google";
       dom.googleAuthCaption.textContent = signedIn ? account : needsSetup ? "נדרשות הגדרות חיבור" : "חשבון שקיבל הרשאה לפרויקט";
       dom.googleAuthBtn.disabled = state.authBusy || stage === "checking";
-      dom.familyConnectionCard.classList.toggle("hidden", signedIn);
-      dom.shoppingListSwitcher.classList.toggle("hidden", !signedIn || !SHARED_SHOPPING_TABS_ENABLED);
-      dom.shoppingListPanel.hidden = !signedIn;
-      dom.openAddShoppingItemBtn.disabled = !signedIn || !state.lists.get(state.activeListId)?.ready;
+      dom.openGroceryInviteBtn.classList.toggle("hidden", !canOpenLists || !state.canInvite);
+      dom.familyConnectionCard.classList.toggle("hidden", canOpenLists);
+      dom.shoppingListSwitcher.classList.toggle("hidden", !canOpenLists || !SHARED_SHOPPING_TABS_ENABLED);
+      dom.shoppingListPanel.hidden = !canOpenLists;
+      dom.openAddShoppingItemBtn.disabled = !canOpenLists || !state.lists.get(state.activeListId)?.ready;
       dom.shareShoppingListBtn.disabled = dom.openAddShoppingItemBtn.disabled;
-      dom.openAddCatalogProductBtn.disabled = !signedIn;
-      dom.openBulkUploadBtn.disabled = !signedIn;
-      dom.familyConnectionTitle.textContent = needsSetup ? "חיבור לרשימת הקניות" : signedOut ? "כניסה לרשימת הקניות" : "בודק התחברות";
+      dom.openAddCatalogProductBtn.disabled = !canOpenLists;
+      dom.openBulkUploadBtn.disabled = !canOpenLists;
+      const blocked = signedIn && state.accessState === "denied";
+      const unavailable = signedIn && state.accessState === "unavailable";
+      dom.familyConnectionTitle.textContent = needsSetup ? "חיבור לרשימת הקניות" : signedOut ? "כניסה לרשימת הקניות" : blocked ? "לחשבון הזה אין גישה" : unavailable ? "לא ניתן לאמת גישה" : "בודק התחברות";
       dom.familyConnectionHelp.textContent = needsSetup
         ? "פתח קישור הגדרה שקיבלת או הזן את פרטי פרויקט Firebase."
-        : signedOut ? "התחבר עם חשבון Google שקיבל הרשאה לרשימה." : "ממתין לאימות החשבון…";
-      dom.familyConnectionBtn.classList.toggle("hidden", !needsSetup && !signedOut);
+        : signedOut ? "התחבר עם חשבון Google שקיבל הרשאה לרשימה."
+        : blocked ? "ודא שבעל הרשימה הוסיף את כתובת חשבון ה-Google שאיתו התחברת."
+        : unavailable ? "בדוק את החיבור ונסה שוב דרך תפריט ההגדרות." : "ממתין לאימות החשבון וההרשאה…";
+      dom.familyConnectionBtn.classList.toggle("hidden", !needsSetup && !signedOut && !blocked);
       dom.familyConnectionBtn.disabled = state.authBusy;
-      dom.familyConnectionBtn.textContent = needsSetup ? "הגדרת חיבור" : "התחברות עם Google";
+      dom.familyConnectionBtn.textContent = needsSetup ? "הגדרת חיבור" : blocked ? "התנתקות והחלפת חשבון" : "התחברות עם Google";
     }
 
-    async function handleGoogleAuthClick() {
+    async function handleGoogleAuthClick(allowChecking = false) {
       if (state.authStage === "unconfigured" || state.authStage === "config-error") {
         showFirebaseSetup();
         return;
       }
       const auth = state.auth;
-      if (!auth || state.authBusy || state.authStage === "checking") return;
+      if (!auth || state.authBusy || (state.authStage === "checking" && allowChecking !== true)) return;
       const signingOut = state.authStage === "signed-in";
       state.authBusy = true;
       renderAuthUi();
@@ -3312,6 +3380,57 @@
       }
     }
 
+    function unsubscribeFromMembership() {
+      state.unsubscribeMembership?.();
+      state.unsubscribeMembership = null;
+      state.accessState = "checking";
+      state.canInvite = false;
+      state.inviteReady = false;
+    }
+
+    function watchCurrentMembership(app, auth, user) {
+      const email = normalizeMembershipEmail(user.email);
+      if (!email || user.emailVerified !== true) {
+        state.accessState = "denied";
+        renderAuthUi();
+        updateShoppingCloudStatus();
+        dismissLoadingSplash();
+        return;
+      }
+      const db = getFirestore(app);
+      const memberRef = doc(db, GROCERY_MEMBERS_COLLECTION, email);
+      const current = () => state.auth === auth && state.authUser === user && state.unsubscribeMembership === unsub;
+      const decideAccess = (access, owner = false) => {
+        if (!current()) return;
+        const previous = state.accessState;
+        const previouslyOwner = state.canInvite;
+        state.accessState = access;
+        state.canInvite = access === "allowed" && owner;
+        if (access !== "allowed" && previous === "allowed") clearFirebaseSession();
+        if (previouslyOwner && !state.canInvite) closeModalDialog(dom.groceryInviteDialog);
+        renderAuthUi();
+        updateShoppingCloudStatus();
+        if (access === "allowed" && previous !== "allowed") {
+          state.db = db;
+          state.dbReady = true;
+          subscribeToCollections(state.connectGeneration);
+        } else if (access !== "allowed" && access !== "checking") dismissLoadingSplash();
+      };
+      const unsub = onSnapshot(memberRef, { includeMetadataChanges: true }, (snapshot) => {
+        if (!current()) return;
+        if (snapshot.metadata.fromCache) {
+          decideAccess("checking");
+          return;
+        }
+        const member = snapshot.data();
+        if (!member || member.email !== email) return decideAccess("denied");
+        if (member.role === "member") return decideAccess("allowed");
+        if (member.role === "owner" && member.authUid === user.uid) return decideAccess("allowed", true);
+        decideAccess("denied");
+      }, (err) => decideAccess(err?.code === "permission-denied" ? "denied" : "unavailable"));
+      state.unsubscribeMembership = unsub;
+    }
+
     async function connectToFirebase() {
       const generation = ++state.configGeneration;
       state.authStage = "checking";
@@ -3319,6 +3438,7 @@
       state.authBusy = false;
       state.unsubAuth?.();
       state.unsubAuth = null;
+      unsubscribeFromMembership();
       state.auth = null;
       const previous = state.firebaseApp;
       state.firebaseApp = null;
@@ -3347,8 +3467,11 @@
         auth.useDeviceLanguage();
         state.unsubAuth = onAuthStateChanged(auth, (user) => {
           if (generation !== state.configGeneration || state.auth !== auth) return;
+          if (user && state.unsubscribeMembership && state.authUser?.uid === user.uid &&
+              state.authUser.email === user.email && state.authUser.emailVerified === user.emailVerified) return;
           state.authStage = user && user.providerData.some((profile) => profile.providerId === "google.com") ? "signed-in" : "signed-out";
           state.authUser = state.authStage === "signed-in" ? user : null;
+          unsubscribeFromMembership();
           clearFirebaseSession();
           renderAuthUi();
           if (state.authStage !== "signed-in") {
@@ -3356,9 +3479,7 @@
             return;
           }
           try {
-            state.db = getFirestore(app);
-            state.dbReady = true;
-            subscribeToCollections(state.connectGeneration);
+            watchCurrentMembership(app, auth, user);
           } catch (_) {
             state.authStage = "config-error";
             clearFirebaseSession();
@@ -3390,6 +3511,14 @@
       }
       if (state.authStage === "signed-out") {
         setDbStatus("idle", "נדרשת התחברות עם Google");
+        return;
+      }
+      if (state.authStage === "signed-in" && state.accessState !== "allowed") {
+        if (state.accessState === "denied" || state.accessState === "unavailable") {
+          setDbStatus("error", "לא ניתן לאמת גישה לרשימת הקניות");
+        } else {
+          setDbStatus("connecting", "בודק הרשאת גישה…");
+        }
         return;
       }
       const list = state.lists.get(state.activeListId);
@@ -4911,28 +5040,119 @@
       dom.fbConfigTextarea.value = pending || current ? JSON.stringify(pending || current, null, 2) : "";
       dom.fbSetupErrorMsg.classList.add("hidden");
       dom.fbProjectConfigDetails.open = !current && !pending;
-      dom.fbConfigModeBadge.textContent = pending ? `הקישור ממלא את הפרויקט ${pending.projectId}. החיבור עוד לא השתנה.`
-        : current ? `פרויקט פעיל: ${current.projectId}` : "לא נבחר מסד נתונים";
+      dom.saveFirebaseSetupBtn.textContent = pending ? "המשך עם Google" : "שמור הגדרות";
+      const project = pending || current;
+      if (project) {
+        const suffix = document.createElement("bdi");
+        suffix.className = "config-project-name";
+        suffix.dir = "ltr";
+        suffix.textContent = project.projectId;
+        dom.fbConfigModeBadge.replaceChildren(pending ? "הפרויקט בקישור:" : "פרויקט פעיל:", suffix);
+      } else {
+        dom.fbConfigModeBadge.textContent = "לא נבחר מסד נתונים";
+      }
       dom.fbSetupHelp.textContent = pending
-        ? "בדוק שזה הפרויקט שביקשת לחבר ושמור. אחר כך התחבר עם חשבון Google שקיבל הרשאה."
+        ? "החיבור עוד לא השתנה. בדוק את שם הפרויקט והמשך עם חשבון Google שקיבל הרשאה."
         : "פתח קישור הגדרה שקיבלת או הזן את הגדרות הפרויקט ממסוף Firebase. הקישור לא נותן גישה לרשימות.";
       dom.copyFirebaseSetupLinkBtn.classList.toggle("hidden", !current || Boolean(pending));
       openModalDialog(dom.firebaseSetupModal);
     }
 
+    function buildFirebaseSetupLink() {
+      if (!state.activeConfig || state.usingCustomCollections) {
+        throw new Error("לא נוצר קישור: הרשימה הזו אינה משתמשת בנתיבים הרגילים או שאין פרויקט פעיל.");
+      }
+      const config = validatedFirebaseConfig(state.activeConfig);
+      const url = new URL(window.location.origin + window.location.pathname);
+      url.hash = new URLSearchParams({ [FIREBASE_SETUP_FRAGMENT]: JSON.stringify(config) });
+      return url.href;
+    }
+
     async function copyFirebaseSetupLink() {
       try {
-        if (!state.activeConfig || state.usingCustomCollections) {
-          throw new Error("לא נוצר קישור: הרשימה הזו אינה משתמשת בנתיבים הרגילים או שאין פרויקט פעיל.");
-        }
-        const config = validatedFirebaseConfig(state.activeConfig);
-        const url = new URL(window.location.origin + window.location.pathname);
-        url.hash = new URLSearchParams({ [FIREBASE_SETUP_FRAGMENT]: JSON.stringify(config) });
-        await copyTextToSystemClipboard(url.href);
+        await copyTextToSystemClipboard(buildFirebaseSetupLink());
         showSaveConfirmation("קישור ההגדרה הועתק");
       } catch (err) {
         dom.fbSetupErrorMsg.textContent = err.message;
         dom.fbSetupErrorMsg.classList.remove("hidden");
+      }
+    }
+
+    function openGroceryInvite() {
+      if (!state.canInvite || state.accessState !== "allowed") return;
+      ++state.inviteDialogRevision;
+      state.inviteReady = false;
+      dom.groceryInviteSubmitBtn.disabled = false;
+      dom.groceryInviteEmail.disabled = false;
+      dom.groceryInviteEmail.value = "";
+      dom.groceryInviteAccessGroup.disabled = false;
+      dom.groceryInviteForm.elements.groceryInviteAccess.value = "";
+      dom.groceryInviteStatus.textContent = "";
+      dom.groceryInviteCopyBtn.classList.add("hidden");
+      openModalDialog(dom.groceryInviteDialog);
+    }
+
+    async function addGroceryMember(event) {
+      event.preventDefault();
+      const email = normalizeMembershipEmail(dom.groceryInviteEmail.value);
+      if (!email) {
+        dom.groceryInviteStatus.textContent = "יש להזין כתובת תקינה של חשבון Google.";
+        return;
+      }
+      const access = dom.groceryInviteForm.elements.groceryInviteAccess.value;
+      if (access !== "view" && access !== "write") return;
+      const db = state.db;
+      const user = state.authUser;
+      const generation = state.connectGeneration;
+      const dialogRevision = state.inviteDialogRevision;
+      const sameDialog = () => state.inviteDialogRevision === dialogRevision && dom.groceryInviteDialog.open;
+      const stillOwner = () => state.canInvite && state.db === db && state.authUser === user && state.connectGeneration === generation;
+      if (!db || !stillOwner()) return;
+      let existingMember = false;
+      state.inviteReady = false;
+      dom.groceryInviteCopyBtn.classList.add("hidden");
+      dom.groceryInviteSubmitBtn.disabled = true;
+      dom.groceryInviteEmail.disabled = true;
+      dom.groceryInviteAccessGroup.disabled = true;
+      dom.groceryInviteStatus.textContent = "שומר הרשאה…";
+      try {
+        buildFirebaseSetupLink();
+        const ref = doc(db, GROCERY_MEMBERS_COLLECTION, email);
+        await executeFirestoreWrite(() => runTransaction(db, async (transaction) => {
+          const result = await transaction.get(ref);
+          if (!stillOwner()) throw new Error("הגישה השתנתה.");
+          if (result.exists()) {
+            const member = result.data();
+            if (member.email !== email || !["owner", "member"].includes(member.role)) throw new Error("הרשומה אינה תקינה.");
+            existingMember = true;
+          } else {
+            existingMember = false;
+            transaction.set(ref, { email, role: "member", access });
+          }
+        }));
+        if (!stillOwner() || !sameDialog()) return;
+        state.inviteReady = true;
+        dom.groceryInviteStatus.textContent = existingMember ? "הכתובת כבר מורשית. הבחירה הקיימת לא השתנתה. אפשר להעתיק את הקישור."
+          : "הכתובת נוספה. אפשר להעתיק את הקישור ולשלוח לאדם הזה.";
+        dom.groceryInviteCopyBtn.classList.remove("hidden");
+      } catch (_) {
+        if (stillOwner() && sameDialog()) dom.groceryInviteStatus.textContent = "לא ניתן לאשר שההרשאה נשמרה. בדוק סנכרון ונסה שוב.";
+      } finally {
+        if (sameDialog()) {
+          dom.groceryInviteSubmitBtn.disabled = false;
+          dom.groceryInviteEmail.disabled = false;
+          dom.groceryInviteAccessGroup.disabled = false;
+        }
+      }
+    }
+
+    async function copyGroceryInviteLink() {
+      if (!state.canInvite || !state.inviteReady) return;
+      try {
+        await copyTextToSystemClipboard(buildFirebaseSetupLink());
+        dom.groceryInviteStatus.textContent = "הקישור הועתק. שלח אותו לאדם שהוספת.";
+      } catch (_) {
+        dom.groceryInviteStatus.textContent = "לא ניתן להעתיק את הקישור כרגע.";
       }
     }
 
@@ -5111,7 +5331,18 @@
         if (state.authStage === "unconfigured" || state.authStage === "config-error") closeSettingsDrawer();
         handleGoogleAuthClick();
       });
-      dom.familyConnectionBtn.addEventListener("click", handleGoogleAuthClick);
+      dom.familyConnectionBtn.addEventListener("click", () => handleGoogleAuthClick());
+      dom.openGroceryInviteBtn.addEventListener("click", () => { closeSettingsDrawer(); openGroceryInvite(); });
+      dom.closeGroceryInviteBtn.addEventListener("click", () => closeModalDialog(dom.groceryInviteDialog));
+      dom.groceryInviteDialog.addEventListener("close", () => { state.inviteReady = false; });
+      dom.groceryInviteForm.addEventListener("input", () => {
+        state.inviteReady = false;
+        dom.groceryInviteCopyBtn.classList.add("hidden");
+        dom.groceryInviteStatus.textContent = "";
+      });
+      dom.groceryInviteForm.addEventListener("submit", addGroceryMember);
+      dom.groceryInviteCopyBtn.addEventListener("click", copyGroceryInviteLink);
+      attachDialogLightDismissFallback(dom.groceryInviteDialog);
       dom.closeFirebaseSetupBtn.addEventListener("click", () => closeModalDialog(dom.firebaseSetupModal));
       dom.firebaseSetupModal.addEventListener("close", () => { state.pendingSetupConfig = null; });
       attachDialogLightDismissFallback(dom.firebaseSetupModal);
@@ -5127,11 +5358,22 @@
           if (legacy && (previous?.projectId !== nextConfig.projectId || previous?.apiKey !== nextConfig.apiKey)) {
             throw new Error("לא ניתן לשייך את האוספים הקודמים לפרויקט החדש באופן בטוח. פנה לבעל הפרויקט לפני המעבר.");
           }
+          const fromSetupLink = Boolean(state.pendingSetupConfig);
+          const sameProject = previous?.projectId === nextConfig.projectId && previous.apiKey === nextConfig.apiKey;
+          const launchImmediately = fromSetupLink && !state.firebaseApp;
           window.localStorage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(nextConfig));
           dom.saveFirebaseSetupBtn.disabled = true;
           state.pendingSetupConfig = null;
           closeModalDialog(dom.firebaseSetupModal);
-          if (await connectToFirebase()) showSaveConfirmation("הגדרות הפרויקט נשמרו");
+          if (fromSetupLink && sameProject && state.auth) {
+            if (state.authStage === "signed-out") void handleGoogleAuthClick();
+            return;
+          }
+          const connection = connectToFirebase();
+          // This call stays in the confirmation click on a clean device. A switch
+          // from a different existing project must first finish disconnecting it.
+          if (launchImmediately && state.auth) void handleGoogleAuthClick(true);
+          if (await connection && !fromSetupLink) showSaveConfirmation("הגדרות הפרויקט נשמרו");
         } catch (err) {
           dom.fbSetupErrorMsg.textContent = err.message;
           dom.fbSetupErrorMsg.classList.remove("hidden");
