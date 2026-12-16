@@ -3532,45 +3532,19 @@
 
     // ==================== SHARE SHOPPING LIST VIA CLIPBOARD EXPORT ====================
 
-    /**
-     * Builds a plain-text copy of the list (pending items first, purchased at the bottom)
-     * so it can be pasted into WhatsApp, Notes, or any other app.
-     */
+    /** Builds one plain-text line for each item that still needs to be purchased. */
     function buildShoppingListShareText() {
-      const allItems = Array.from(state.shoppingItems.values()).sort(
-        (a, b) => (a.createdAt || 0) - (b.createdAt || 0)
-      );
-      if (allItems.length === 0) return "";
-
-      const formatLine = (item) => {
-        let line = item.name;
-        if (item.quantity && item.quantity.trim() !== "") {
-          line += ` — ${item.quantity.trim()}`;
-        }
-        if (item.note && item.note.trim() !== "") {
-          line += ` (${item.note.trim()})`;
-        }
-        return line;
-      };
-
-      const parts = ["רשימת קניות:"];
-      let pendingCount = 0;
-      for (const item of allItems) {
-        if (item.checked) continue;
-        parts.push(`☐ ${formatLine(item)}`);
-        pendingCount++;
-      }
-
-      const purchased = allItems.filter((item) => item.checked);
-      if (purchased.length > 0) {
-        parts.push("", "כבר נקנה:");
-        for (const item of purchased) {
-          parts.push(`☑ ${formatLine(item)}`);
-        }
-      }
-
-      if (pendingCount === 0 && purchased.length === 0) return "";
-      return parts.join("\n");
+      const cleanField = (value) => String(value ?? "").replace(/[\r\n]+/g, " ").trim();
+      return Array.from(state.shoppingItems.values())
+        .filter((item) => !item.checked)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+        .map((item) => {
+          const quantity = cleanField(item.quantity);
+          const name = cleanField(item.name);
+          const note = cleanField(item.note);
+          return [quantity, name, note ? `(${note})` : ""].filter(Boolean).join(" ");
+        })
+        .join("\n");
     }
 
     async function copyTextToSystemClipboard(text) {
@@ -3598,7 +3572,7 @@
     async function handleShareShoppingList() {
       const shareText = buildShoppingListShareText();
       if (!shareText) {
-        showSaveConfirmation("הרשימה ריקה — אין מה לשתף");
+        showSaveConfirmation("אין פריטים שעדיין לא נקנו");
         return;
       }
       try {
