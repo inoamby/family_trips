@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7fa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141b26" media="(prefers-color-scheme: dark)">
-  <title>הקמת רשימת קניות משפחתית</title>
+  <title>אשף הקמת רשימת קניות</title>
+  <script type="module" src="./setup-wizard.mjs"></script>
   <link rel="icon" href="./icon-192.png">
   <style>
     :root {
@@ -47,6 +48,21 @@
     .fields dd { margin: 0; }
     a { color: var(--accent); }
     a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .wizard-progress { display: grid; gap: .25rem; margin-block: 1rem; }
+    progress { inline-size: 100%; block-size: .55rem; accent-color: var(--accent); }
+    .wizard-controls { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; margin-block-start: .8rem; }
+    .wizard-controls > div { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .wizard-button { font: inherit; font-weight: 700; min-block-size: 44px; border-radius: .55rem; border: 1px solid var(--line); background: var(--surface); color: var(--accent); padding: .45rem .8rem; cursor: pointer; }
+    .wizard-button.primary { color: light-dark(#fff,#102b21); background: var(--accent); border-color: var(--accent); }
+    .wizard-button:disabled { cursor: default; opacity: .56; }
+    :is(button,textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .config-form { border: 1px solid var(--line); border-radius: .7rem; padding: .8rem; margin-block: .9rem; }
+    .config-form label { font-weight: 700; display: block; }
+    .config-form textarea { inline-size: 100%; min-block-size: 6.5rem; max-inline-size: 100%; margin-block: .35rem; padding: .55rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--ink); font: .86rem/1.5 ui-monospace, monospace; resize: vertical; }
+    [data-feedback]:empty { display: none; }
+    [data-feedback] { overflow-wrap: anywhere; }
+    .preferred { padding: .45rem .65rem; border-radius: .5rem; background: var(--soft); }
     footer { margin-block-start: 1rem; color: var(--muted); }
   </style>
 </head>
@@ -56,59 +72,61 @@
     <header class="hero">
       <p class="eyebrow">הגדרה חד-פעמית למשפחה</p>
       <h1>מגדירים רשימת קניות משפחתית</h1>
-      <p>מקימים פרויקט <bdi>Firebase</bdi> משלכם, מתחברים כבעלים ומזמינים את המשפחה. המוזמנים משתמשים באותו פרויקט; הם לא צריכים להקים מסד או לפתוח את מסוף <bdi>Firebase</bdi>.</p>
-      <nav class="jump-links" aria-label="שלבי ההקמה">
-        <a class="action" href="#project">יצירת פרויקט</a>
-        <a class="action" href="#auth">התחברות</a>
-        <a class="action" href="#database">מסד וכללים</a>
-        <a class="action" href="#first-login">חיבור האפליקציה</a>
-        <a class="action" href="#owner">רישום בעלים</a>
-        <a class="action" href="#share">הזמנות</a>
-      </nav>
-      <p class="notice"><strong>כבר קיבלתם קישור הזמנה?</strong> אין צורך במדריך הזה. פתחו את הקישור, בדקו את שם הפרויקט ולחצו על "המשך עם <bdi>Google</bdi>" עם החשבון שבעל הרשימה הוסיף. אם ההגדרות לא נטענות, פתחו את הקישור המלא ישירות בדפדפן.</p>
+      <p>מקימים פרויקט <bdi>Firebase</bdi> חדש, נכנסים כבעלים ומזמינים את המשפחה.</p>
+      <div class="wizard-progress" id="wizardProgress" hidden>
+        <strong id="wizardStep" role="status" aria-live="polite"></strong>
+        <progress id="wizardMeter" max="6" value="1" aria-label="התקדמות בהקמה"></progress>
+      </div>
+      <p class="note">בלי טרמינל ובלי לתת לאפליקציה הרשאות ניהול. את השינויים מבצעים במסוף <bdi>Firebase</bdi>.</p>
+      <details class="notice"><summary><strong>כבר קיבלתם קישור הזמנה?</strong></summary><p>אין צורך באשף. פתחו את הקישור, בדקו את שם הפרויקט ולחצו על ״המשך עם <bdi>Google</bdi>״ עם החשבון שבעל הרשימה הוסיף.</p></details>
     </header>
-    <div class="steps">
+    <noscript><p class="notice">כדי להשתמש באשף ההקמה, הפעילו JavaScript בדפדפן ופתחו את הדף שוב.</p></noscript>
+    <div class="steps" id="wizardSteps" hidden>
       <section aria-labelledby="project">
         <h2 id="project"><span class="step-number">1</span>יוצרים פרויקט ורושמים אפליקציית Web</h2>
-        <p>פתחו את מסוף <bdi>Firebase</bdi>, לחצו <bdi>Create a project</bdi> וצרו פרויקט חדש ונפרד לקניות. לא צריך להפעיל <bdi>Google Analytics</bdi>. בדף הפרויקט בחרו בסמל <bdi>Web (&lt;/&gt;)</bdi> ולחצו <bdi>Register app</bdi>. אין צורך להפעיל <bdi>Firebase Hosting</bdi>.</p>
+        <p>פתחו את מסוף <bdi>Firebase</bdi>, לחצו <bdi>Create a project</bdi> וצרו פרויקט חדש ונפרד לקניות. בחרו במסלול החינמי <bdi>Spark</bdi>, ללא חיוב. אין צורך ב-<bdi>Google Analytics</bdi> או ב-<bdi>Gemini</bdi>. בדף הפרויקט בחרו בסמל <bdi>Web (&lt;/&gt;)</bdi> ולחצו <bdi>Register app</bdi>. אין צורך להפעיל <bdi>Firebase Hosting</bdi>.</p>
         <p>בהגדרות הפרויקט, תחת <bdi>General → Your apps</bdi>, שמרו את האובייקט <bdi><code>firebaseConfig</code></bdi>. משתמשים בתצורת ה-Web שמופיעה שם, לא במפתח פרטי או בקובץ של חשבון שירות.</p>
         <div class="jump-links">
           <a class="action" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">מסוף Firebase ליצירת פרויקט</a>
           <a class="action" href="https://console.firebase.google.com/project/_/settings/general" target="_blank" rel="noopener noreferrer">הגדרות הפרויקט</a>
-          <a class="action" href="https://firebase.google.com/docs/web/setup" target="_blank" rel="noopener noreferrer">תיעוד הקמה ורישום Web</a>
         </div>
-        <p class="note">הקישורים למסוף ולתיעוד נפתחים בכרטיסייה חדשה. בדקו בכל פעם שהפרויקט שנבחר הוא פרויקט הקניות החדש שלכם.</p>
+        <form id="configForm" class="config-form" hidden novalidate>
+          <label for="webConfig">תצורת Web מהמסוף</label>
+          <p class="note" id="configHint">הדביקו את האובייקט או את השורה <bdi><code>const firebaseConfig = {…}</code></bdi>. לא מדביקים סיסמה, מפתח פרטי או קובץ חשבון שירות. התצורה לא נשלחת לשום מקום ונשמרת רק בכרטיסייה הזו עד היציאה או הרענון.</p>
+          <textarea id="webConfig" dir="ltr" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="configHint configFeedback" maxlength="8192"></textarea>
+          <button class="wizard-button" type="submit">בדיקת התצורה</button>
+          <p id="configFeedback" data-feedback role="status" aria-live="polite"></p>
+        </form>
+        <p class="note">הקישורים למסוף נפתחים בכרטיסייה חדשה. בדקו בכל פעם שהפרויקט שנבחר הוא פרויקט הקניות החדש שלכם.</p>
       </section>
       <section aria-labelledby="auth">
         <h2 id="auth"><span class="step-number">2</span>מפעילים התחברות עם Google</h2>
-        <p>ב-<bdi>Authentication → Sign-in method</bdi> הפעילו את <bdi>Google</bdi>, בחרו כתובת תמיכה אם תתבקשו ושמרו. ב-<bdi>Authentication → Settings → Authorized domains</bdi> הוסיפו את שם המארח של אפליקציית הקניות, כפי שהוא מופיע בשורת הכתובת (למשל <bdi><code>noamby.github.io</code></bdi>). הוסיפו רק את שם המארח, בלי <bdi><code>https://</code></bdi> או נתיב.</p>
+        <p>ב-<bdi>Authentication</bdi> לחצו <bdi>Get started</bdi> אם מופיע. תחת <bdi>Sign-in method</bdi> הפעילו את <bdi>Google</bdi>, בחרו כתובת תמיכה אם תתבקשו ושמרו. ב-<bdi>Authentication → Settings → Authorized domains</bdi> הוסיפו את שם המארח של אפליקציית הקניות, כפי שהוא מופיע בשורת הכתובת (המארח כאן: <bdi><code id="studioHost">לפי שורת הכתובת</code></bdi>). הוסיפו רק את שם המארח, בלי <bdi><code>https://</code></bdi> או נתיב.</p>
         <div class="jump-links">
           <a class="action" href="https://console.firebase.google.com/project/_/authentication/providers" target="_blank" rel="noopener noreferrer">שיטות התחברות</a>
           <a class="action" href="https://console.firebase.google.com/project/_/authentication/settings" target="_blank" rel="noopener noreferrer">הגדרות ודומיינים מורשים</a>
-          <a class="action" href="https://firebase.google.com/docs/auth/web/google-signin" target="_blank" rel="noopener noreferrer">תיעוד התחברות עם Google</a>
-          <a class="action" href="https://firebase.google.com/docs/auth/web/redirect-best-practices" target="_blank" rel="noopener noreferrer">תיעוד דומיינים מורשים</a>
         </div>
       </section>
       <section aria-labelledby="database">
         <h2 id="database"><span class="step-number">3</span>יוצרים מסד מוגן</h2>
-        <p>ב-<bdi>Firestore Database</bdi> בחרו <bdi>Create database</bdi> וצרו את מסד ברירת המחדל <bdi><code>(default)</code></bdi>, במצב <bdi>Production mode</bdi>. בחרו את האזור המתאים לכם. אם מוצגות מהדורות, בחרו <bdi>Standard</bdi>.</p>
+        <p>ב-<bdi>Firestore Database</bdi> בחרו <bdi>Create database</bdi> וצרו את מסד ברירת המחדל <bdi><code>(default)</code></bdi>, במצב <bdi>Production mode</bdi>. בחרו את האזור המתאים לכם. אי אפשר לשנות את האזור לאחר יצירת המסד. אם מוצגות מהדורות, בחרו <bdi>Standard</bdi>.</p>
         <p>בכרטיסייה <bdi>Rules</bdi> של הפרויקט החדש העתיקו את כל כללי האתחול ולחצו <bdi>Publish</bdi>. כללי האתחול לא מאפשרים לאפליקציה לקרוא או לשנות פריטי קניות, ולא מאפשרים לה להוסיף חברים.</p>
         <div class="jump-links">
           <a class="action" href="https://console.firebase.google.com/project/_/firestore/" target="_blank" rel="noopener noreferrer">פתיחת Firestore</a>
           <a class="action" href="https://console.firebase.google.com/project/_/firestore/rules" target="_blank" rel="noopener noreferrer">לשונית Rules במסוף</a>
           <a class="action" href="./firestore.new-family-bootstrap.rules.txt" target="_blank" rel="noopener">כללי האתחול להעתקה</a>
-          <a class="action" href="https://firebase.google.com/docs/firestore/quickstart" target="_blank" rel="noopener noreferrer">תיעוד יצירת מסד</a>
-          <a class="action" href="https://firebase.google.com/docs/firestore/security/get-started" target="_blank" rel="noopener noreferrer">תיעוד פרסום כללים</a>
         </div>
+        <button class="wizard-button" type="button" data-copy-rules="bootstrap" hidden>העתקת כללי האתחול</button>
+        <p data-feedback role="status" aria-live="polite"></p>
         <p class="note">הכללים כאן מיועדים לפרויקט חדש שמוקדש לקניות בלבד. אל תחליפו בהם כללים של פרויקט שכבר משמש אפליקציה אחרת.</p>
       </section>
       <section aria-labelledby="first-login">
         <h2 id="first-login"><span class="step-number">4</span>מחברים את האפליקציה ונכנסים פעם ראשונה</h2>
-        <p><a href="./">חזרו לאפליקציה</a> ובחרו "הגדרת חיבור". הדביקו את אובייקט <bdi><code>firebaseConfig</code></bdi> בשדה <bdi>Firebase (JSON)</bdi>, לחצו "שמור הגדרות" ואז "התחברות עם <bdi>Google</bdi>".</p>
+        <p id="openSetupBlock" hidden><a class="action preferred" id="openSetup" target="_blank" rel="noopener noreferrer">פתיחת האפליקציה עם התצורה שבדקתם</a></p>
+        <p id="wizardConnectHint" hidden>ודאו שמוצג שם הפרויקט שהזנתם, ולחצו ״המשך עם Google״. חלון האשף יישאר פתוח בכרטיסייה הנוכחית.</p>
         <p>התחברו עם החשבון שינהל את הרשימה. צפוי להופיע "לחשבון הזה אין גישה" כי עדיין לא נרשמתם כבעלים. הישארו מחוברים והמשיכו לשלב הבא.</p>
         <div class="jump-links">
           <a class="action" href="https://console.firebase.google.com/project/_/settings/general" target="_blank" rel="noopener noreferrer">הגדרות הפרויקט ותצורת Web</a>
-          <a class="action" href="https://firebase.google.com/docs/web/setup" target="_blank" rel="noopener noreferrer">תיעוד תצורת Web</a>
         </div>
       </section>
       <section aria-labelledby="owner">
@@ -127,21 +145,24 @@
           <a class="action" href="https://console.firebase.google.com/project/_/firestore/data" target="_blank" rel="noopener noreferrer">לשונית Data במסוף</a>
           <a class="action" href="https://console.firebase.google.com/project/_/firestore/rules" target="_blank" rel="noopener noreferrer">לשונית Rules במסוף</a>
           <a class="action" href="./firestore.new-family.rules.txt" target="_blank" rel="noopener">הכללים הסופיים להעתקה</a>
-          <a class="action" href="https://firebase.google.com/docs/auth/web/manage-users" target="_blank" rel="noopener noreferrer">תיעוד משתמשים ו-UID</a>
-          <a class="action" href="https://firebase.google.com/docs/firestore/using-console" target="_blank" rel="noopener noreferrer">תיעוד יצירת מסמך במסוף</a>
         </div>
+        <button class="wizard-button" type="button" data-copy-rules="final" hidden>העתקת הכללים הסופיים</button>
+        <p data-feedback role="status" aria-live="polite"></p>
       </section>
       <section aria-labelledby="share">
         <h2 id="share"><span class="step-number">6</span>מזמינים את המשפחה</h2>
+        <p>לפני ששולחים הזמנה, ודאו שבאפליקציה מופיע ״מסונכרן לענן״ ושאפשר לפתוח את הסופר ואת הקטלוג. אם זה עדיין לא עובד, בדקו את רשומת הבעלים, המתינו מעט ורעננו.</p>
         <p>פתחו את תפריט ההגדרות ובחרו "שיתוף גישה לקניות". הזינו את המייל של חשבון <bdi>Google</bdi> של המוזמן ובחרו "צפייה בלבד" או "צפייה ועריכה". לחצו "הוספת כתובת מורשית" ואז "העתקת קישור להגדרה" ושלחו לו אותו.</p>
         <p>המוזמן לוחץ על "המשך עם <bdi>Google</bdi>" ובוחר את החשבון שהוספתם. הקישור מכיל הגדרות חיבור בלבד, בלי מייל או הרשאה. העברת הקישור לאדם אחר לא נותנת לו גישה.</p>
         <p class="notice"><strong>מה ההרשאה נותנת כרגע?</strong> הבחירה נשמרת לשימוש עתידי. בשלב זה כל מי שנוסף יכול לצפות ולערוך בכל הרשימות ובקטלוג. רק הבעלים יכול להוסיף חברים מהאפליקציה.</p>
         <div class="jump-links">
           <a class="action" href="./">לאפליקציית הקניות</a>
-          <a class="action" href="https://firebase.google.com/docs/rules/rules-and-auth" target="_blank" rel="noopener noreferrer">תיעוד אימות והרשאות</a>
         </div>
       </section>
     </div>
+    <nav id="wizardControls" class="wizard-controls" hidden aria-label="ניווט באשף">
+      <div><button class="wizard-button" type="button" id="wizardBack">הקודם</button><button class="wizard-button primary" type="button" id="wizardNext">הבא</button></div>
+    </nav>
     <footer><a class="back" href="./">חזרה לאפליקציית הקניות</a></footer>
   </main>
 </body>
