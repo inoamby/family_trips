@@ -1850,6 +1850,19 @@
           <span id="shoppingCountBadge" class="badge-emerald tabular-nums">0 לקנייה</span>
         </div>
         <span id="checkedCountText" class="checked-subtext tabular-nums"></span>
+        <button
+          id="shareShoppingListBtn"
+          type="button"
+          class="header-pill-btn share-list-btn"
+          title="העתקת הרשימה ללוח לשיתוף עם אחרים"
+          aria-label="העתק את רשימת הקניות ללוח לשיתוף"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>
+          </svg>
+          <span>שיתוף</span>
+        </button>
       </div>
 
       <!-- Empty State (Starts completely empty, zero demo items) -->
@@ -2425,6 +2438,7 @@
 
       shoppingCountBadge: document.getElementById("shoppingCountBadge"),
       checkedCountText: document.getElementById("checkedCountText"),
+      shareShoppingListBtn: document.getElementById("shareShoppingListBtn"),
       shoppingEmptyState: document.getElementById("shoppingEmptyState"),
       shoppingRowsContainer: document.getElementById("shoppingRowsContainer"),
       purchasedDivider: document.getElementById("purchasedDivider"),
@@ -3377,6 +3391,86 @@
       }
     }
 
+    // ==================== SHARE SHOPPING LIST VIA CLIPBOARD EXPORT ====================
+
+    /**
+     * Builds a plain-text copy of the list (pending items first, purchased at the bottom)
+     * so it can be pasted into WhatsApp, Notes, or any other app.
+     */
+    function buildShoppingListShareText() {
+      const allItems = Array.from(state.shoppingItems.values()).sort(
+        (a, b) => (a.createdAt || 0) - (b.createdAt || 0)
+      );
+      if (allItems.length === 0) return "";
+
+      const formatLine = (item) => {
+        let line = item.name;
+        if (item.quantity && item.quantity.trim() !== "") {
+          line += ` — ${item.quantity.trim()}`;
+        }
+        if (item.note && item.note.trim() !== "") {
+          line += ` (${item.note.trim()})`;
+        }
+        return line;
+      };
+
+      const parts = ["רשימת קניות:"];
+      let pendingCount = 0;
+      for (const item of allItems) {
+        if (item.checked) continue;
+        parts.push(`☐ ${formatLine(item)}`);
+        pendingCount++;
+      }
+
+      const purchased = allItems.filter((item) => item.checked);
+      if (purchased.length > 0) {
+        parts.push("", "כבר נקנה:");
+        for (const item of purchased) {
+          parts.push(`☑ ${formatLine(item)}`);
+        }
+      }
+
+      if (pendingCount === 0 && purchased.length === 0) return "";
+      return parts.join("\n");
+    }
+
+    async function copyTextToSystemClipboard(text) {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      // Fallback for older WebViews without the async Clipboard API
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.insetInlineStart = "-9999px";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        const ok = document.execCommand("copy");
+        if (!ok) throw new Error("execCommand copy failed");
+      } finally {
+        helper.remove();
+      }
+    }
+
+    async function handleShareShoppingList() {
+      const shareText = buildShoppingListShareText();
+      if (!shareText) {
+        showSaveConfirmation("הרשימה ריקה — אין מה לשתף");
+        return;
+      }
+      try {
+        await copyTextToSystemClipboard(shareText);
+        showSaveConfirmation("הרשימה הועתקה ללוח — אפשר להדביק ולשתף");
+      } catch (err) {
+        console.error("Clipboard copy failed:", err);
+        showGlobalError("ההעתקה ללוח נכשלה. בדוק הרשאות דפדפן ונסה שוב.", handleShareShoppingList);
+      }
+    }
+
     // ==================== ADD / EDIT SHOPPING ITEM NATIVE <dialog> (TOP-ANCHORED) ====================
 
     function hideAutocompleteListbox() {
@@ -4319,6 +4413,8 @@
       dom.globalDismissErrBtn.addEventListener("click", hideGlobalError);
 
       // Shopping Form Dialog (Top-anchored + protected from accidental backdrop tap when keyboard closes)
+      dom.shareShoppingListBtn.addEventListener("click", handleShareShoppingList);
+
       dom.openAddShoppingItemBtn.addEventListener("click", openAddShoppingModal);
       dom.closeShoppingFormBtn.addEventListener("click", closeShoppingModal);
 
