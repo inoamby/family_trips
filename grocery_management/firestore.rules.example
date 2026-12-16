@@ -1,0 +1,36 @@
+rules_version = '2';
+// Review template only. Not wired to Firebase deployment. Insert privately confirmed Auth UIDs.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function householdMember() {
+      let memberA = 'REPLACE_WITH_FIRST_AUTH_UID';
+      let memberB = 'REPLACE_WITH_SECOND_AUTH_UID';
+      return memberA != memberB && !memberA.matches('REPLACE_.*') && !memberB.matches('REPLACE_.*')
+        && request.auth != null && request.auth.uid in [memberA, memberB]
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    match /grocery_shopping_list/{document=**} {
+      allow read, write: if householdMember();
+    }
+
+    match /grocery_product_catalog/{document=**} {
+      allow read, write: if householdMember();
+    }
+
+    match /grocery_list_groups/{scope}/lists/{listId} {
+      allow read, write: if householdMember() && scope == 'grocery_shopping_list';
+      match /items/{itemId} {
+        allow read, write: if householdMember() && scope == 'grocery_shopping_list';
+      }
+    }
+
+    // Keep the project's existing behavior for other apps, including the RV trip planner.
+    // Do not add any custom grocery collections to the legacy branch below.
+    // A broader rule also matching grocery paths would defeat the household restriction.
+    match /{topCollection}/{document=**} {
+      allow read, write: if !(topCollection in ['grocery_shopping_list', 'grocery_product_catalog', 'grocery_list_groups'])
+        && request.time < timestamp.date(2035, 11, 7);
+    }
+  }
+}
