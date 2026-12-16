@@ -81,6 +81,18 @@
       scrollbar-color: var(--border-strong) transparent;
     }
 
+    .auth-btn .auth-avatar-img {
+      inline-size: 20px;
+      block-size: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .auth-btn.is-signed-in {
+      border-color: var(--emerald-soft-border);
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+    }
+
     html[data-theme="light"] { color-scheme: light; }
     html[data-theme="dark"] { color-scheme: dark; }
 
@@ -247,6 +259,30 @@
     }
     .header-pill-btn:active { transform: scale(0.96); }
     .theme-btn { padding-inline: 0; }
+
+    /* Narrow screens: keep the header on one tidy line — title/status truncate with
+       ellipsis and the action pills collapse to their icons (labels stay in
+       aria-label/title for accessibility). */
+    @media (max-width: 560px) {
+      .app-header { padding-inline: 0.75rem; }
+      .brand-wrap > div { min-inline-size: 0; }
+      .app-title {
+        font-size: 0.98rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .status-line { max-inline-size: 100%; }
+      #dbStatusText {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .header-actions .header-pill-btn { padding-inline: 0; }
+      .header-actions .header-pill-btn > span:not(#themeToggleIcon):not(.auth-btn-icon) {
+        display: none;
+      }
+    }
 
     /* ==================== GLOBAL RETRY ERROR BANNER ==================== */
     .error-banner {
@@ -1780,6 +1816,22 @@
       </div>
 
       <div class="header-actions">
+        <!-- Google Sign-In / Account Button -->
+        <button
+          id="googleAuthBtn"
+          type="button"
+          class="header-pill-btn auth-btn"
+          title="התחברות עם חשבון Google"
+          aria-label="התחברות עם חשבון Google"
+        >
+          <span id="googleAuthBtnIcon" class="auth-btn-icon" aria-hidden="true" style="display:inline-flex;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
+            </svg>
+          </span>
+          <span id="googleAuthBtnLabel">התחברות</span>
+        </button>
+
         <!-- Adaptive Auto / Light / Dark Theme Cycle Button -->
         <button
           id="themeToggleBtn"
@@ -2342,6 +2394,15 @@
       onSnapshot,
       writeBatch
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     /**
      * Built-in Default Firebase Configuration (Connects automatically on startup unless overridden in localStorage)
@@ -2378,6 +2439,9 @@
       editingCatalogId: null,
       activeSuggestionIdx: -1,
       firebaseApp: null,
+      auth: null,
+      authUser: null,
+      unsubAuth: null,
       db: null,
       dbReady: false,
       usingCustomConfig: false,
@@ -2404,6 +2468,9 @@
     const dom = {
       dbStatusDot: document.getElementById("dbStatusDot"),
       dbStatusText: document.getElementById("dbStatusText"),
+      googleAuthBtn: document.getElementById("googleAuthBtn"),
+      googleAuthBtnIcon: document.getElementById("googleAuthBtnIcon"),
+      googleAuthBtnLabel: document.getElementById("googleAuthBtnLabel"),
       themeToggleBtn: document.getElementById("themeToggleBtn"),
       themeToggleIcon: document.getElementById("themeToggleIcon"),
       openFirebaseConfigBtn: document.getElementById("openFirebaseConfigBtn"),
@@ -2837,6 +2904,115 @@
       return listItems;
     }
 
+    // ==================== GOOGLE AUTHENTICATION (FIREBASE AUTH) ====================
+
+    const AUTH_DEFAULT_ICON_HTML = dom.googleAuthBtnIcon.innerHTML;
+
+    /**
+     * Reflects the current auth state in the header button:
+     * signed out -> generic icon + "התחברות"; signed in -> avatar/initial + first name.
+     */
+    function renderAuthUi() {
+      const user = state.authUser;
+      if (user) {
+        const displayName = (user.displayName || "").trim();
+        const firstName = displayName ? displayName.split(/\s+/)[0] : "מחובר";
+        dom.googleAuthBtnLabel.textContent = firstName;
+        dom.googleAuthBtn.title = `מחובר כ-${displayName || user.email || "משתמש Google"} — לחץ להתנתקות`;
+        dom.googleAuthBtn.setAttribute("aria-label", dom.googleAuthBtn.title);
+        dom.googleAuthBtn.classList.add("is-signed-in");
+        if (user.photoURL) {
+          dom.googleAuthBtnIcon.innerHTML = "";
+          const img = document.createElement("img");
+          img.src = user.photoURL;
+          img.alt = "";
+          img.className = "auth-avatar-img";
+          img.referrerPolicy = "no-referrer";
+          dom.googleAuthBtnIcon.appendChild(img);
+        } else {
+          dom.googleAuthBtnIcon.innerHTML = AUTH_DEFAULT_ICON_HTML;
+        }
+      } else {
+        dom.googleAuthBtnLabel.textContent = "התחברות";
+        dom.googleAuthBtn.title = "התחברות עם חשבון Google";
+        dom.googleAuthBtn.setAttribute("aria-label", "התחברות עם חשבון Google");
+        dom.googleAuthBtn.classList.remove("is-signed-in");
+        dom.googleAuthBtnIcon.innerHTML = AUTH_DEFAULT_ICON_HTML;
+      }
+    }
+
+    async function handleGoogleAuthClick() {
+      if (!state.auth) {
+        showGlobalError("ההתחברות זמינה רק לאחר חיבור למסד הנתונים.", () => handleGoogleAuthClick());
+        return;
+      }
+
+      if (state.authUser) {
+        try {
+          await signOut(state.auth);
+          showSaveConfirmation("התנתקת מהחשבון");
+        } catch (err) {
+          console.error("Sign-out failed:", err);
+          showGlobalError("ההתנתקות נכשלה. ניתן לנסות שוב.", () => handleGoogleAuthClick());
+        }
+        return;
+      }
+
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try {
+        await signInWithPopup(state.auth, provider);
+      } catch (err) {
+        const code = err?.code || "";
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+          return; // user dismissed the popup; nothing to report
+        }
+        if (code === "auth/popup-blocked" || code === "auth/web-storage-unsupported") {
+          try {
+            await signInWithRedirect(state.auth, provider);
+            return;
+          } catch (redirectErr) {
+            console.error("Redirect sign-in failed:", redirectErr);
+          }
+        }
+        console.error("Google sign-in failed:", err);
+        if (code === "auth/operation-not-allowed") {
+          showGlobalError("ספק ההתחברות של Google לא מופעל בפרויקט ה-Firebase הזה. יש להפעיל אותו במסוף Firebase (Authentication > Sign-in method).");
+        } else if (code === "auth/unauthorized-domain") {
+          showGlobalError("הדומיין הזה אינו מאושר ב-Firebase Authentication. יש להוסיפו ברשימת ה-Authorized domains במסוף.");
+        } else {
+          showGlobalError("ההתחברות עם Google נכשלה. בדוק חיבור ונסה שוב.", () => handleGoogleAuthClick());
+        }
+      }
+    }
+
+    /** Attaches auth state + redirect-result handling to the current Firebase app. */
+    function setupAuthForCurrentApp() {
+      if (state.unsubAuth) {
+        state.unsubAuth();
+        state.unsubAuth = null;
+      }
+      state.auth = getAuth(state.firebaseApp);
+      state.auth.useDeviceLanguage();
+      let isInitialAuthEvent = true;
+      state.unsubAuth = onAuthStateChanged(state.auth, (user) => {
+        const hadUser = Boolean(state.authUser);
+        state.authUser = user;
+        renderAuthUi();
+        // Toast only on a fresh sign-in during this session, not on silent session restore
+        if (user && !hadUser && !isInitialAuthEvent) {
+          showSaveConfirmation(`מחובר כ-${user.displayName || user.email || "משתמש Google"}`);
+        }
+        isInitialAuthEvent = false;
+      });
+      getRedirectResult(state.auth).catch((err) => {
+        if (err && err.code) {
+          console.error("Redirect sign-in result error:", err);
+          showGlobalError("ההתחברות עם Google נכשלה לאחר ההפניה. ניתן לנסות שוב.");
+        }
+      });
+    }
+
     // ==================== FIREBASE CONNECTION & CUSTOM OVERRIDE ====================
 
     function setDbStatus(status, text) {
@@ -3018,6 +3194,15 @@
         state.firebaseApp = initializeApp(state.activeConfig, appInstanceName);
         state.db = getFirestore(state.firebaseApp);
         state.dbReady = true;
+
+        try {
+          setupAuthForCurrentApp();
+        } catch (authErr) {
+          console.warn("Auth setup failed (sign-in unavailable, data sync continues):", authErr);
+          state.auth = null;
+          state.authUser = null;
+          renderAuthUi();
+        }
 
         return await subscribeToCollections(currentGen);
       } catch (err) {
@@ -4304,6 +4489,8 @@
     // ==================== EVENT BINDINGS ====================
 
     function bindEvents() {
+      dom.googleAuthBtn.addEventListener("click", handleGoogleAuthClick);
+
       dom.themeToggleBtn.addEventListener("click", cycleThemePreference);
 
       dom.navTabShoppingBtn.addEventListener("click", () => switchTab("shopping", true));
