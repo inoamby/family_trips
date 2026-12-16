@@ -518,6 +518,7 @@
     .family-auth-card .empty-title { margin-block-end: .35rem; }
     .family-auth-card .empty-desc { margin-block-end: .75rem; }
     .family-auth-card .btn-submit-emerald { inline-size: auto; min-inline-size: 10rem; max-inline-size: 100%; padding-inline: .95rem; }
+    .family-setup-wizard-link { display: flex; align-items: center; justify-content: center; min-block-size: 44px; margin: .4rem auto 0; max-inline-size: max-content; padding-inline: .65rem; color: var(--emerald-accent); font-weight: 700; text-underline-offset: .2em; }
     .settings-drawer-section > .settings-row + .settings-row { margin-block-start: .42rem; }
     #googleAuthCaption { overflow-wrap: anywhere; }
     .sharing-scope-note { font-size: .85rem; line-height: 1.5; color: var(--text-secondary); margin-block: .3rem .8rem; }
@@ -2084,6 +2085,7 @@
         <h2 id="familyConnectionTitle" class="empty-title">מתחבר לרשימת הקניות</h2>
         <p id="familyConnectionHelp" class="empty-desc" role="status"></p>
         <button id="familyConnectionBtn" type="button" class="btn-submit-emerald hidden">התחברות עם Google</button>
+        <a id="familySetupWizardLink" class="family-setup-wizard-link hidden" href="./setup.html">אשף הקמה למשפחה</a>
       </section>
       <div id="shoppingListSwitcher" class="shopping-list-switcher hidden">
         <div id="shoppingListTabs" class="shopping-list-tabs" role="tablist" aria-label="רשימות קניות"></div>
@@ -2744,6 +2746,7 @@
       copyFirebaseSetupLinkBtn: document.getElementById("copyFirebaseSetupLinkBtn"),
       familyConnectionCard: document.getElementById("familyConnectionCard"),
       familyConnectionTitle: document.getElementById("familyConnectionTitle"),
+      familySetupWizardLink: document.getElementById("familySetupWizardLink"),
       familyConnectionHelp: document.getElementById("familyConnectionHelp"),
       familyConnectionBtn: document.getElementById("familyConnectionBtn"),
       googleAuthBtn: document.getElementById("googleAuthBtn"),
@@ -3312,6 +3315,8 @@
       const signedIn = stage === "signed-in";
       const canOpenLists = signedIn && state.accessState === "allowed";
       const needsSetup = stage === "unconfigured" || stage === "config-error";
+      const isUnconfigured = stage === "unconfigured";
+      dom.familySetupWizardLink.classList.toggle("hidden", !isUnconfigured);
       const signedOut = stage === "signed-out";
       const user = state.authUser;
       const account = user?.displayName || user?.email || "חשבון Google";
@@ -3329,9 +3334,10 @@
       dom.openBulkUploadBtn.disabled = !canOpenLists;
       const blocked = signedIn && state.accessState === "denied";
       const unavailable = signedIn && state.accessState === "unavailable";
-      dom.familyConnectionTitle.textContent = needsSetup ? "חיבור לרשימת הקניות" : signedOut ? "כניסה לרשימת הקניות" : blocked ? "לחשבון הזה אין גישה" : unavailable ? "לא ניתן לאמת גישה" : "בודק התחברות";
-      dom.familyConnectionHelp.textContent = needsSetup
-        ? "פתח קישור הגדרה שקיבלת או הזן את פרטי פרויקט Firebase."
+      dom.familyConnectionTitle.textContent = isUnconfigured ? "מתחילים עם רשימת קניות משפחתית" : needsSetup ? "חיבור לרשימת הקניות" : signedOut ? "כניסה לרשימת הקניות" : blocked ? "לחשבון הזה אין גישה" : unavailable ? "לא ניתן לאמת גישה" : "בודק התחברות";
+      dom.familyConnectionHelp.textContent = isUnconfigured
+        ? "קיבלתם קישור הזמנה? פתחו אותו כדי להתחבר עם Google. מקימים רשימה משלכם? הגדירו פרויקט Firebase פעם אחת למשפחה."
+        : needsSetup ? "פתח קישור הגדרה שקיבלת או הזן את פרטי פרויקט Firebase."
         : signedOut ? "התחבר עם חשבון Google שקיבל הרשאה לרשימה."
         : blocked ? "ודא שבעל הרשימה הוסיף את כתובת חשבון ה-Google שאיתו התחברת."
         : unavailable ? "בדוק את החיבור ונסה שוב דרך תפריט ההגדרות." : "ממתין לאימות החשבון וההרשאה…";
