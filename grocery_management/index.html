@@ -81,6 +81,15 @@
       scrollbar-color: var(--border-strong) transparent;
     }
 
+    .clear-purchased-btn {
+      color: var(--rose-text);
+      border-color: var(--rose-border);
+      background: var(--rose-soft);
+    }
+    .clear-purchased-btn:hover {
+      border-color: var(--rose-accent);
+    }
+
     html[data-theme="light"] { color-scheme: light; }
     html[data-theme="dark"] { color-scheme: dark; }
 
@@ -1851,6 +1860,18 @@
         </div>
         <span id="checkedCountText" class="checked-subtext tabular-nums"></span>
         <button
+          id="clearPurchasedBtn"
+          type="button"
+          class="header-pill-btn clear-purchased-btn hidden"
+          title="מחיקת כל הפריטים שסומנו כנקנו"
+          aria-label="מחק את כל הפריטים שסומנו כנקנו"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
+          <span>נקה שנקנו</span>
+        </button>
+        <button
           id="shareShoppingListBtn"
           type="button"
           class="header-pill-btn share-list-btn"
@@ -2438,6 +2459,7 @@
 
       shoppingCountBadge: document.getElementById("shoppingCountBadge"),
       checkedCountText: document.getElementById("checkedCountText"),
+      clearPurchasedBtn: document.getElementById("clearPurchasedBtn"),
       shareShoppingListBtn: document.getElementById("shareShoppingListBtn"),
       shoppingEmptyState: document.getElementById("shoppingEmptyState"),
       shoppingRowsContainer: document.getElementById("shoppingRowsContainer"),
@@ -3332,6 +3354,7 @@
       dom.shoppingCountBadge.textContent =
         uncheckedCount === 0 && total > 0 ? "הכל נקנה!" : `${uncheckedCount} לקנייה`;
       dom.checkedCountText.textContent = checkedCount > 0 ? `${checkedCount} סומנו כנקנו` : "";
+      dom.clearPurchasedBtn.classList.toggle("hidden", checkedCount === 0);
     }
 
     async function handleToggleShoppingItemCheck(rowId, nextChecked) {
@@ -3389,6 +3412,42 @@
           handleInlineQuantityStep(rowId, delta)
         );
       }
+    }
+
+    // ==================== CLEAR PURCHASED ITEMS (MANUAL CLEANUP) ====================
+
+    /**
+     * Manual cleanup: removes ONLY the rows that are checked at the moment the button
+     * is tapped. Uses the shared confirm dialog; the deletion itself is one batch write.
+     */
+    function handleClearPurchasedItems() {
+      const purchasedIds = [];
+      for (const item of state.shoppingItems.values()) {
+        if (item.checked) purchasedIds.push(item.id);
+      }
+
+      if (purchasedIds.length === 0) {
+        showSaveConfirmation("אין פריטים שסומנו כנקנו");
+        return;
+      }
+
+      dom.confirmDeleteTitle.textContent = "ניקוי פריטים שנקנו";
+      dom.confirmDeleteDesc.textContent =
+        purchasedIds.length === 1
+          ? "למחוק פריט אחד שסומן כנקנה? הפעולה אינה ניתנת לביטול."
+          : `למחוק ${purchasedIds.length} פריטים שסומנו כנקנו? הפעולה אינה ניתנת לביטול.`;
+      dom.confirmDeleteErr.classList.add("hidden");
+
+      state.pendingDeleteAction = async () => {
+        const shoppingCol = getShoppingCollectionRef();
+        const batch = writeBatch(state.db);
+        for (const rowId of purchasedIds) {
+          batch.delete(doc(shoppingCol, rowId));
+        }
+        await executeFirestoreWrite(() => batch.commit());
+        showSaveConfirmation("הפריטים שנקנו הוסרו מהרשימה");
+      };
+      openModalDialog(dom.confirmDeleteModal);
     }
 
     // ==================== SHARE SHOPPING LIST VIA CLIPBOARD EXPORT ====================
@@ -4413,6 +4472,7 @@
       dom.globalDismissErrBtn.addEventListener("click", hideGlobalError);
 
       // Shopping Form Dialog (Top-anchored + protected from accidental backdrop tap when keyboard closes)
+      dom.clearPurchasedBtn.addEventListener("click", handleClearPurchasedItems);
       dom.shareShoppingListBtn.addEventListener("click", handleShareShoppingList);
 
       dom.openAddShoppingItemBtn.addEventListener("click", openAddShoppingModal);
