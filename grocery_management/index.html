@@ -90,6 +90,50 @@
       border-color: var(--rose-accent);
     }
 
+    /* App Loading Splash: visible from the first paint (pure HTML/CSS, no JS needed),
+       dismissed with a fade once the first cloud sync completes. */
+    .app-loading-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      transition: opacity 0.35s ease;
+    }
+    .app-loading-splash.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-icon {
+      inline-size: 4rem;
+      block-size: 4rem;
+      border-radius: 1.2rem;
+      background: linear-gradient(140deg, var(--emerald-accent), color-mix(in oklch, var(--emerald-accent) 78%, black));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-float);
+      animation: splash-pulse 1.4s ease-in-out infinite;
+    }
+    .splash-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    @keyframes splash-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.07); opacity: 0.82; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-icon { animation: none; }
+      .app-loading-splash { transition: none; }
+    }
+
     html[data-theme="light"] { color-scheme: light; }
     html[data-theme="dark"] { color-scheme: dark; }
 
@@ -1769,6 +1813,30 @@
 </head>
 <body>
 
+  <!-- App Loading Splash (renders instantly from static HTML; removed after first sync) -->
+  <div id="appLoadingSplash" class="app-loading-splash" role="status" aria-live="polite" aria-label="האפליקציה נטענת">
+    <div class="splash-icon" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+      </svg>
+    </div>
+    <p class="splash-text">נטען...</p>
+  </div>
+  <script>
+    // Classic (non-module) safety net: runs even if the app module below — including
+    // its Firebase CDN imports — fails to load, so the splash can never trap the user.
+    // The module dismisses the splash on first sync; this guarantees dismissal otherwise.
+    window.__dismissGrocerySplash = function () {
+      var splash = document.getElementById("appLoadingSplash");
+      if (!splash || splash.dataset.dismissed === "true") return;
+      splash.dataset.dismissed = "true";
+      splash.classList.add("is-hidden");
+      setTimeout(function () { splash.remove(); }, 500);
+    };
+    setTimeout(window.__dismissGrocerySplash, 8000);
+  </script>
+
   <!-- Top Compact Header -->
   <header class="app-header">
     <div class="container-lg header-inner">
@@ -2588,6 +2656,15 @@
       return "item-" + String(rawId || "").replace(/[^a-zA-Z0-9_-]/g, "_");
     }
 
+    // ==================== APP LOADING SPLASH ====================
+
+    // The dismisser lives in a classic inline script (window.__dismissGrocerySplash) so it
+    // also runs when this module fails to load; a safety timer there fires after 8s.
+    const dismissLoadingSplash =
+      typeof window.__dismissGrocerySplash === "function"
+        ? window.__dismissGrocerySplash
+        : () => {};
+
     // ==================== ADAPTIVE AUTO / LIGHT / DARK THEME ====================
 
     const THEME_ICONS = {
@@ -3077,6 +3154,7 @@
                   : "";
             const projSuffix = state.usingCustomConfig ? ` (${state.activeConfig.projectId})` : "";
             setDbStatus("connected", `מסונכרן לענן${projSuffix}${customListBadge}`);
+            dismissLoadingSplash();
             settleOnce(true);
           }
         };
@@ -3130,6 +3208,7 @@
             if (connectionGen !== state.connectGeneration) return;
             console.error("Shopping list listener error:", err);
             setDbStatus("error", `שגיאת הרשאות / סנכרון (${state.shoppingCollectionName})`);
+            dismissLoadingSplash();
             settleOnce(false);
           }
         );
@@ -3165,6 +3244,7 @@
             if (connectionGen !== state.connectGeneration) return;
             console.error("Catalog listener error:", err);
             setDbStatus("error", `שגיאת הרשאות / סנכרון (${state.catalogCollectionName})`);
+            dismissLoadingSplash();
             settleOnce(false);
           }
         );
