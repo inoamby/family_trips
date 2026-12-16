@@ -35,24 +35,29 @@ service cloud.firestore {
       // Clients cannot upgrade a role, edit an existing grant, revoke it, or create another owner.
     }
 
-    match /grocery_shopping_list/{document=**} {
-      allow read, write: if groceryMember();
+    function groceryDataCollection(collectionId) {
+      return collectionId in ['grocery_shopping_list', 'grocery_product_catalog',
+        'supermarket_grocery_v1_shopping_list', 'supermarket_grocery_v1_catalog'];
     }
-    match /grocery_product_catalog/{document=**} {
-      allow read, write: if groceryMember();
+    function groceryListScope(scope) {
+      return scope in ['grocery_shopping_list', 'supermarket_grocery_v1_shopping_list'];
+    }
+
+    match /{topCollection}/{document=**} {
+      allow read, write: if groceryDataCollection(topCollection) && groceryMember();
     }
     match /grocery_list_groups/{scope}/lists/{listId} {
-      allow read, write: if scope == 'grocery_shopping_list' && groceryMember();
+      allow read, write: if groceryListScope(scope) && groceryMember();
       match /items/{itemId} {
-        allow read, write: if scope == 'grocery_shopping_list' && groceryMember();
+        allow read, write: if groceryListScope(scope) && groceryMember();
       }
     }
 
     // Retain the previously supplied policy for other paths, including the RV trip planner.
     // Confirm that no other path contains grocery data before deploying this template.
     match /{topCollection}/{document=**} {
-      allow read, write: if !(topCollection in ['grocery_access_members', 'grocery_shopping_list',
-        'grocery_product_catalog', 'grocery_list_groups']) && request.time < timestamp.date(2035, 11, 7);
+      allow read, write: if !(topCollection in ['grocery_access_members', 'grocery_list_groups'])
+        && !groceryDataCollection(topCollection) && request.time < timestamp.date(2035, 11, 7);
     }
   }
 }
