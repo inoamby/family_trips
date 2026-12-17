@@ -82,3 +82,25 @@
             border-color: #cbd5e1 !important; /* slate-300 */
             color: #64748b !important; /* slate-500 */
         }
+
+.trip-controls {
+    align-items: center;
+    background: #0f172a;
+    color: white;
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: .5rem .75rem;
+    padding: .65rem 1rem;
+}
+.trip-controls label { font-size: .8rem; font-weight: 800; }
+.trip-controls select { max-width: min(72vw, 25rem); color: #0f172a; padding: .3rem .5rem; border-radius: .45rem; }
+#itinerary-status { font-size: .8rem; }
+#itinerary-status[role='alert'] { color: #fecaca; }
+
+.rv-share-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin: .5rem 0; }
+.rv-share-actions button { background: #0f172a; color: white; font-size: .8rem; font-weight: 700; padding: .45rem .7rem; border-radius: .45rem; }
+.rv-share-actions button[hidden], .rv-share-form[hidden] { display: none; }
+.rv-share-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.rv-share-form { border-top: 1px solid #cbd5e1; margin-top: .8rem; padding-top: .8rem; }
+.rv-share-form input { width: 100%; border: 1px solid #94a3b8; border-radius: .45rem; margin-top: .4rem; padding: .45rem; font-size: .85rem; }
