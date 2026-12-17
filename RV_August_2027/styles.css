@@ -83,20 +83,34 @@
             color: #64748b !important; /* slate-500 */
         }
 
-.trip-controls {
-    align-items: center;
-    background: #0f172a;
-    color: white;
-    display: flex;
-    flex: 0 0 auto;
-    flex-wrap: wrap;
-    gap: .5rem .75rem;
-    padding: .65rem 1rem;
+.rv-menu-icon { display: inline-block; font-size: 1rem; line-height: 1rem; }
+.rv-side-menu {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(24rem, calc(100vw - 2rem));
+    height: 100dvh;
+    max-height: none;
+    max-width: none;
+    padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #f8fafc;
+    color: #0f172a;
+    border: 0;
+    box-shadow: -12px 0 35px rgb(15 23 42 / .23);
 }
-.trip-controls label { font-size: .8rem; font-weight: 800; }
-.trip-controls select { max-width: min(72vw, 25rem); color: #0f172a; padding: .3rem .5rem; border-radius: .45rem; }
-#itinerary-status { font-size: .8rem; }
-#itinerary-status[role='alert'] { color: #fecaca; }
+.rv-side-menu::backdrop { background: rgb(15 23 42 / .48); }
+.rv-menu-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: .65rem; }
+.rv-menu-heading h2 { font-size: 1.25rem; font-weight: 900; }
+#rv-menu-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .55rem; font-size: 1.6rem; background: #e2e8f0; }
+.trip-controls { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .5rem .7rem; align-items: center; padding: .8rem; border-radius: .7rem; background: #0f172a; color: white; }
+.trip-controls label { font-size: .85rem; font-weight: 800; }
+.trip-controls select { width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #0f172a; background: #fff; padding: .4rem .55rem; border-radius: .45rem; }
+#itinerary-status { grid-column: 1 / -1; font-size: .8rem; }
+#itinerary-status:empty { display: none; }
+.rv-load-error { padding: .6rem .9rem; background: #fef2f2; color: #991b1b; font-size: .85rem; }
+.rv-menu-checklist { background: white; border: 1px solid #e2e8f0; border-radius: .85rem; margin: .8rem 0; padding: .9rem; }
 
 .rv-share-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin: .5rem 0; }
 .rv-share-actions button { background: #0f172a; color: white; font-size: .8rem; font-weight: 700; padding: .45rem .7rem; border-radius: .45rem; }
