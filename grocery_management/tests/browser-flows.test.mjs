@@ -280,6 +280,25 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     assert.equal(await page.locator('.catalog-product-row').filter({ hasText: 'תפוחים' }).count(), 1);
     await page.locator('#navTabShoppingBtn').click();
   });
+  await t.test('theme cycles and restores the selected mode after reload', async () => {
+    const toggle = page.locator('#themeToggleBtn');
+    const root = page.locator('html');
+    assert.equal(await root.getAttribute('data-theme'), 'auto');
+    await page.locator('#openSettingsDrawerBtn').click();
+    await toggle.click();
+    assert.equal(await root.getAttribute('data-theme'), 'light');
+    assert.equal(await toggle.getAttribute('aria-label'), 'ערכת נושא: בהיר');
+    await toggle.click();
+    assert.equal(await root.getAttribute('data-theme'), 'dark');
+    assert.equal(await toggle.getAttribute('aria-label'), 'ערכת נושא: כהה');
+    await page.reload();
+    await row(page, 'לחם').waitFor();
+    assert.equal(await root.getAttribute('data-theme'), 'dark');
+    await page.locator('#openSettingsDrawerBtn').click();
+    await toggle.click();
+    assert.equal(await root.getAttribute('data-theme'), 'auto');
+    await page.locator('#closeSettingsDrawerBtn').click();
+  });
   await t.test('reload defaults to Supermarket; sign-out removes household UI', async () => {
     await tab(page, 'ירקנייה').click();
     await row(page, 'מלפפונים').waitFor();
