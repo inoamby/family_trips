@@ -1,0 +1,230 @@
+// From the repository root, with Node 22 or later:
+// npm install --prefix grocery_management/tests --no-save --package-lock=false playwright@1.66.0
+// grocery_management/tests/node_modules/.bin/playwright install chromium
+// node --test grocery_management/tests/browser-flows.test.mjs
+// Set CHROME_BIN to use a system Chromium instead of Playwright's Chromium.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import test from 'node:test';
+import { chromium } from 'playwright';
+
+const appPath = '/family_trips/grocery_management/';
+const appRoot = new URL('../', import.meta.url);
+const html = await readFile(new URL('index.html', appRoot), 'utf8');
+const supermarket = 'grocery_shopping_list';
+const listDirectory = `grocery_list_groups/${supermarket}/lists`;
+const produce = `${listDirectory}/list-produce/items`;
+const fixture = {
+  [supermarket]: {
+    bread: { name: 'לחם', quantity: '1', createdAt: 10 },
+    eggs: { name: 'ביצים', quantity: '2', checked: true, createdAt: 15 },
+  },
+  [listDirectory]: { 'list-produce': { name: 'ירקנייה', createdAt: 1 } },
+  [produce]: { cucumber: { name: 'מלפפונים', quantity: '2', createdAt: 10 } },
+  grocery_product_catalog: { apple: { name: 'תפוחים', category: 'פירות' } },
+};
+
+// Replace the hosted Firebase boundary only. The HTML, browser events, DOM and
+// clipboard are real. No request can reach an account or a Firestore project.
+const modules = {
+  'firebase-app.js': `
+    export const initializeApp = options => ({ options });
+    export const deleteApp = async () => {};
+  `,
+  'firebase-auth.js': `
+    export const initializeAuth = () => ({ listeners: new Set(), useDeviceLanguage() {} });
+    export const browserLocalPersistence = {}, indexedDBLocalPersistence = {}, browserPopupRedirectResolver = {};
+    export class GoogleAuthProvider { setCustomParameters() {} }
+    const user = { uid: 'fixture', displayName: 'Fixture user', email: 'fixture@example.test', emailVerified: true, providerData: [{ providerId: 'google.com' }] };
+    const key = 'fixture-signed-in';
+    const current = () => sessionStorage.getItem(key) ? user : null;
+    export function onAuthStateChanged(auth, callback) {
+      auth.listeners.add(callback);
+      queueMicrotask(() => { if (auth.listeners.has(callback)) callback(current()); });
+      return () => auth.listeners.delete(callback);
+    }
+    export async function signInWithPopup(auth) {
+      sessionStorage.setItem(key, 'yes');
+      for (const callback of auth.listeners) callback(current());
+    }
+    export async function signOut(auth) {
+      sessionStorage.removeItem(key);
+      for (const callback of auth.listeners) callback(current());
+    }
+  `,
+  'firebase-firestore.js': `
+    export const getFirestore = app => ({ app });
+    export const collection = (root, ...parts) => ({ path: [root.path, ...parts].filter(Boolean).join('/') });
+    export const doc = collection;
+    const data = ${JSON.stringify(fixture)};
+    const listeners = new Map();
+    const wrap = (id, value) => ({ id, data: () => structuredClone(value) });
+    const snapshot = (path, changes) => ({
+      metadata: { fromCache: false },
+      docChanges: () => changes,
+      forEach: callback => Object.entries(data[path] || {}).forEach(([id, value]) => callback(wrap(id, value))),
+    });
+    export function onSnapshot(ref, options, callback) {
+      const { path } = ref;
+      (window.__fixtureReads ??= []).push(path);
+      if (!listeners.has(path)) listeners.set(path, new Set());
+      const active = listeners.get(path);
+      active.add(callback);
+      queueMicrotask(() => {
+        if (!active.has(callback)) return;
+        if (path.startsWith('grocery_access_members/')) {
+          callback({ metadata: { fromCache: false }, data: () => ({ role: 'member', access: 'edit', email: 'fixture@example.test' }) });
+          return;
+        }
+        callback(snapshot(path, Object.entries(data[path] || {}).map(([id, value]) => ({ type: 'added', doc: wrap(id, value) }))));
+      });
+      return () => active.delete(callback);
+    }
+    function write(ref, type, patch) {
+      const split = ref.path.lastIndexOf('/');
+      const path = ref.path.slice(0, split), id = ref.path.slice(split + 1);
+      if (!Object.hasOwn(data, path)) throw new Error('Unexpected fixture write to ' + path);
+      if (type === 'removed') delete data[path][id];
+      else data[path][id] = { ...data[path][id], ...patch };
+      (window.__fixtureWrites ??= []).push({ path, id, type });
+      const changes = [{ type, doc: wrap(id, data[path][id]) }];
+      for (const callback of listeners.get(path) || []) queueMicrotask(() => callback(snapshot(path, changes)));
+    }
+    export const setDoc = async (ref, value) => write(ref, 'added', value);
+    export const updateDoc = async (ref, value) => write(ref, 'modified', value);
+    export const deleteDoc = async ref => write(ref, 'removed');
+    export function writeBatch() {
+      const pending = [];
+      return { delete: ref => pending.push(ref), commit: async () => pending.forEach(ref => write(ref, 'removed')) };
+    }
+    export const runTransaction = async () => { throw new Error('Unexpected fixture transaction'); };
+  `,
+};
+
+const row = (page, name) => page.locator('.shopping-row').filter({ hasText: name });
+const tab = (page, name) => page.locator('#shoppingListTabs').getByRole('tab', { name: new RegExp(`^${name},`) });
+const signedOut = page => page.getByRole('heading', { name: 'כניסה לרשימת הקניות', exact: true });
+
+async function copyList(page, expected) {
+  await page.evaluate(() => navigator.clipboard.writeText('fixture: waiting for Share'));
+  await page.locator('#shareShoppingListBtn').click();
+  await page.waitForFunction(async expected => await navigator.clipboard.readText() === expected, expected);
+}
+
+function reportInlineCoverage(t, coverage, pageUrl) {
+  // Combine V8 function counts across the two page loads. Match the module by
+  // source and URL to exclude harness scripts, the loading splash and Firebase.
+  const inlineModule = html.match(/<script type="module">([^]*?)<\/script>/)?.[1];
+  const scripts = coverage.filter(entry => entry.url === pageUrl && entry.source === inlineModule);
+  assert.ok(scripts.length, 'Coverage must include the app inline module');
+  const functions = new Map();
+  for (const script of scripts) {
+    for (const { functionName, ranges: [extent] } of script.functions) {
+      if (extent.startOffset === 0 && extent.endOffset === script.source.length && !functionName) continue;
+      const key = `${extent.startOffset}:${extent.endOffset}`;
+      functions.set(key, functions.get(key) || extent.count > 0);
+    }
+  }
+  assert.ok(functions.size, 'Coverage must include app functions');
+  const covered = [...functions.values()].filter(Boolean).length;
+  t.diagnostic(`Inline app module: ${covered}/${functions.size} V8-reported function ranges executed (${(100 * covered / functions.size).toFixed(1)}%). Not line or whole-app coverage.`);
+}
+
+test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => {
+  const server = createServer(async (req, res) => {
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    const relative = pathname.slice(appPath.length);
+    if (pathname === appPath) return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
+    if (pathname.startsWith(appPath) && /^(?:src\/)?[\w/-]+\.(?:m?js|css)$/.test(relative)) {
+      try {
+        const asset = await readFile(new URL(relative, appRoot));
+        return res.writeHead(200, { 'Content-Type': relative.endsWith('.css') ? 'text/css' : 'text/javascript' }).end(asset);
+      } catch (err) {
+        if (err.code !== 'ENOENT') return res.writeHead(500).end();
+      }
+    }
+    res.writeHead(404).end();
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const pageUrl = origin + appPath;
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined });
+  t.after(() => browser.close());
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 }, locale: 'he-IL', reducedMotion: 'reduce',
+    serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  await context.addInitScript(() => localStorage.setItem('grocery_custom_firebase_config', JSON.stringify({
+    apiKey: 'A_FAKE_CLIENT_KEY_FOR_LOCAL_TEST_ONLY', authDomain: 'fixture-project.firebaseapp.com', projectId: 'fixture-project', appId: '1:123456:web:abc123',
+  })));
+  await context.route('**/*', route => {
+    const { origin: requestOrigin, hostname, pathname } = new URL(route.request().url());
+    if (requestOrigin === origin && route.request().method() === 'GET') return route.continue();
+    if (hostname === 'www.gstatic.com' && pathname.startsWith('/firebasejs/')) {
+      const body = modules[pathname.split('/').at(-1)];
+      if (body) return route.fulfill({ body, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' } });
+    }
+    return route.abort();
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5_000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.coverage.startJSCoverage({ resetOnNavigation: false });
+  await page.goto(pageUrl);
+
+  await t.test('signed-out visitors see the sign-in gate before any household reads', async () => {
+    await signedOut(page).waitFor();
+    assert.equal(await page.locator('.shopping-row').count(), 0);
+    assert.equal(await page.locator('#shareShoppingListBtn').isVisible(), false);
+    assert.equal(await page.evaluate(() => window.__fixtureReads), undefined);
+  });
+  await t.test('sign-in opens Supermarket and Share skips checked items', async () => {
+    await page.locator('#familyConnectionBtn').click();
+    await row(page, 'לחם').waitFor();
+    assert.equal(await tab(page, 'סופר').getAttribute('aria-selected'), 'true');
+    assert.equal(await row(page, 'ביצים').getByRole('checkbox').isChecked(), true);
+    await copyList(page, '1 לחם');
+  });
+  await t.test('the second list has its own rows, clipboard text and mutations', async () => {
+    await tab(page, 'ירקנייה').click();
+    await row(page, 'מלפפונים').waitFor();
+    assert.equal(await row(page, 'לחם').count(), 0);
+    await copyList(page, '2 מלפפונים');
+    await page.locator('#openAddShoppingItemBtn').click();
+    await page.locator('#itemNameInput').fill('גזר');
+    await page.locator('#shoppingFormSubmitBtn').click();
+    await row(page, 'גזר').waitFor();
+    const carrot = await row(page, 'גזר').getAttribute('data-id');
+    await copyList(page, '2 מלפפונים\n1 גזר');
+    await row(page, 'גזר').getByRole('checkbox').check();
+    await copyList(page, '2 מלפפונים');
+    await page.locator('#clearPurchasedBtn').click();
+    await page.locator('#confirmDeleteYesBtn').click();
+    await row(page, 'גזר').waitFor({ state: 'detached' });
+    assert.deepEqual(await page.evaluate(() => window.__fixtureWrites), [
+      { path: produce, id: carrot, type: 'added' },
+      { path: produce, id: carrot, type: 'modified' },
+      { path: produce, id: carrot, type: 'removed' },
+    ]);
+    await tab(page, 'סופר').click();
+    await row(page, 'ביצים').waitFor();
+    assert.equal(await row(page, 'ביצים').getByRole('checkbox').isChecked(), true);
+  });
+  await t.test('reload defaults to Supermarket; sign-out removes household UI', async () => {
+    await tab(page, 'ירקנייה').click();
+    await row(page, 'מלפפונים').waitFor();
+    await page.reload();
+    await row(page, 'לחם').waitFor();
+    assert.equal(await tab(page, 'סופר').getAttribute('aria-selected'), 'true');
+    await page.locator('#openSettingsDrawerBtn').click();
+    await page.locator('#googleAuthBtn').click();
+    await page.locator('#closeSettingsDrawerBtn').click();
+    await signedOut(page).waitFor();
+    assert.equal(await page.locator('.shopping-row').count(), 0);
+  });
+  assert.deepEqual(errors, []);
+  reportInlineCoverage(t, await page.coverage.stopJSCoverage(), pageUrl);
+});
