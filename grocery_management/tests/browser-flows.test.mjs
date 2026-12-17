@@ -23,7 +23,10 @@ const fixture = {
   },
   [listDirectory]: { 'list-produce': { name: 'ירקנייה', createdAt: 1 } },
   [produce]: { cucumber: { name: 'מלפפונים', quantity: '2', createdAt: 10 } },
-  grocery_product_catalog: { apple: { name: 'תפוחים', category: 'פירות' } },
+  grocery_product_catalog: {
+    apple: { name: 'תפוחים', category: 'פירות' },
+    bread: { name: 'לחם', category: 'מאפים' },
+  },
 };
 
 // Replace the hosted Firebase boundary only. The HTML, browser events, DOM and
@@ -284,6 +287,41 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     await tab(page, 'סופר').click();
     await row(page, 'ביצים').waitFor();
     assert.equal(await row(page, 'ביצים').getByRole('checkbox').isChecked(), true);
+  });
+  await t.test('catalog keeps category controls and adds to the selected shopping list', async () => {
+    await tab(page, 'ירקנייה').click();
+    await row(page, 'מלפפונים').waitFor();
+    await page.locator('#navTabCatalogBtn').click();
+    const card=page.locator('.category-card').filter({hasText:'פירות'});
+    const product=page.locator('.catalog-product-row').filter({hasText:'תפוחים'});
+    const categories=page.locator('#catalogCategorySelect');
+    const search=page.locator('#catalogFilterInput');
+    assert.match(await categories.locator('option').allTextContents().then(items=>items.join(' ')),/פירות \(1\)/);
+    await card.locator('summary').click();
+    await product.waitFor({state:'hidden'});
+    await categories.selectOption('פירות');
+    await product.waitFor();
+    assert.equal(await page.locator('.catalog-product-row').count(),1);
+    await search.fill('לא קיים');
+    await page.getByText('לא נמצאו מוצרים בקטלוג התואמים לסינון שנבחר.').waitFor();
+    await search.fill('תפוחים');
+    await product.waitFor();
+    assert.equal(await product.locator('.in-cart-badge').count(),0);
+    const prior=await page.evaluate(()=>window.__fixtureWrites.length);
+    await product.getByRole('button',{name:/ירקנייה/}).click();
+    await product.locator('.in-cart-badge').waitFor();
+    assert.deepEqual(await page.evaluate(prior=>window.__fixtureWrites.slice(prior).map(({path,type})=>({path,type})),prior),[{path:produce,type:'added'}]);
+    if (process.env.GROCERY_TEST_SCREENSHOT) await page.screenshot({path:process.env.GROCERY_TEST_SCREENSHOT,animations:'disabled'});
+    await search.fill('');
+    await categories.selectOption('__ALL__');
+    await product.waitFor({state:'hidden'});
+    await card.locator('summary').click();
+    await product.waitFor();
+    await page.locator('#navTabShoppingBtn').click();
+    await row(page,'תפוחים').waitFor();
+    await tab(page,'סופר').click();
+    await row(page,'לחם').waitFor();
+    assert.equal(await row(page,'תפוחים').count(),0);
   });
   await t.test('imports a YAML file into the synthetic catalog, not the shopping list', async () => {
     const before = await page.evaluate(() => window.__fixtureWrites.length);
