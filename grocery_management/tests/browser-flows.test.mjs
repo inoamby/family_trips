@@ -4,6 +4,7 @@
 // node --test grocery_management/tests/browser-flows.test.mjs
 // Set CHROME_BIN to use a system Chromium instead of Playwright's Chromium.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import test from 'node:test';
@@ -29,11 +30,19 @@ const fixture = {
 // clipboard are real. No request can reach an account or a Firestore project.
 const modules = {
   'firebase-app.js': `
-    export const initializeApp = options => ({ options });
+    export const initializeApp = (options, name) => {
+      (window.__fixtureFirebaseCalls ??= []).push(['app', options.projectId, name]);
+      return { options, name };
+    };
     export const deleteApp = async () => {};
   `,
   'firebase-auth.js': `
-    export const initializeAuth = () => ({ listeners: new Set(), useDeviceLanguage() {} });
+    export const initializeAuth = (app, setup) => {
+      (window.__fixtureFirebaseCalls ??= []).push(['auth', app.name,
+        setup.persistence[0] === browserLocalPersistence && setup.persistence[1] === indexedDBLocalPersistence,
+        setup.popupRedirectResolver === browserPopupRedirectResolver]);
+      return { listeners: new Set(), useDeviceLanguage() {} };
+    };
     export const browserLocalPersistence = {}, indexedDBLocalPersistence = {}, browserPopupRedirectResolver = {};
     export class GoogleAuthProvider { setCustomParameters() {} }
     const user = { uid: 'fixture', displayName: 'Fixture user', email: 'fixture@example.test', emailVerified: true, providerData: [{ providerId: 'google.com' }] };
@@ -54,7 +63,10 @@ const modules = {
     }
   `,
   'firebase-firestore.js': `
-    export const getFirestore = app => ({ app });
+    export const getFirestore = app => {
+      (window.__fixtureFirebaseCalls ??= []).push(['db', app.name]);
+      return { app };
+    };
     export const collection = (root, ...parts) => ({ path: [root.path, ...parts].filter(Boolean).join('/') });
     export const doc = collection;
     const data = ${JSON.stringify(fixture)};
@@ -155,6 +167,10 @@ function reportCoverage(t, coverage, pageUrl) {
 test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => {
   const server = createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
+    if (req.method === 'GET' && pathname === '/family_trips/shared/firebase-client.js') {
+      const shared = readFileSync(new URL('../../shared/firebase-client.js', import.meta.url));
+      return res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' }).end(shared);
+    }
     const relative = pathname.slice(appPath.length);
     if (pathname === appPath) return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
     if (pathname.startsWith(appPath) && /^(?:src\/)?[\w/-]+\.(?:m?js|css)$/.test(relative)) {
@@ -223,11 +239,18 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     assert.equal(await page.locator('.shopping-row').count(), 0);
     assert.equal(await page.locator('#shareShoppingListBtn').isVisible(), false);
     assert.equal(await page.evaluate(() => window.__fixtureReads), undefined);
+    assert.deepEqual(await page.evaluate(() => window.__fixtureFirebaseCalls), [
+      ['app', 'fixture-project', 'groceryApp_fixture-project'], ['auth', 'groceryApp_fixture-project', true, true],
+    ]);
   });
   await t.test('sign-in opens Supermarket and Share skips checked items', async () => {
     await page.locator('#familyConnectionBtn').click();
     await row(page, 'לחם').waitFor();
     assert.equal(await tab(page, 'סופר').getAttribute('aria-selected'), 'true');
+    assert.deepEqual(await page.evaluate(() => window.__fixtureFirebaseCalls), [
+      ['app', 'fixture-project', 'groceryApp_fixture-project'], ['auth', 'groceryApp_fixture-project', true, true],
+      ['db', 'groceryApp_fixture-project'],
+    ]);
     assert.equal(await row(page, 'ביצים').getByRole('checkbox').isChecked(), true);
     await copyList(page, '1 לחם');
   });

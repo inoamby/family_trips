@@ -51,6 +51,9 @@ export function onSnapshot(col,_opts,cb,err){(window.__listens??=[]).push([col.n
 `;
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
+ if(path==='/shared/firebase-client.js'){
+  return res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'}).end(readFileSync(new URL('../../shared/firebase-client.js',import.meta.url)));
+ }
  if(/^\/src\/[a-z0-9-]+\.(?:js|css)$/.test(path)){
   try {
    const asset=readFileSync(new URL('..'+path,import.meta.url));

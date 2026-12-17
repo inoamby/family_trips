@@ -637,6 +637,7 @@
 
   <!-- ==================== APPLICATION LOGIC & FIREBASE MODULAR SDK v10 ==================== -->
   <script type="module">
+    import { createFirebaseClient } from "../shared/firebase-client.js";
     import { buildShoppingListShareText } from "./src/shopping-share.js";
     import { stepQuantityValue } from "./src/shopping-quantity.js";
     import { parseSimpleYaml } from "./src/catalog-yaml.js";
@@ -1296,7 +1297,7 @@
       state.inviteReady = false;
     }
 
-    function watchCurrentMembership(app, auth, user) {
+    function watchCurrentMembership(client, auth, user) {
       const email = normalizeMembershipEmail(user.email);
       if (!email || user.emailVerified !== true) {
         state.accessState = "denied";
@@ -1305,7 +1306,7 @@
         dismissLoadingSplash();
         return;
       }
-      const db = getFirestore(app);
+      const db = client.getDatabase();
       const memberRef = doc(db, GROCERY_MEMBERS_COLLECTION, email);
       const current = () => state.auth === auth && state.authUser === user && state.unsubscribeMembership === unsub;
       const decideAccess = (access, owner = false) => {
@@ -1368,7 +1369,8 @@
         state.shoppingCollectionName = stored.shopping;
         state.catalogCollectionName = stored.catalog;
         state.usingCustomCollections = stored.shopping !== DEFAULT_SHOPPING_COLLECTION || stored.catalog !== DEFAULT_CATALOG_COLLECTION;
-        const app = initializeApp(state.activeConfig, `groceryApp_${state.activeConfig.projectId}`);
+        const client = createFirebaseClient({ initializeApp, getFirestore }, state.activeConfig, `groceryApp_${state.activeConfig.projectId}`);
+        const { app } = client;
         state.firebaseApp = app;
         const auth = initializeAuth(app, {
           persistence: [browserLocalPersistence, indexedDBLocalPersistence],
@@ -1390,7 +1392,7 @@
             return;
           }
           try {
-            watchCurrentMembership(app, auth, user);
+            watchCurrentMembership(client, auth, user);
           } catch (_) {
             state.authStage = "config-error";
             clearFirebaseSession();

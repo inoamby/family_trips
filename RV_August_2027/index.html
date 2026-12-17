@@ -1770,6 +1770,7 @@
 
     <!-- NEW: FIREBASE PARTNER SYNC SCRIPT (Must be type="module") -->
     <script type="module">
+        import { createFirebaseClient } from "../shared/firebase-client.js";
         // Use CDN URLs so it works flawlessly in a raw HTML file
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
         import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
@@ -1785,8 +1786,8 @@
             measurementId: "G-HSGGSM12EV"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+        const client = createFirebaseClient({ initializeApp, getFirestore }, firebaseConfig);
+        const db = client.getDatabase();
 
         let unsubscribe = null;
         let isReceiving = false;
