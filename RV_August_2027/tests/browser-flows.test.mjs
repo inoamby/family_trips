@@ -113,7 +113,7 @@ await test('RV app and sharing flow run against isolated browser and service fix
     ['grocery_access_members/owner@example.test', { email: owner.email, role: 'owner', authUid: owner.uid }],
     ['grocery_access_members/member@example.test', { email: member.email, role: 'member', access: 'write' }],
   ]);
-  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','src/install.js','styles.css']);
+  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','src/install.js','src/celiac-card.js','styles.css']);
   const server = createServer(async (request, response) => {
     try {
       const target = new URL(request.url, 'http://fixture.test');
@@ -203,6 +203,28 @@ await test('RV app and sharing flow run against isolated browser and service fix
   }
   async function ready(page) { await status(page).getByText('Connected. Checklist for this trip.', {exact:true}).waitFor({state:'attached'}); }
   async function saved(page) { await status(page).getByText('Saved to this trip.', {exact:true}).waitFor({state:'attached'}); }
+
+  await t.test('Celiac card wording and English reset survive language changes and reopening', async () => {
+    const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true});
+    try {
+      await go(page,'short-trip'); await plannerTitle(page).waitFor(); await hub(page);
+      const open=page.getByRole('button',{name:/Celiac Cards/i});
+      const title=page.locator('#gf-card-content h4');
+      await open.click();
+      assert.equal(await title.textContent(),'Strict Celiac Disease');
+      assert.match(await page.locator('#gf-card-content p').textContent(),/cross-contamination/);
+      await page.locator('#gf-tab-NL').click();
+      assert.equal(await title.textContent(),'Strikte Coeliakie');
+      assert.match(await page.locator('#gf-card-content p').textContent(),/kruisbesmetting/);
+      await page.locator('#gf-tab-DE').click();
+      assert.equal(await title.textContent(),'Strenge Zöliakie');
+      assert.match(await page.locator('#gf-card-content p').textContent(),/Kreuzkontamination/);
+      await page.locator('#gf-modal button[onclick*="forceCloseModal"]').click();
+      await open.click();
+      assert.equal(await title.textContent(),'Strict Celiac Disease');
+      assert.deepEqual(errors,[]);
+    } finally {await ctx.close();}
+  });
 
   await t.test('install defaults and attempted worker source remain unchanged at a deep trip URL', async () => {
     const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true});
