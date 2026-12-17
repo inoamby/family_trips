@@ -7,14 +7,14 @@ const validateId=s=>/^[A-Za-z0-9_-]{10,200}$/.test(s);
 const linkedId=new URLSearchParams(location.hash.slice(1)).get('file');
 const inviteId=validateId(linkedId||'')?linkedId:null;
 const sample=Object.freeze(['לחם לדוגמה','חלב לדוגמה']);
-let config, token, expires=0, principal=null, current=null, allowed=false, connectSdkReady=false, picking=false, pickerEpoch=0, offerPicker=false;
+let config, token, expires=0, principal=null, current=null, allowed=false, connectSdkReady=false, picking=false, pickerEpoch=0, offerPicker=false, authEpoch=0, probing=false, probeTried=false;
 const scripts=new Map();
 function load(src){if(!scripts.has(src))scripts.set(src,new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);}));return scripts.get(src);}
 function msg(text,bad=false){const e=$('status');e.textContent=text;e.dataset.error=String(bad);}
 function resetView(){current=null;allowed=false;$('preview').hidden=true;$('owner').hidden=true;$('invite').hidden=true;$('invite-link').value='';$('write').disabled=true;}
-function gate(){const good=Boolean(token&&principal&&Date.now()<expires);for(const x of ['create','read','forget'])$(x).disabled=!good;$('connect').disabled=!(config&&connectSdkReady);$('pick').hidden=!(inviteId&&offerPicker);$('pick').disabled=!(good&&inviteId&&offerPicker&&config?.projectNumber&&!picking);}
+function gate(){const good=Boolean(token&&principal&&Date.now()<expires);for(const x of ['create','read','forget'])$(x).disabled=!good;$('connect').hidden=probing;$('connect').disabled=!(config&&connectSdkReady&&!probing);$('pick').hidden=!(inviteId&&offerPicker);$('pick').disabled=!(good&&inviteId&&offerPicker&&config?.projectNumber&&!picking);}
 function readConfig(raw){const {clientId,projectNumber}=raw||{};if(!/^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(clientId||''))return null;if(projectNumber!==undefined&&(!/^\d{5,20}$/.test(projectNumber)||!clientId.startsWith(projectNumber+'-')))return null;return {clientId,projectNumber};}
-function remember(raw,fromMaintainer=false){const valid=readConfig(raw);if(!valid){msg('יש להזין מזהה OAuth לדפדפן תקין.',true);return;}config=valid;pickerEpoch++;picking=false;offerPicker=false;token=null;principal=null;resetView();gate();$('account').textContent='עדיין לא מחובר';$('settings').open=false;$('settings').hidden=fromMaintainer;$('origin').hidden=fromMaintainer;msg('טוענים את חלון האישור של Google.');load('https://accounts.google.com/gsi/client').then(()=>{connectSdkReady=true;gate();msg('בחרו חשבון בדיקה ואשרו גישה לקובץ בלבד.');}).catch(()=>msg('טעינת החיבור של Google נכשלה. בדקו את החיבור והגבלות הדפדפן.',true));}
+function remember(raw,fromMaintainer=false){const valid=readConfig(raw);if(!valid){msg('יש להזין מזהה OAuth לדפדפן תקין.',true);return;}config=valid;pickerEpoch++;picking=false;offerPicker=false;token=null;principal=null;resetView();gate();$('account').textContent='עדיין לא מחובר';$('settings').open=false;$('settings').hidden=fromMaintainer;$('origin').hidden=fromMaintainer;msg('טוענים את חלון האישור של Google.');load('https://accounts.google.com/gsi/client').then(()=>{connectSdkReady=true;gate();if(!tryOneProbe())msg('בחרו חשבון בדיקה ואשרו גישה לקובץ בלבד.');}).catch(()=>msg('טעינת החיבור של Google נכשלה. בדקו את החיבור והגבלות הדפדפן.',true));}
 async function request(url, options={}){if(!token||Date.now()>=expires)throw new Error('פג תוקף החיבור. אשרו שוב גישה עם Google.');const r=await fetch(url,{...options,headers:{...options.headers,Authorization:`Bearer ${token}`},cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});if(!r.ok){let kind='';try{kind=(await r.json()).error.errors?.[0]?.reason||'';}catch{}throw Object.assign(new Error(`Google Drive: HTTP ${r.status}${/^[A-Za-z0-9_]+$/.test(kind)?` (${kind})`:''}`),{status:r.status,kind});}return r.status===204?null:r.json();}
 function fileId(){const id=$('file').value.trim();if(!validateId(id))throw new Error('הזינו את מזהה קובץ הניסוי שקיבלתם.');return id;}
 function pure(data){if(data?.schema!==TAG||!Array.isArray(data.items)||JSON.stringify(data.items)!==JSON.stringify(sample)||!Array.isArray(data.markers)||data.markers.length>100||data.markers.some(x=>typeof x!=='string'||!/^sample-[0-9a-f]{8}$/.test(x)))throw new Error('הקובץ הזה אינו קובץ הדוגמה שהגרסה הזו מכירה. לא בוצע שינוי.');return data;}
@@ -23,11 +23,49 @@ function render(id,result,route){current=id;allowed=true;$('file').value=id;$('p
 async function open(route){resetView();const id=fileId();try{render(id,await inspect(id),route);}catch(e){if(e.status===404||e.kind==='appNotAuthorizedToFile'||e.status===403){msg(`${e.message}. פתיחה ישירה לא הצליחה. אם קיבלתם קישור לקובץ דוגמה, פתחו אותו ובחרו את הקובץ מתוך Google Drive.`,true);return;}throw e;}}
 function run(p){Promise.resolve().then(p).catch(e=>msg(e.message||'הבדיקה נכשלה.',true));}
 $('config').onsubmit=e=>{e.preventDefault();remember({clientId:$('client').value.trim()});};
-$('connect').onclick=()=>{
- if(!config)return;if(!window.google?.accounts?.oauth2){msg('רכיב Google עדיין נטען. נסו שוב כשהחיבור זמין.',true);return;}
- const client=google.accounts.oauth2.initTokenClient({client_id:config.clientId,scope:SCOPE,include_granted_scopes:false,error_callback:()=>msg('חלון האישור לא הושלם.',true),callback:r=>run(async()=>{if(r.error||!r.access_token||!(r.scope||'').split(/\s+/).includes(SCOPE)||(r.scope||'').split(/\s+/).some(s=>s&&s!==SCOPE))throw new Error('Google לא אישרה את היקף הגישה המצומצם בלבד. לא נמשיך.');pickerEpoch++;picking=false;offerPicker=false;token=r.access_token;expires=Date.now()+(Number(r.expires_in)||300)*1000-10000;principal=null;resetView();gate();const account=await request(`${DRIVE}/about?fields=user(emailAddress)`);principal=account.user?.emailAddress;if(!principal)throw new Error('לא ניתן לזהות את חשבון הבדיקה.');$('account').textContent=`מחובר: ${principal}`;gate();if(inviteId)await trySavedInvite();else msg('החשבון מחובר. אפשר ליצור או לפתוח קובץ דוגמה.');})});client.requestAccessToken({prompt:'select_account'});
-};
-$('forget').onclick=()=>{pickerEpoch++;picking=false;offerPicker=false;token=null;expires=0;principal=null;resetView();gate();$('account').textContent='החיבור נוקה מהכרטיסייה';msg('האסימון לא נשמר. ביטול ההרשאה של האפליקציה, אם רוצים, נעשה בחשבון Google.');};
+// Same-history-entry continuity check; no email or auth token is stored here.
+const historyKey='groceryProofAccountCheckV1';
+function replaceCheck(value){try{const next={...history.state};if(value)next[historyKey]=value;else delete next[historyKey];history.replaceState(next,'');}catch{}}
+function savedCheck(){const v=history.state?.[historyKey];return inviteId&&v?.file===inviteId&&/^[0-9a-f-]{36}$/.test(v.salt||'')&&/^[0-9a-f]{64}$/.test(v.digest||'')?v:null;}
+async function fingerprint(salt,email){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode([salt,inviteId,email.toLowerCase()].join('\n')));return [...new Uint8Array(bytes)].map(i=>i.toString(16).padStart(2,'0')).join('');}
+function tryOneProbe(){
+ const prior=savedCheck();
+ if(probeTried||!prior||performance.getEntriesByType('navigation')[0]?.type!=='reload')return false;
+ probeTried=true;beginAuth(prior);return true;
+}
+function beginAuth(prior=null){
+ if(!config||!window.google?.accounts?.oauth2||probing)return;
+ const silent=!!prior, serial=++authEpoch;
+ let settled=false, received=false, timer;
+ const live=()=>serial===authEpoch&&!settled;
+ function complete(){settled=true;clearTimeout(timer);probing=false;gate();}
+ function fail(text){if(!live())return;token=null;expires=0;principal=null;resetView();complete();msg(text||(silent?'החיבור לא חודש אוטומטית. התחברו עם Google כדי לפתוח את קובץ הדוגמה.':'חלון האישור של Google לא הושלם.'),!silent);}
+ pickerEpoch++;picking=false;offerPicker=false;token=null;expires=0;principal=null;resetView();
+ probing=silent;gate();$('account').textContent='עדיין לא מחובר';
+ if(silent){msg('בודקים אם אפשר להתחבר מחדש בלי ללחוץ.');timer=setTimeout(()=>fail(),4500);}
+ try{
+  const client=google.accounts.oauth2.initTokenClient({client_id:config.clientId,scope:SCOPE,include_granted_scopes:false,error_callback:()=>fail(),callback:r=>{
+   if(!live()||received)return;received=true;
+   Promise.resolve().then(async()=>{
+    if(r.error||!r.access_token||!(r.scope||'').split(/\s+/).includes(SCOPE)||(r.scope||'').split(/\s+/).some(s=>s&&s!==SCOPE)){fail();return;}
+    token=r.access_token;expires=Date.now()+(Number(r.expires_in)||300)*1000-10000;
+    const account=await request(`${DRIVE}/about?fields=user(emailAddress)`);if(!live())return;
+    const email=account.user?.emailAddress;if(typeof email!=='string'||!email){fail();return;}
+    if(silent){
+     const digest=await fingerprint(prior.salt,email);if(!live())return;
+     if(digest!==prior.digest){fail('לא זוהה אותו חשבון בדיקה. התחברו ובחרו את החשבון הנכון.');return;}
+    }else if(inviteId){
+     try{const salt=crypto.randomUUID(),digest=await fingerprint(salt,email);if(!live())return;replaceCheck({file:inviteId,salt,digest});}catch{}
+    }
+    principal=email;$('account').textContent=`מחובר: ${principal}`;complete();
+    if(inviteId)await trySavedInvite(silent);else msg('החשבון מחובר. אפשר ליצור או לפתוח קובץ דוגמה.');
+   }).catch(()=>fail());
+  }});
+  client.requestAccessToken({prompt:silent?'none':'select_account'});
+ }catch{fail();}
+}
+$('connect').onclick=()=>beginAuth();
+$('forget').onclick=()=>{authEpoch++;pickerEpoch++;picking=false;probing=false;offerPicker=false;replaceCheck(null);token=null;expires=0;principal=null;resetView();gate();$('account').textContent='החיבור נוקה מהכרטיסייה';msg('האסימון לא נשמר. ביטול ההרשאה של האפליקציה, אם רוצים, נעשה בחשבון Google.');};
 $('create').onclick=()=>run(async()=>{if(!principal)return;const b=`test_${crypto.randomUUID()}`;const meta={name:'Grocery Drive Proof - sample only.json',mimeType:'application/json',appProperties:{groceryProof:TAG},writersCanShare:false};const data={schema:TAG,items:sample,markers:[]};const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${b}--`;const f=await request(`${UPLOAD}/files?uploadType=multipart&ignoreDefaultVisibility=true&fields=id`,{method:'POST',headers:{'Content-Type':`multipart/related; boundary=${b}`},body});if(!validateId(f.id))throw new Error('Google לא החזירה מזהה תקין.');$('file').value=f.id;await open('נוצר ונפתח בקובץ דוגמה');});
 $('file').oninput=()=>{resetView();};
 $('open').onsubmit=e=>{e.preventDefault();run(()=>open('נפתח ישירות לפי מזהה'));};
@@ -36,13 +74,13 @@ $('share').onsubmit=e=>{e.preventDefault();run(async()=>{const id=current;if(!al
 $('copy').onclick=()=>run(async()=>{await navigator.clipboard.writeText($('invite-link').value);msg('קישור הניסוי הועתק.');});
 if(inviteId){$('file-help').textContent='אחרי ההתחברות ננסה לפתוח את קובץ הדוגמה. אם Google לא תאפשר את הפתיחה, ייתכן שתצטרכו לבחור אותו שוב.';$('file').value=inviteId;$('file').readOnly=true;$('read').hidden=true;$('create').hidden=true;}
 
-async function trySavedInvite(){
+async function trySavedInvite(silent=false){
  const serial=pickerEpoch, accessToken=token;
  const live=()=>serial===pickerEpoch&&accessToken===token;
  msg('מנסים לפתוח את קובץ הדוגמה בלי לבחור אותו שוב.');
  try{
   const existing=await inspect(inviteId);
-  if(live()){render(inviteId,existing,'נפתח אחרי ההתחברות, בלי בחירה מחדש');msg('קובץ הדוגמה נפתח בלי צורך לבחור אותו שוב.');}
+  if(live()){render(inviteId,existing,'נפתח אחרי ההתחברות, בלי בחירה מחדש');msg(silent?'החיבור חודש וקובץ הדוגמה נפתח בלי לחיצה או בחירה מחדש.':'קובץ הדוגמה נפתח בלי צורך לבחור אותו שוב.');}
  }catch(e){
   if(!live())return;
   if(e.status===404||e.kind==='appNotAuthorizedToFile'||e.kind==='insufficientFilePermissions'){
