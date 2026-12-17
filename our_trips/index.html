@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Our Trips</title>
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- Leaflet Map CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
@@ -20,18 +20,18 @@
                         sans: ['Nunito', 'sans-serif'],
                     },
                     colors: {
-                        nature: '#14b8a6',   
-                        action: '#f97316',   
-                        base: '#0f172a',     
-                        accent: '#fbbf24',   
-                        gf: '#a855f7',       
-                        camp: '#3b82f6'      
+                        nature: '#14b8a6',
+                        action: '#f97316',
+                        base: '#0f172a',
+                        accent: '#fbbf24',
+                        gf: '#a855f7',
+                        camp: '#3b82f6'
                     }
                 }
             }
         }
     </script>
-    
+
     <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="text-slate-800 antialiased">
@@ -42,7 +42,7 @@
 
         <!-- 1. PLANNER TAB (List View) -->
         <div inert id="tab-planner" class="flex flex-col flex-1 h-full overflow-hidden fade-in relative">
-            
+
             <header class="bg-slate-900 text-white pt-6 pb-3 px-4 sm:px-8 shadow-lg z-30 shrink-0">
                 <div class="flex justify-between items-center mb-4">
                     <div>
@@ -79,7 +79,7 @@
                 <main id="content-area" class="px-4 sm:px-8 pt-4 relative bg-slate-50 shrink-0 max-w-2xl mx-auto w-full">
                     <!-- Main injection -->
                 </main>
-                
+
                 <div id="emergency-area" class="px-4 sm:px-8 pt-4 pb-8 relative bg-slate-50 shrink-0 max-w-2xl mx-auto w-full"></div>
             </div>
         </div>
@@ -87,7 +87,7 @@
         <!-- 2. MAP TAB (Map View) -->
         <div inert id="tab-map" class="hidden flex-1 relative w-full h-full z-10 bg-slate-200">
             <div id="map" class="absolute inset-0 w-full h-full z-0"></div>
-            
+
             <div class="absolute top-4 left-4 right-4 z-[400] pointer-events-none flex flex-col items-center gap-2">
                 <!-- Map Camp Filters -->
                 <div id="map-camp-filters" class="bg-white/90 backdrop-blur shadow-lg rounded-full p-1.5 flex items-center gap-1.5 border border-slate-200 pointer-events-auto overflow-x-auto max-w-full no-scrollbar"></div>
@@ -103,21 +103,21 @@
         <!-- 3. TRAVEL HUB TAB -->
         <div inert id="tab-hub" class="hidden flex-col flex-1 h-full overflow-y-auto no-scrollbar bg-slate-50 p-6 fade-in relative">
             <div class="absolute top-0 left-0 right-0 h-32 bg-slate-900 z-0 rounded-b-[40px] shadow-inner"></div>
-            
+
             <div class="relative z-10">
                 <h2 class="text-2xl font-black text-white mb-8 text-center drop-shadow-md">Travel Hub</h2>
-                
+
                 <div class="grid grid-cols-2 gap-4 mb-8 max-w-md mx-auto">
                     <button data-trip-group="flight" onclick="openModal('flight-modal')" class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex flex-col items-center justify-center gap-3 hover:shadow-md transition group">
                         <div class="w-14 h-14 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner border border-blue-100"><i class="fa-solid fa-plane-departure text-2xl"></i></div>
                         <span class="text-sm font-black text-slate-700 tracking-wide">Flights</span>
                     </button>
-                    
+
                     <button data-trip-group="rental" onclick="openModal('rv-modal')" class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex flex-col items-center justify-center gap-3 hover:shadow-md transition group">
                         <div class="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner border border-amber-100"><i class="fa-solid fa-caravan text-2xl"></i></div>
                         <span class="text-sm font-black text-slate-700 tracking-wide">RV Specs</span>
                     </button>
-                    
+
                     <button onclick="openModal('gf-modal')" class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex flex-col items-center justify-center gap-3 hover:shadow-md transition group relative">
                         <div class="w-14 h-14 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner border border-purple-100"><i class="fa-solid fa-shield-heart text-2xl"></i></div>
                         <span class="text-sm font-black text-slate-700 text-center leading-tight tracking-wide">Celiac<br>Cards</span>
@@ -179,7 +179,7 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider">Menu</span>
             </button>
         </nav>
-        
+
         <!-- AIRBNB-STYLE DRAGGABLE BOTTOM SHEET -->
         <div id="bottom-sheet" class="fixed bottom-0 left-0 right-0 sm:left-auto sm:w-[768px] sm:mx-auto max-h-[85vh] h-[85vh] bg-slate-50 rounded-t-3xl shadow-[0_-15px_50px_rgba(0,0,0,0.4)] transform translate-y-full transition-transform duration-300 z-[500] flex flex-col">
             <div id="drag-handle-area" class="bg-white rounded-t-3xl border-b border-slate-200 p-3 shrink-0 flex items-center justify-between sticky top-0 z-20 cursor-grab active:cursor-grabbing touch-none">
@@ -208,7 +208,7 @@
                 <div id="sync-progress-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
         </div>
-        
+
         <!-- FLIGHT MODAL -->
         <div id="flight-modal" class="modal-overlay" onclick="closeModal(event, 'flight-modal')">
             <div class="modal-content relative no-scrollbar">
@@ -256,7 +256,7 @@
                     </button>
                 </div>
                 <div class="p-5 sm:p-6 bg-slate-50">
-                    
+
                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5 shadow-sm">
                         <div class="flex items-start gap-3">
                             <i class="fa-solid fa-triangle-exclamation text-amber-500 text-lg mt-0.5"></i>
@@ -266,7 +266,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <h4 class="text-xs font-black uppercase tracking-widest text-slate-500 mb-3 ml-1">Metric Dimensions</h4>
                     <div class="grid grid-cols-2 gap-3 mb-6">
                         <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col items-center justify-center text-center">
@@ -290,7 +290,7 @@
                             <span class="text-xl font-black text-slate-800"><span data-trip-text="rental.weight"></span></span>
                         </div>
                     </div>
-                    
+
                     <h4 class="text-xs font-black uppercase tracking-widest text-slate-500 mb-3 ml-1">Vehicle Details</h4>
                     <ul class="bg-white border border-slate-200 rounded-xl shadow-sm divide-y divide-slate-100 mb-6">
                         <li class="p-4 flex justify-between items-center">
@@ -306,7 +306,7 @@
                             <span class="text-sm font-black text-slate-800"><span data-trip-text="rental.water"></span></span>
                         </li>
                     </ul>
-                    
+
                     <a data-trip-link="rental.mapLink" target="_blank" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2">
                         <i class="fa-solid fa-map-location-dot text-accent"></i> Navigate to Rental Depot
                     </a>
@@ -323,7 +323,7 @@
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
-                
+
                 <div class="bg-purple-800 flex overflow-x-auto no-scrollbar snap-x">
                     <button onclick="setGfLang('EN')" id="gf-tab-EN" class="gf-lang-tab flex-1 min-w-[80px] py-3 text-xs font-black transition-colors bg-white text-purple-700 snap-center">English</button>
                     <button onclick="setGfLang('NL')" id="gf-tab-NL" class="gf-lang-tab flex-1 min-w-[80px] py-3 text-xs font-bold transition-colors text-purple-200 hover:bg-purple-700 snap-center">Dutch</button>
@@ -334,7 +334,7 @@
                     <div class="absolute inset-0 opacity-5 pointer-events-none flex items-center justify-center">
                         <i class="fa-solid fa-wheat-awn-circle-exclamation text-[15rem]"></i>
                     </div>
-                    
+
                     <div id="gf-card-content" class="relative z-10">
                         <!-- Dynamic Content injected via JS based on selected language -->
                     </div>
@@ -415,35 +415,35 @@
         function switchMainTab(tabName) {
             if (tabName === 'map' && !mapCenter()) return;
             state.tab = tabName;
-            
+
             ['planner', 'map', 'hub'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add('hidden');
                 document.getElementById(`tab-${t}`).classList.remove('flex');
-                
+
                 const btn = document.getElementById(`nav-btn-${t}`);
                 const wrapper = btn.querySelector('.nav-icon-wrapper');
-                
+
                 btn.classList.remove('text-blue-600');
                 btn.classList.add('text-slate-400', 'hover:text-slate-600');
                 btn.querySelector('span').classList.remove('font-black');
                 btn.querySelector('span').classList.add('font-bold');
-                
+
                 wrapper.classList.remove('bg-blue-100');
                 wrapper.classList.add('bg-transparent');
             });
-            
+
             const activeContainer = document.getElementById(`tab-${tabName}`);
             activeContainer.classList.remove('hidden');
             activeContainer.classList.add('flex');
-            
+
             const activeBtn = document.getElementById(`nav-btn-${tabName}`);
             const activeWrapper = activeBtn.querySelector('.nav-icon-wrapper');
-            
+
             activeBtn.classList.remove('text-slate-400', 'hover:text-slate-600');
             activeBtn.classList.add('text-blue-600');
             activeBtn.querySelector('span').classList.remove('font-bold');
             activeBtn.querySelector('span').classList.add('font-black');
-            
+
             activeWrapper.classList.remove('bg-transparent');
             activeWrapper.classList.add('bg-blue-100');
 
@@ -473,7 +473,7 @@
             const onMove = (clientY) => {
                 if (!isDragging) return;
                 let deltaY = clientY - dragStartY;
-                if (deltaY < 0) deltaY = 0; 
+                if (deltaY < 0) deltaY = 0;
                 dragSheet.style.transform = `translateY(${deltaY}px)`;
             };
             const onEnd = () => {
@@ -481,7 +481,7 @@
                 isDragging = false;
                 dragSheet.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
                 if ((dragCurrentY - dragStartY) > 120) closeBottomSheet();
-                else dragSheet.style.transform = ''; 
+                else dragSheet.style.transform = '';
             };
 
             handle.addEventListener('touchstart', (e) => { if(!e.target.closest('button')) onStart(e.touches[0].clientY); }, { passive: true });
@@ -501,7 +501,7 @@
                 btn.title = state.checklistCanEdit ? '' : 'Connect your family project in Menu to save the checklist';
                 const isChecked = !!state.checklist[itemKey];
                 const iconContainer = btn.querySelector('.check-icon-container');
-                
+
                 if (isChecked) {
                     btn.classList.add('checked-item');
                     btn.classList.remove('hover:bg-emerald-50');
@@ -533,10 +533,10 @@
             const sheet = document.getElementById('bottom-sheet');
             const overlay = document.getElementById('sheet-overlay');
             const contentContainer = document.getElementById('bottom-sheet-content');
-            
+
             const themeColor = optionChar === 'A' ? 'text-nature' : 'text-action';
             const checklistPrefix = `gear_${state.campIndex}_${state.dayIndex}_${optionChar}`;
-            
+
             let images = [];
             if (data && data.wikiTopics) {
                 data.wikiTopics.forEach(topic => {
@@ -544,7 +544,7 @@
                     if (cached && cached !== 'null') images.push(cached);
                 });
             }
-            
+
             let carouselHtml = '';
             if (images.length > 0) {
                 carouselHtml = `
@@ -573,7 +573,7 @@
                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-medium mb-4">${escapeHtml(data.desc)}</p>
                     ${activeTrip.sourceNote ? `<p class="text-xs text-slate-500 mt-3">${escapeHtml(activeTrip.sourceNote)}</p>` : ''}
                     ${tripNotes(data, tripData[state.campIndex].days[state.dayIndex])}
-                    
+
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 shadow-inner">
                         <div class="flex items-start gap-3 mb-4">
                             <div class="bg-amber-100 text-amber-600 w-8 h-8 rounded-lg shrink-0 flex items-center justify-center mt-0.5"><i class="fa-regular fa-clock"></i></div>
@@ -614,24 +614,24 @@
                 <div id="sheet-gf-eats"></div>
                 <div id="sheet-emergency-area">${getEmergencyInfoHtml()}</div>
             `;
-            
+
             updateChecklistUI();
             contentContainer.scrollTop = 0;
-            sheet.style.transform = ''; 
+            sheet.style.transform = '';
             sheet.classList.remove('translate-y-full');
             overlay.classList.remove('opacity-0', 'pointer-events-none');
-            
+
             renderGfEats(true);
             renderDayNav();
             updateToggleUI();
-            
+
             if (state.tab === 'planner') renderContent();
         }
 
         function closeBottomSheet() {
             const sheet = document.getElementById('bottom-sheet');
             const overlay = document.getElementById('sheet-overlay');
-            sheet.style.transform = ''; 
+            sheet.style.transform = '';
             sheet.classList.add('translate-y-full');
             overlay.classList.add('opacity-0', 'pointer-events-none');
         }
@@ -659,8 +659,8 @@
 
             const gfTabsHtml = data.gfEats.map((eat, idx) => {
                 const isActive = idx === state.gfEatIndex;
-                const tabClasses = isActive 
-                    ? 'bg-purple-600 text-white font-bold shadow-sm' 
+                const tabClasses = isActive
+                    ? 'bg-purple-600 text-white font-bold shadow-sm'
                     : 'bg-white text-purple-600 border border-purple-200 font-semibold hover:bg-purple-50';
                 return `<button onclick="changeGfEat(${idx}, ${isSheet})" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs transition-colors shrink-0 ${tabClasses}">${escapeHtml(eat.name)}</button>`;
             }).join('');
@@ -691,7 +691,7 @@
                 </div>
             `;
         }
-        
+
         function getEmergencyInfoHtml() {
             const currentCamp = tripData[state.campIndex];
             if (!currentCamp.campSite.hospital) return '';
@@ -715,7 +715,7 @@
             const container = document.getElementById('content-area');
             const currentDay = tripData[state.campIndex].days[state.dayIndex];
             const data = currentDay['option' + state.option];
-            
+
             const themeColor = state.option === 'A' ? 'text-nature' : 'text-action';
             const checklistPrefix = `gear_${state.campIndex}_${state.dayIndex}_${state.option}`;
 
@@ -726,7 +726,7 @@
                     if (cached && cached !== 'null') images.push(cached);
                 });
             }
-            
+
             let carouselHtml = '';
             if (images.length > 0) {
                 carouselHtml = `
@@ -772,10 +772,10 @@
                         <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-medium mb-4">${escapeHtml(data.desc)}</p>
                     ${activeTrip.sourceNote ? `<p class="text-xs text-slate-500 mt-3">${escapeHtml(activeTrip.sourceNote)}</p>` : ''}
                     ${tripNotes(data, tripData[state.campIndex].days[state.dayIndex])}
-                        
+
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 shadow-inner">
                             <h3 class="text-sm font-black uppercase text-slate-700 mb-4 flex items-center"><i class="fa-solid fa-clipboard-list mr-2 opacity-70"></i> Logistics & Gear</h3>
-                            
+
                             <div class="flex items-start gap-3 mb-4">
                                 <div class="bg-amber-100 text-amber-600 w-8 h-8 rounded-lg shrink-0 flex items-center justify-center mt-0.5"><i class="fa-regular fa-clock"></i></div>
                                 <div><p class="text-[10px] uppercase font-bold text-slate-500">Travel Time Break Down</p><p class="text-sm font-semibold text-slate-800">${escapeHtml(data.logistics.travelTime)}</p></div>
@@ -815,10 +815,10 @@
                     <div id="list-gf-eats"></div>
                 </div>
             `;
-            
+
             updateChecklistUI();
             renderGfEats(false);
-            
+
             const emergencyContainer = document.getElementById('emergency-area');
             if (emergencyContainer) {
                 emergencyContainer.innerHTML = getEmergencyInfoHtml();
@@ -829,16 +829,16 @@
             if (isSyncing || !activeTrip || activeTrip.version === 2) return;
             isSyncing = true;
             updateSyncIndicator('syncing');
-            
+
             renderDayNav();
             renderContent();
-            
+
             const banner = document.getElementById('sync-banner');
             const progress = document.getElementById('sync-progress-bar');
             const status = document.getElementById('sync-status-text');
             const percentage = document.getElementById('sync-percentage');
             const detailText = document.getElementById('sync-detail-text');
-            
+
             const hubSyncIcon = document.getElementById('hub-sync-icon');
             const hubSyncBg = document.getElementById('hub-sync-bg');
             if(hubSyncIcon) hubSyncIcon.classList.add('fa-spin');
@@ -864,7 +864,7 @@
             tripData.forEach((camp, cIdx) => {
                 camp.days.forEach((day, dIdx) => {
                     const randCond = conditions[Math.floor(Math.random() * conditions.length)];
-                    const temp = Math.floor(Math.random() * 11) + 18; 
+                    const temp = Math.floor(Math.random() * 11) + 18;
                     localStorage.setItem(tripCacheKey(`rv_w_${cIdx}_${dIdx}`), JSON.stringify({ temp, icon: randCond.icon }));
                 });
             });
@@ -890,7 +890,7 @@
             for (let b = 0; b < topicsArray.length; b += batchSize) {
                 const batch = topicsArray.slice(b, b + batchSize);
                 detailText.innerText = `Querying Wikipedia API (Batch ${Math.floor(b/batchSize) + 1})...`;
-                
+
                 try {
                     const queryStr = batch.map(t => encodeURIComponent(t)).join('|');
                     const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&format=json&piprop=original&titles=${queryStr}&origin=*`);
@@ -915,7 +915,7 @@
             status.innerText = "Preloading Images...";
             const totalUrls = fetchedUrls.length;
             let preloadedCount = 0;
-            
+
             if (totalUrls > 0) {
                 const maxConcurrency = 10;
                 let activePreloads = 0;
@@ -944,7 +944,7 @@
             status.innerText = "Sync Complete!";
             detailText.innerText = "Weather and image cache prepared.";
             updateVisualProgress(100);
-            
+
             setTimeout(() => {
                 banner.classList.add('translate-y-[200%]', 'opacity-0');
                 if(hubSyncIcon) hubSyncIcon.classList.remove('fa-spin');
@@ -1002,7 +1002,7 @@
         function renderCampNav() {
             const plannerNav = document.getElementById('camp-nav');
             const mapNav = document.getElementById('map-camp-filters');
-            
+
             if (plannerNav) {
                 plannerNav.innerHTML = tripData.map((camp, index) => {
                     const isActive = state.campIndex === index;
@@ -1043,8 +1043,8 @@
                 const isActive = state.dayIndex === index;
                 const classes = isActive ? 'bg-slate-800 text-white shadow-md' : 'bg-slate-200 text-slate-700 hover:bg-slate-300';
                 const w = (state.weather[state.campIndex] && state.weather[state.campIndex][index]) || null;
-                let weatherHtml = w ? `<span class="block text-xs font-bold mt-1 opacity-90 tracking-wide"><i class="fa-solid ${w.icon} mr-0.5"></i> ${w.temp}°C</span>` : 
-                                  isSyncing ? `<span class="block text-[10px] uppercase font-bold mt-1 text-blue-400"><i class="fa-solid fa-spinner fa-spin mr-0.5"></i> Fetching</span>` : 
+                let weatherHtml = w ? `<span class="block text-xs font-bold mt-1 opacity-90 tracking-wide"><i class="fa-solid ${w.icon} mr-0.5"></i> ${w.temp}°C</span>` :
+                                  isSyncing ? `<span class="block text-[10px] uppercase font-bold mt-1 text-blue-400"><i class="fa-solid fa-spinner fa-spin mr-0.5"></i> Fetching</span>` :
                                   `<span class="block text-[10px] uppercase font-bold mt-1 opacity-50 text-slate-400"><i class="fa-solid fa-cloud-arrow-down mr-0.5"></i> Sync</span>`;
                 return `
                     <button onclick="setDay(${index})" class="snap-center flex-1 whitespace-nowrap px-6 py-2 rounded-xl transition-all flex flex-col items-center justify-center ${classes}">
@@ -1080,7 +1080,7 @@
                 btnA.className = "flex-1 py-3 text-sm sm:text-base font-bold rounded-xl transition-all duration-300 z-10 flex items-center justify-center gap-2 bg-transparent text-slate-500 hover:text-slate-700";
             }
         }
-        
+
         function openModal(id) {
             document.getElementById(id).classList.add('active');
             if (id === 'gf-modal') setGfLang('EN');
@@ -1088,7 +1088,7 @@
 
         function forceCloseModal(id) { document.getElementById(id).classList.remove('active'); }
         function closeModal(event, id) { if (event.target.id === id) forceCloseModal(id); }
-        
+
         function renderItineraryMetadata() {
             document.title = `${activeTrip.title} | Our Trips`;
             document.getElementById('nav-btn-map').hidden = !mapCenter();
