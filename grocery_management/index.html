@@ -640,6 +640,8 @@
     import { buildShoppingListShareText } from "./src/shopping-share.js";
     import { stepQuantityValue } from "./src/shopping-quantity.js";
     import { parseSimpleYaml } from "./src/catalog-yaml.js";
+    import { cleanDisplayText, normalizeProductName } from "./src/grocery-text.js";
+    import { extractCatalogRecords, UNCATEGORIZED_LABEL } from "./src/catalog-records.js";
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { initializeAuth, browserLocalPersistence, indexedDBLocalPersistence, browserPopupRedirectResolver,
       GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut }
@@ -674,7 +676,6 @@
     const LIST_GROUPS_COLLECTION = "grocery_list_groups";
     const MAX_LIST_NAME = 30;
     const newListRecord = (name, createdAt = 0) => ({ name, createdAt, items: new Map(), ready: false, error: false, unsubscribe: null });
-    const UNCATEGORIZED_LABEL = "ללא קטגוריה";
     const ALL_CATEGORIES_VALUE = "__ALL__";
     const WRITE_TIMEOUT_MS = 10000;
 
@@ -993,21 +994,6 @@
         return crypto.randomUUID();
       }
       return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
-    }
-
-    /**
-     * Normalizes product names strictly by trimming, collapsing extra spaces, and lowercasing
-     * Latin characters. Never merges distinct products that merely look similar.
-     */
-    function normalizeProductName(rawName) {
-      return String(rawName || "")
-        .trim()
-        .replace(/\s+/g, " ")
-        .toLowerCase();
-    }
-
-    function cleanDisplayText(rawText) {
-      return String(rawText || "").trim().replace(/\s+/g, " ");
     }
 
     let toastTimer = null;
@@ -2791,62 +2777,6 @@
     }
 
     // ==================== BULK JSON / YAML IMPORT WITH scheduler.yield() & OVERWRITE ====================
-
-    function extractCatalogRecords(parsedData) {
-      if (!parsedData) return [];
-      const extracted = [];
-
-      const pushEntry = (rawName, rawCategory) => {
-        const name = cleanDisplayText(rawName);
-        if (!name) return;
-        let category = cleanDisplayText(rawCategory || "");
-        if (category === UNCATEGORIZED_LABEL) category = "";
-        extracted.push({ name, category });
-      };
-
-      let listCandidate = null;
-      if (Array.isArray(parsedData)) {
-        listCandidate = parsedData;
-      } else if (typeof parsedData === "object") {
-        if (Array.isArray(parsedData.products)) listCandidate = parsedData.products;
-        else if (Array.isArray(parsedData.items)) listCandidate = parsedData.items;
-        else if (Array.isArray(parsedData.catalog)) listCandidate = parsedData.catalog;
-        else if (Array.isArray(parsedData.מוצרים)) listCandidate = parsedData.מוצרים;
-      }
-
-      if (listCandidate) {
-        for (const entry of listCandidate) {
-          if (typeof entry === "string") {
-            pushEntry(entry, "");
-          } else if (entry && typeof entry === "object") {
-            const name = entry.name ?? entry.שם ?? entry.product ?? entry.title ?? entry.מוצר;
-            const category = entry.category ?? entry.קטגוריה ?? entry.group ?? "";
-            pushEntry(name, category);
-          }
-        }
-        return extracted;
-      }
-
-      if (typeof parsedData === "object") {
-        for (const [catKey, val] of Object.entries(parsedData)) {
-          if (Array.isArray(val)) {
-            for (const item of val) {
-              if (typeof item === "string") {
-                pushEntry(item, catKey);
-              } else if (item && typeof item === "object") {
-                const name = item.name ?? item.שם ?? item.product ?? item.מוצר;
-                const category = item.category ?? item.קטגוריה ?? catKey;
-                pushEntry(name, category);
-              }
-            }
-          } else if (typeof val === "string") {
-            pushEntry(catKey, val);
-          }
-        }
-      }
-
-      return extracted;
-    }
 
     async function handleBulkFileSelected(file) {
       if (!file) return;
