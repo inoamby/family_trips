@@ -340,14 +340,34 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     await row(page, 'לחם').waitFor();
     assert.equal(await row(page, 'חלב').count(), 0);
   });
-  await t.test('normalizes JSON catalog imports and updates the existing matching product', async () => {
+  await t.test('invalid JSON and empty imports show different dialogs and make no catalog writes', async () => {
+    const before = await page.evaluate(() => window.__fixtureWrites.length);
+    await page.locator('#navTabCatalogBtn').click();
+    for (const [body, heading] of [
+      ['{ broken JSON', 'שגיאה בקריאת הקובץ'],
+      ['{"products":[null,{}," "]}', 'לא נמצאו מוצרים בקובץ'],
+    ]) {
+      await page.locator('#bulkFileInput').setInputFiles({
+        name: 'fixture.JSON', mimeType: 'application/json', buffer: Buffer.from(body),
+      });
+      await page.getByRole('heading', { name: heading, exact: true }).waitFor();
+      assert.equal(await page.locator('#bulkImportRetryBtn').isVisible(), false);
+      if (heading === 'שגיאה בקריאת הקובץ' && process.env.GROCERY_TEST_SCREENSHOTS) {
+        await page.screenshot({path:process.env.GROCERY_TEST_SCREENSHOTS+'/grocery-invalid-import.png',animations:'disabled'});
+      }
+      await page.locator('#bulkImportCloseBtn').click();
+    }
+    assert.equal(await page.evaluate(() => window.__fixtureWrites.length), before);
+  });
+  await t.test('the last normalized duplicate wins and overwrites the existing catalog product', async () => {
     const before = await page.evaluate(() => window.__fixtureWrites.length);
     await page.locator('#navTabCatalogBtn').click();
     await page.locator('#bulkFileInput').setInputFiles({
       name: 'fixture.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ מוצרים: [
-        { שם: '  תפוחים  ', קטגוריה: ' פרי  טרי ' },
+        { שם: '  תפוחים  ', קטגוריה: 'קטגוריה קודמת' },
         { מוצר: ' לימון ', קטגוריה: '  ללא קטגוריה ' },
+        { product: 'תפוחים', group: ' פרי  טרי ' },
       ] })),
     });
     await page.getByRole('heading', { name: 'הייבוא הושלם ונשמר בהצלחה', exact: true }).waitFor();
@@ -360,6 +380,8 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     await page.locator('.catalog-product-row').filter({ hasText: 'לימון' }).waitFor();
     await page.locator('.catalog-product-row').filter({ hasText: 'תפוחים' }).waitFor();
     assert.equal(await page.locator('.catalog-product-row').filter({ hasText: 'תפוחים' }).count(), 1);
+    await page.locator('summary').filter({ hasText: 'פרי טרי' }).waitFor();
+    assert.equal(await page.locator('summary').filter({ hasText: 'קטגוריה קודמת' }).count(), 0);
     await page.locator('#navTabShoppingBtn').click();
   });
   await t.test('edits a row in place and deletes only the selected row', async () => {
