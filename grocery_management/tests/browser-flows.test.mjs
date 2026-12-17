@@ -258,6 +258,28 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     await row(page, 'לחם').waitFor();
     assert.equal(await row(page, 'חלב').count(), 0);
   });
+  await t.test('normalizes JSON catalog imports and updates the existing matching product', async () => {
+    const before = await page.evaluate(() => window.__fixtureWrites.length);
+    await page.locator('#navTabCatalogBtn').click();
+    await page.locator('#bulkFileInput').setInputFiles({
+      name: 'fixture.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ מוצרים: [
+        { שם: '  תפוחים  ', קטגוריה: ' פרי  טרי ' },
+        { מוצר: ' לימון ', קטגוריה: '  ללא קטגוריה ' },
+      ] })),
+    });
+    await page.getByRole('heading', { name: 'הייבוא הושלם ונשמר בהצלחה', exact: true }).waitFor();
+    const writes = await page.evaluate(before => window.__fixtureWrites.slice(before), before);
+    assert.equal(writes.length, 2);
+    assert.deepEqual(writes[0], { path: 'grocery_product_catalog', id: 'apple', type: 'modified' });
+    assert.equal(writes[1].path, 'grocery_product_catalog');
+    assert.equal(writes[1].type, 'added');
+    await page.locator('#bulkImportCloseBtn').click();
+    await page.locator('.catalog-product-row').filter({ hasText: 'לימון' }).waitFor();
+    await page.locator('.catalog-product-row').filter({ hasText: 'תפוחים' }).waitFor();
+    assert.equal(await page.locator('.catalog-product-row').filter({ hasText: 'תפוחים' }).count(), 1);
+    await page.locator('#navTabShoppingBtn').click();
+  });
   await t.test('reload defaults to Supermarket; sign-out removes household UI', async () => {
     await tab(page, 'ירקנייה').click();
     await row(page, 'מלפפונים').waitFor();
