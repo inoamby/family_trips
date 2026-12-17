@@ -1,0 +1,1486 @@
+{
+  "version": 1,
+  "id": "euro-rv-2027",
+  "title": "Euro RV '27",
+  "dateLabel": "Aug 14-28, 2027",
+  "camps": [
+    {
+      "id": "camp1",
+      "shortName": "South Holland",
+      "title": "Base Camp 1: Windmills & Coast",
+      "campSite": {
+        "name": "Vakantiepark Duinrell",
+        "mapLink": "https://www.google.com/maps/search/?api=1&query=Vakantiepark+Duinrell",
+        "lat": 52.1458,
+        "lng": 4.382,
+        "hospital": {
+          "name": "HMC Antoniushove",
+          "address": "Burgemeester Banninglaan 1, 2262 BA Leidschendam",
+          "mapLink": "https://maps.google.com/?cid=17118247599960561743"
+        }
+      },
+      "days": [
+        {
+          "dayLabel": "Day 1",
+          "globalIndex": 0,
+          "optionA": {
+            "type": "Nature",
+            "title": "Kinderdijk Windmills",
+            "lat": 51.8841,
+            "lng": 4.6398,
+            "wikiTopics": [
+              "Kinderdijk",
+              "Windpump",
+              "Alblasserwaard",
+              "Polder",
+              "Windmill"
+            ],
+            "tags": [
+              "UNESCO",
+              "Chill"
+            ],
+            "desc": "Start the morning by parking the RV at the spacious Alblasserdam P+R, then stroll or cycle along the flat, buggy-friendly paths that weave between 19 iconic 18th-century windmills. The kids will love hopping on and off the canal boat tour that cruises right past the wooden giants. Take time to explore the interior of the working museum windmill to see how the millers lived, before enjoying a relaxed picnic on the grassy banks.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Kinderdijk+Windmills",
+            "logistics": {
+              "travelTime": "45m RV drive, 10m waterbus",
+              "rvAccess": "Park RV at Alblasserdam P+R (spacious spots).",
+              "strollerOrCarrier": "Stroller highly recommended. Paved, flat paths.",
+              "packingList": [
+                "Umbrella",
+                "Jacket",
+                "Stroller"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Buena Vista",
+                "lat": 51.8861,
+                "lng": 4.6378,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Buena+Vista+Kinderdijk",
+                "type": "Pancakes",
+                "note": "Offers dedicated GF pancake batter."
+              },
+              {
+                "name": "Grand Café Borghese",
+                "lat": 51.865,
+                "lng": 4.659,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Grand+Cafe+Borghese+Alblasserdam",
+                "type": "Restaurant",
+                "note": "Knowledgeable staff and safe cross-contamination protocols."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Duinrell Theme Park",
+            "lat": 52.148,
+            "lng": 4.383,
+            "wikiTopics": [
+              "Duinrell",
+              "Wassenaar",
+              "Amusement_park",
+              "Water_park",
+              "Roller_coaster"
+            ],
+            "tags": [
+              "Indoor Pool",
+              "High Energy"
+            ],
+            "desc": "Step right out of your RV and walk directly into the theme park! Spend the morning conquering the family-friendly rollercoasters and spinning rides, which are perfectly sized for the older kids while the toddler enjoys the gentle Wonderland area. In the afternoon, head inside to the legendary Tikibad waterpark for hours of zooming down slides and floating along the lazy river.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Duinrell+Wassenaar",
+            "logistics": {
+              "travelTime": "10m walk",
+              "rvAccess": "Walk directly from our Duinrell RV pitch!",
+              "strollerOrCarrier": "Stroller for the park, leave at locker for pool.",
+              "packingList": [
+                "Swimwear & Towels",
+                "Wet Bag",
+                "Euro Coins",
+                "Stroller"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "La Place Duinrell",
+                "lat": 52.1495,
+                "lng": 4.381,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=La+Place+Duinrell+Wassenaar",
+                "type": "Quick Bite",
+                "note": "Pre-packaged GF salads and certified safe snacks."
+              },
+              {
+                "name": "Pannenkoeken Schaapskooi",
+                "lat": 52.1435,
+                "lng": 4.385,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Pannenkoekenhuis+Wassenaar",
+                "type": "Pancakes",
+                "note": "Safe GF pancakes prepared on separate griddles."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 2",
+          "globalIndex": 1,
+          "optionA": {
+            "type": "Nature",
+            "title": "Zaanse Schans",
+            "lat": 52.4735,
+            "lng": 4.8219,
+            "wikiTopics": [
+              "Zaanse_Schans",
+              "Zaandam",
+              "Zaan",
+              "Clog_(shoe)",
+              "Gouda_cheese"
+            ],
+            "tags": [
+              "Historical",
+              "Picturesque"
+            ],
+            "desc": "Step back in time as you wander through this living museum village of traditional green wooden houses and working windmills. The kids can watch craftsmen carve real wooden clogs and see how giant millstones grind spices and paint pigments. After exploring the bakery museum and taking a ton of photos by the river, enjoy a relaxed afternoon browsing the vintage Dutch cheese and candy shops.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Zaanse+Schans+Zaandam",
+            "logistics": {
+              "travelTime": "1h RV drive, 5m walk",
+              "rvAccess": "Drive RV to main parking (designated spots available).",
+              "strollerOrCarrier": "Stroller friendly, but some paths are uneven brick.",
+              "packingList": [
+                "Umbrella",
+                "Jacket",
+                "Stroller"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "De Kraai",
+                "lat": 52.472,
+                "lng": 4.82,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=De+Kraai+Zaanse+Schans",
+                "type": "Pancake House",
+                "note": "Gluten-free Dutch pancakes upon request."
+              },
+              {
+                "name": "De Hoop op d'Swarte Walvis",
+                "lat": 52.4755,
+                "lng": 4.8235,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Restaurant+De+Hoop+op+dSwarte+Walvis+Zaandam",
+                "type": "Fine Dining",
+                "note": "Higher-end, strictly handles allergens with care."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Madurodam Miniature City",
+            "lat": 52.0995,
+            "lng": 4.2974,
+            "wikiTopics": [
+              "Madurodam",
+              "The_Hague",
+              "Miniature_park",
+              "Binnenhof",
+              "Rotterdam"
+            ],
+            "tags": [
+              "Interactive",
+              "Kids Favorite"
+            ],
+            "desc": "Let the kids feel like giants as they walk through this incredibly detailed 1:25 scale miniature version of the Netherlands. They won't just look—they can actively load miniature cargo ships, operate storm surge barriers, and bid at a mini flower auction. It’s a perfect, high-energy interactive experience where they learn about Dutch culture while running between tiny trains and airplanes.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Madurodam+The+Hague",
+            "logistics": {
+              "travelTime": "25m RV drive, 15m tram",
+              "rvAccess": "Park RV at Scheveningen P+R, take tram 9.",
+              "strollerOrCarrier": "Stroller perfect for the wide walkways.",
+              "packingList": [
+                "Sunscreen",
+                "Sun Hats",
+                "Stroller"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Taste of Holland Cafe",
+                "lat": 52.1005,
+                "lng": 4.298,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Taste+of+Holland+Cafe+Madurodam",
+                "type": "Cafe",
+                "note": "Pre-packaged GF sandwiches to avoid cross-contamination."
+              },
+              {
+                "name": "Bagels & Beans",
+                "lat": 52.097,
+                "lng": 4.295,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Bagels+Beans+The+Hague",
+                "type": "Bakery",
+                "note": "Certified GF bagels stored and prepared separately."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 3",
+          "globalIndex": 2,
+          "optionA": {
+            "type": "Nature",
+            "title": "Scheveningen Beach",
+            "lat": 52.1158,
+            "lng": 4.2783,
+            "wikiTopics": [
+              "Scheveningen",
+              "Scheveningen_Pier",
+              "North_Sea",
+              "Beach",
+              "Dune"
+            ],
+            "tags": [
+              "Relaxation",
+              "Sand Play"
+            ],
+            "desc": "Head to the wide, sandy shores of the North Sea for a classic beach day. Build epic sandcastles, dip your toes in the surf, and let the kids burn off energy on the massive beachfront playground structures. Take a leisurely walk along the famous Scheveningen Pier to watch the bungee jumpers, and end the afternoon flying a kite in the coastal breeze.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Scheveningen+Beach+The+Hague",
+            "logistics": {
+              "travelTime": "30m cycle",
+              "rvAccess": "Cycle directly from campsite or take local bus.",
+              "strollerOrCarrier": "Carrier required for sand; leave stroller at boardwalk.",
+              "packingList": [
+                "Sunscreen",
+                "Sun Hats",
+                "Swimwear & Towels",
+                "Wet Bag",
+                "Baby Carrier"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Copacabana",
+                "lat": 52.113,
+                "lng": 4.276,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Copacabana+Scheveningen",
+                "type": "Beach Club",
+                "note": "Great GF menu options and clean kitchen protocols."
+              },
+              {
+                "name": "Beachclub WOW",
+                "lat": 52.118,
+                "lng": 4.281,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Beachclub+WOW+Scheveningen",
+                "type": "Beach Club",
+                "note": "Safe salads and clear allergen menu available."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Naturalis Biodiversity",
+            "lat": 52.1643,
+            "lng": 4.4753,
+            "wikiTopics": [
+              "Naturalis_Biodiversity_Center",
+              "Leiden",
+              "Tyrannosaurus",
+              "Triceratops",
+              "Fossil"
+            ],
+            "tags": [
+              "Indoor Option",
+              "Dinosaurs"
+            ],
+            "desc": "Escape indoors to this breathtaking, modern biodiversity museum where life-sized dinosaur skeletons will leave the kids in awe. Walk beneath a towering T-Rex and Triceratops, then head to the interactive labs where the little ones can touch real fossils and learn from working scientists. The spacious, ramp-friendly layout makes it a breeze to navigate with a stroller.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Naturalis+Biodiversity+Center+Leiden",
+            "logistics": {
+              "travelTime": "20m RV drive, 10m shuttle",
+              "rvAccess": "Park RV at Haagweg parking, take free city shuttle.",
+              "strollerOrCarrier": "Stroller highly recommended for large museum floors.",
+              "packingList": [
+                "Stroller",
+                "Euro Coins"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Museum Cafe",
+                "lat": 52.1643,
+                "lng": 4.4753,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Naturalis+Museum+Cafe+Leiden",
+                "type": "Cafe",
+                "note": "Allergen matrix available; safe salads and packaged snacks."
+              },
+              {
+                "name": "Oudt Leyden",
+                "lat": 52.161,
+                "lng": 4.485,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Pancake+House+Oudt+Leyden",
+                "type": "Pancakes",
+                "note": "Historic house with dedicated gluten-free options."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp2",
+      "shortName": "North Brabant",
+      "title": "Base Camp 2: Fairy Tale Hub",
+      "campSite": {
+        "name": "Beekse Bergen Resort",
+        "mapLink": "https://www.google.com/maps/search/?api=1&query=Beekse+Bergen+Safari+Resort",
+        "lat": 51.5273,
+        "lng": 5.1206,
+        "hospital": {
+          "name": "St. Elisabeth Hospital (ETZ)",
+          "address": "Hilvarenbeekse Weg 60, 5022 GC Tilburg",
+          "mapLink": "https://maps.google.com/?cid=10070973471884130561"
+        }
+      },
+      "days": [
+        {
+          "dayLabel": "Day 4",
+          "globalIndex": 3,
+          "optionA": {
+            "type": "Nature",
+            "title": "Loonse & Drunense Duinen",
+            "lat": 51.642,
+            "lng": 5.111,
+            "wikiTopics": [
+              "Loonse_en_Drunense_Duinen",
+              "Sand_dune",
+              "North_Brabant",
+              "Heath",
+              "Forest"
+            ],
+            "tags": [
+              "Wilderness",
+              "Running Free"
+            ],
+            "desc": "Venture into the 'Sahara of Brabant,' a massive expanse of inland sand dunes surrounded by dense pine forests. Leave the stroller behind and strap on the baby carrier as the older kids run completely free, rolling down giant hills of soft sand and building woodland forts. It’s an unplugged, wild nature day perfect for an epic family picnic and endless free play.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Loonse+en+Drunense+Duinen+Nationaal+Park",
+            "logistics": {
+              "travelTime": "35m RV drive, 5m walk",
+              "rvAccess": "Drive RV to Bosch en Duin parking lot.",
+              "strollerOrCarrier": "Baby carrier REQUIRED. Strollers will sink in sand.",
+              "packingList": [
+                "Sunscreen",
+                "Walking Shoes",
+                "Baby Carrier",
+                "Picnic Lunch"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "De Rustende Jager",
+                "lat": 51.644,
+                "lng": 5.113,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=De+Rustende+Jager+Biezenmortel",
+                "type": "Cafe",
+                "note": "Fries cooked in dedicated oil, safe hot chocolate."
+              },
+              {
+                "name": "Brasserie Bosch en Duin",
+                "lat": 51.64,
+                "lng": 5.109,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Brasserie+Bosch+en+Duin+Udenhout",
+                "type": "Restaurant",
+                "note": "Clear allergen markings for hearty Dutch meals."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Efteling Theme Park",
+            "lat": 51.6499,
+            "lng": 5.0489,
+            "wikiTopics": [
+              "Efteling",
+              "Fairy_tale",
+              "Kaatsheuvel",
+              "Theme_park",
+              "Dark_ride"
+            ],
+            "tags": [
+              "Must Do!",
+              "Toddler Rides"
+            ],
+            "desc": "Enter Europe's most enchanting theme park, deeply rooted in fairy tales and folklore. Spend the morning getting lost in the magical Fairytale Forest, watching talking trees and breathing dragons come to life for the toddler. Later, tackle the incredible dark rides and thrilling coasters like Symbolica and Baron 1898, enjoying the world-class landscaping and immersive storytelling.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Efteling+Theme+Park+Kaatsheuvel",
+            "logistics": {
+              "travelTime": "25m RV drive, 10m walk",
+              "rvAccess": "Drive RV to Efteling main parking (special RV area).",
+              "strollerOrCarrier": "Stroller essential. Huge park, toddler will need to nap.",
+              "packingList": [
+                "Jacket",
+                "Umbrella",
+                "Stroller",
+                "Euro Coins"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Polles Keuken",
+                "lat": 51.651,
+                "lng": 5.049,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Polles+Keuken+Efteling",
+                "type": "Restaurant",
+                "note": "Dedicated allergy kitchen workflow. Call ahead."
+              },
+              {
+                "name": "Station de Oost",
+                "lat": 51.6485,
+                "lng": 5.051,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Station+de+Oost+Efteling",
+                "type": "Food Court",
+                "note": "Safe GF options and strict cross-contamination protocols."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 5",
+          "globalIndex": 4,
+          "optionA": {
+            "type": "Nature",
+            "title": "Biesbosch National Park",
+            "lat": 51.761,
+            "lng": 4.778,
+            "wikiTopics": [
+              "Biesbosch_National_Park",
+              "Wetland",
+              "Beaver",
+              "Meuse",
+              "River_delta"
+            ],
+            "tags": [
+              "Wildlife",
+              "Boat Trip"
+            ],
+            "desc": "Navigate Europe's largest freshwater tidal wetland by renting a whisper-quiet electric boat or taking a guided cruise. The kids can use binoculars to spot wild beavers, rare birds, and unique flora hiding among the maze of rivers and willow islands. Afterward, let them loose on the nature playgrounds built from natural wood and ropes near the visitor center.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Nationaal+Park+De+Biesbosch",
+            "logistics": {
+              "travelTime": "50m RV drive",
+              "rvAccess": "Drive RV directly to Biesboschcentrum Dordrecht.",
+              "strollerOrCarrier": "Carrier recommended for boat safety.",
+              "packingList": [
+                "Jacket",
+                "Baby Carrier",
+                "Bug Spray"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "MuseumEiland",
+                "lat": 51.762,
+                "lng": 4.777,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=MuseumEiland+Biesbosch",
+                "type": "Cafe",
+                "note": "Offers pre-packaged GF snacks and safe drinks."
+              },
+              {
+                "name": "De Merwelanden",
+                "lat": 51.765,
+                "lng": 4.772,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Restaurant+De+Merwelanden+Dordrecht",
+                "type": "Restaurant",
+                "note": "Solid allergy awareness on main menu items."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Safaripark Beekse Bergen",
+            "lat": 51.526,
+            "lng": 5.122,
+            "wikiTopics": [
+              "Safaripark_Beekse_Bergen",
+              "Safari",
+              "Giraffe",
+              "Rhinoceros",
+              "Lion"
+            ],
+            "tags": [
+              "RV Friendly",
+              "Animals"
+            ],
+            "desc": "Drive your own RV straight into the African savanna! The whole family can safely watch from the large RV windows as giraffes, zebras, and rhinos walk right up to your vehicle. After the driving route, park the rig and take the walking safari and boat cruise to see cheetahs, elephants, and monkeys up close in their massive, naturalistic habitats.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Safaripark+Beekse+Bergen",
+            "logistics": {
+              "travelTime": "15m walk from pitch",
+              "rvAccess": "Walk from camp or drive RV straight onto the car-safari path.",
+              "strollerOrCarrier": "None needed for car-safari; stroller for walking route.",
+              "packingList": [
+                "Stroller",
+                "Sunscreen"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Safari Restaurant",
+                "lat": 51.5265,
+                "lng": 5.1235,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Safari+Restaurant+Beekse+Bergen",
+                "type": "Restaurant",
+                "note": "Has a specific allergen menu; ask chef directly."
+              },
+              {
+                "name": "Restaurant Kongo",
+                "lat": 51.5245,
+                "lng": 5.121,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Restaurant+Kongo+Beekse+Bergen",
+                "type": "Restaurant",
+                "note": "Dedicated fryers available upon request."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 6",
+          "globalIndex": 5,
+          "optionA": {
+            "type": "Nature",
+            "title": "Oisterwijk Forests & Fens",
+            "lat": 51.572,
+            "lng": 5.205,
+            "wikiTopics": [
+              "Oisterwijk",
+              "Fen",
+              "Nature_reserve",
+              "Pinetum",
+              "North_Brabant"
+            ],
+            "tags": [
+              "Forest Walks",
+              "Scenic"
+            ],
+            "desc": "Enjoy a tranquil, shaded morning walking the flat, dirt paths that loop around dozens of hidden forest fens (small lakes). The towering ancient oaks and peaceful water views provide a calming sensory reset for the whole family. Keep an eye out for woodpeckers and frogs before stopping at a rustic woodland cafe for a well-deserved hot chocolate.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Oisterwijkse+Bossen+en+Vennen",
+            "logistics": {
+              "travelTime": "20m RV drive",
+              "rvAccess": "Drive RV to Bezoekerscentrum Oisterwijk.",
+              "strollerOrCarrier": "All-terrain stroller or carrier.",
+              "packingList": [
+                "Walking Shoes",
+                "Bug Spray",
+                "Stroller"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Boshuys",
+                "lat": 51.573,
+                "lng": 5.206,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Boshuys+Oisterwijk",
+                "type": "Cafe",
+                "note": "Rustic cafe near the woods with GF bread options."
+              },
+              {
+                "name": "Groot Speijck",
+                "lat": 51.5705,
+                "lng": 5.2025,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Groot+Speijck+Oisterwijk",
+                "type": "Restaurant",
+                "note": "Clear allergen labeling and fresh healthy options."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Speelland Beekse Bergen",
+            "lat": 51.53,
+            "lng": 5.125,
+            "wikiTopics": [
+              "Playground",
+              "Pedalo",
+              "Water_slide",
+              "Recreation",
+              "Beach_volleyball"
+            ],
+            "tags": [
+              "Beach Play",
+              "Water Slides"
+            ],
+            "desc": "Hop on the resort's shuttle boat and cruise over to this massive lakeside playground. The older kids can ride the aquashuttles, bounce on giant trampolines, and splash down the water slides, while the toddler plays safely in the shallow sandy beach waters. It's a high-energy, wet-and-wild day perfectly designed for exhausting the little ones.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Speelland+Beekse+Bergen",
+            "logistics": {
+              "travelTime": "10m resort shuttle boat",
+              "rvAccess": "Take the internal resort shuttle boat or walk.",
+              "strollerOrCarrier": "Carrier for the beach area.",
+              "packingList": [
+                "Swimwear & Towels",
+                "Water Shoes",
+                "Wet Bag",
+                "Sunscreen"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Speelland Snack Bar",
+                "lat": 51.531,
+                "lng": 5.126,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Speelland+Beekse+Bergen",
+                "type": "Quick Bite",
+                "note": "Dedicated fryer for GF fries."
+              },
+              {
+                "name": "Wapen van Beekse Bergen",
+                "lat": 51.533,
+                "lng": 5.128,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Wapen+van+Beekse+Bergen",
+                "type": "Restaurant",
+                "note": "Safe seated dining just outside the park gates."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 7",
+          "globalIndex": 6,
+          "optionA": {
+            "type": "Nature",
+            "title": "Kampina Nature Reserve",
+            "lat": 51.571,
+            "lng": 5.259,
+            "wikiTopics": [
+              "Kampina",
+              "Moorland",
+              "Pony",
+              "Cattle",
+              "Hiking"
+            ],
+            "tags": [
+              "Peaceful",
+              "Wildlife"
+            ],
+            "desc": "Take a serene hike through the sprawling purple heathlands and dense forests of the Kampina reserve. The flat, wide trails are easy to navigate and offer the exciting chance to spot herds of wild horses and grazing cattle roaming completely free. It’s a quiet, beautiful escape where the kids can collect pinecones and learn about the local ecosystem.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Kampina+Nature+Reserve",
+            "logistics": {
+              "travelTime": "30m RV drive",
+              "rvAccess": "Drive RV to Roond parking area.",
+              "strollerOrCarrier": "Stroller friendly on main paths, carrier for deep trails.",
+              "packingList": [
+                "Walking Shoes",
+                "Jacket",
+                "Stroller",
+                "Picnic Lunch"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "De Roestelberg",
+                "lat": 51.575,
+                "lng": 5.265,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=De+Roestelberg+Kaatsheuvel",
+                "type": "Restaurant",
+                "note": "Good allergen awareness, offers GF pancakes."
+              },
+              {
+                "name": "Boshuys Hermitage",
+                "lat": 51.568,
+                "lng": 5.252,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Boshuys+Hermitage+Oisterwijk",
+                "type": "Cafe",
+                "note": "Nice terrace serving safe soups and salads."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "TextielMuseum",
+            "lat": 51.564,
+            "lng": 5.082,
+            "wikiTopics": [
+              "TextielMuseum",
+              "Tilburg",
+              "Textile_manufacturing",
+              "Weaving",
+              "Loom"
+            ],
+            "tags": [
+              "Indoor",
+              "Interactive"
+            ],
+            "desc": "Step into a fully functioning, historic textile factory that has been transformed into an interactive museum. The kids will be mesmerized by the sheer scale and roaring sounds of the massive industrial weaving looms turning colorful threads into giant tapestries. Hands-on exhibits let them experiment with fabrics, colors, and design in a surprisingly engaging indoor environment.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=TextielMuseum+Tilburg",
+            "logistics": {
+              "travelTime": "15m RV drive, 10m bus",
+              "rvAccess": "Drive RV to Tilburg P+R Stappegoor, take bus 1.",
+              "strollerOrCarrier": "Stroller recommended for the large factory floors.",
+              "packingList": [
+                "Stroller",
+                "Euro Coins"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "TextielCafé",
+                "lat": 51.5642,
+                "lng": 5.0822,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=TextielMuseum+Tilburg",
+                "type": "Cafe",
+                "note": "GF cakes and safe beverages available."
+              },
+              {
+                "name": "RAW Tilburg",
+                "lat": 51.56,
+                "lng": 5.085,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=RAW+Tilburg",
+                "type": "Restaurant",
+                "note": "Trendy spot nearby with clear allergen menus."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp3",
+      "shortName": "Eifel (DE)",
+      "title": "Base Camp 3: Eifel Park",
+      "campSite": {
+        "name": "Rursee Camp",
+        "mapLink": "https://www.google.com/maps/search/?api=1&query=Wohnmobilpark+Rursee",
+        "lat": 50.6094,
+        "lng": 6.386,
+        "hospital": {
+          "name": "Eifel Clinic St. Brigida",
+          "address": "Kammerbruchstraße 8, 52152 Simmerath, Germany",
+          "mapLink": "https://maps.google.com/?cid=2825198683370956100"
+        }
+      },
+      "days": [
+        {
+          "dayLabel": "Day 8",
+          "globalIndex": 7,
+          "optionA": {
+            "type": "Nature",
+            "title": "Rursee Lake Hike",
+            "lat": 50.612,
+            "lng": 6.391,
+            "wikiTopics": [
+              "Rursee",
+              "Eifel",
+              "Reservoir",
+              "Dam",
+              "North_Rhine-Westphalia"
+            ],
+            "tags": [
+              "Easy Hike",
+              "Picnic"
+            ],
+            "desc": "Breathe in the crisp, alpine-style air as you hike the gentle, forested trails wrapping around the emerald-green waters of the Rursee reservoir. After a scenic morning walk, board a quiet electric passenger boat for a relaxing cruise across the lake, giving your legs a rest while you take in the stunning, panoramic views of the Eifel mountains.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Rursee+Eifel",
+            "logistics": {
+              "travelTime": "0m drive (Walk)",
+              "rvAccess": "Walk directly from the Wohnmobilpark.",
+              "strollerOrCarrier": "Stroller friendly along the lake promenades.",
+              "packingList": [
+                "Walking Shoes",
+                "Picnic Lunch",
+                "Jacket",
+                "Stroller"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Rewe Simmerath",
+                "lat": 50.605,
+                "lng": 6.302,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Rewe+Simmerath",
+                "type": "Grocery",
+                "note": "Massive 'Glutenfrei' sections for stocking the RV."
+              },
+              {
+                "name": "Café am Rursee",
+                "lat": 50.615,
+                "lng": 6.388,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Cafe+am+Rursee",
+                "type": "Cafe",
+                "note": "Scenic views, occasionally stocks certified GF cakes."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Phantasialand",
+            "lat": 50.8,
+            "lng": 6.88,
+            "wikiTopics": [
+              "Phantasialand",
+              "Brühl",
+              "Roller_coaster",
+              "Log_flume",
+              "Amusement_ride"
+            ],
+            "tags": [
+              "Thrill Rides",
+              "Themed"
+            ],
+            "desc": "Dive into incredibly detailed, immersive fantasy worlds at one of Europe's top theme parks. The older kids can brave world-record-breaking roller coasters like Taron and F.L.Y., while the toddler explores the deeply themed interactive play areas. Even if it rains, the park’s massive indoor attractions and covered walkways keep the action going all day long.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Phantasialand+Bruhl",
+            "logistics": {
+              "travelTime": "1h RV drive",
+              "rvAccess": "Drive RV to Phantasialand (RV parking P3).",
+              "strollerOrCarrier": "Stroller essential for the long day.",
+              "packingList": [
+                "Jacket",
+                "Umbrella",
+                "Stroller",
+                "Euro Coins"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Rutmor's Taverne",
+                "lat": 50.801,
+                "lng": 6.881,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Rutmors+Taverne+Phantasialand",
+                "type": "Restaurant",
+                "note": "Ask for the allergen matrix. Well-trained staff."
+              },
+              {
+                "name": "Uhrwerk Restaurant",
+                "lat": 50.802,
+                "lng": 6.879,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Uhrwerk+Restaurant+Phantasialand",
+                "type": "Restaurant",
+                "note": "Upscale park dining with custom GF preparation."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 9",
+          "globalIndex": 8,
+          "optionA": {
+            "type": "Nature",
+            "title": "Eifel National Park",
+            "lat": 50.6,
+            "lng": 6.45,
+            "wikiTopics": [
+              "Eifel_National_Park",
+              "National_park",
+              "Beech",
+              "Dark-sky_preserve",
+              "Wildcat"
+            ],
+            "tags": [
+              "Wilderness",
+              "Dark Sky"
+            ],
+            "desc": "Head deep into the 'wild heart' of Germany to explore sprawling beech forests and ancient volcanic landscapes. Follow the family-friendly ranger trails where kids can track wildcats and learn about the park's dark-sky preservation. The rugged terrain feels like a true wilderness adventure, making it a great day for sturdy boots and the baby carrier.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Eifel+National+Park",
+            "logistics": {
+              "travelTime": "25m RV drive",
+              "rvAccess": "Drive RV to Nationalpark-Zentrum Eifel.",
+              "strollerOrCarrier": "Carrier recommended for deeper forest trails.",
+              "packingList": [
+                "Walking Shoes",
+                "Jacket",
+                "Baby Carrier"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Nationalpark Cafe",
+                "lat": 50.601,
+                "lng": 6.452,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Nationalpark-Zentrum+Eifel",
+                "type": "Cafe",
+                "note": "Clear allergen labeling on menus for safe snacking."
+              },
+              {
+                "name": "Klosterschänke",
+                "lat": 50.63,
+                "lng": 6.48,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Klosterschanke+Heimbach",
+                "type": "Restaurant",
+                "note": "Traditional German fare with GF modifications available."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Monschau Timber Town",
+            "lat": 50.555,
+            "lng": 6.24,
+            "wikiTopics": [
+              "Monschau",
+              "Half-timbered_house",
+              "Rur",
+              "Eifel_Mountains",
+              "Castle"
+            ],
+            "tags": [
+              "Picturesque",
+              "Stroll"
+            ],
+            "desc": "Stroll through the cobblestone streets of this unbelievably picturesque medieval timber-framed town. The kids can peer over the stone bridges to watch the Rur river rush right through the town center. Grab a coffee, explore the historic mustard mill, and soak in the storybook atmosphere as you weave through the narrow, winding alleyways.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Monschau+Germany",
+            "logistics": {
+              "travelTime": "40m RV drive, 10m shuttle",
+              "rvAccess": "Park RV at Burgau parking outside town, take shuttle.",
+              "strollerOrCarrier": "Carrier recommended (cobblestones are tough on strollers).",
+              "packingList": [
+                "Umbrella",
+                "Jacket",
+                "Baby Carrier"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Café Kaulard",
+                "lat": 50.556,
+                "lng": 6.241,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Cafe+Kaulard+Monschau",
+                "type": "Cafe",
+                "note": "Usually has safe GF cake options. Verify with staff."
+              },
+              {
+                "name": "Lütticher Hof",
+                "lat": 50.554,
+                "lng": 6.239,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Lutticher+Hof+Monschau",
+                "type": "Restaurant",
+                "note": "Accommodating chefs can prepare safe grilled meats."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 10",
+          "globalIndex": 9,
+          "optionA": {
+            "type": "Nature",
+            "title": "Teufelsschlucht",
+            "lat": 49.84,
+            "lng": 6.435,
+            "wikiTopics": [
+              "Irrel_Waterfalls",
+              "Gorge",
+              "Sandstone",
+              "Rhineland-Palatinate",
+              "Geology"
+            ],
+            "tags": [
+              "Geology",
+              "Adventure Walk"
+            ],
+            "desc": "Gear up for an Indiana Jones-style adventure as you hike through the 'Devil's Gorge.' The kids will be thrilled squeezing through massive, 30-meter-high sandstone crevices and navigating the mossy, rocky steps of this dramatic geological wonderland. It’s a highly active, rugged trail where a baby carrier is strictly required.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Teufelsschlucht+Ernzen",
+            "logistics": {
+              "travelTime": "1h 10m RV drive",
+              "rvAccess": "Drive RV to Naturparkzentrum Teufelsschlucht.",
+              "strollerOrCarrier": "Carrier REQUIRED. Very tight rock formations and stairs.",
+              "packingList": [
+                "Walking Shoes",
+                "Baby Carrier",
+                "Jacket"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Gorge Kiosk",
+                "lat": 49.841,
+                "lng": 6.436,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Teufelsschlucht+Kiosk",
+                "type": "Snack Stand",
+                "note": "Pack a safe GF lunch; options here are limited."
+              },
+              {
+                "name": "Ernzen Diner",
+                "lat": 49.835,
+                "lng": 6.425,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ernzen+Restaurant",
+                "type": "Restaurant",
+                "note": "A short drive from the gorge, good allergy protocols."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Eifelpark Gondorf",
+            "lat": 49.972,
+            "lng": 6.618,
+            "wikiTopics": [
+              "Eifelpark",
+              "Gondorf",
+              "Summer_toboggan",
+              "Brown_bear",
+              "Wolf"
+            ],
+            "tags": [
+              "Wildlife",
+              "Coasters"
+            ],
+            "desc": "Enjoy the perfect hybrid of a sprawling wildlife park and a retro amusement park. Ride the thrilling summer alpine coaster down the mountain, take a spin on the family drop towers, and then walk the forest paths to feed deer and observe brown bears and wolves. It offers a great mix of animal encounters and fairground fun.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Eifelpark+Gondorf",
+            "logistics": {
+              "travelTime": "1h 5m RV drive",
+              "rvAccess": "Drive RV directly to park entrance.",
+              "strollerOrCarrier": "All-terrain stroller or carrier.",
+              "packingList": [
+                "Walking Shoes",
+                "Sunscreen",
+                "Stroller",
+                "Euro Coins"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Park Kiosk",
+                "lat": 49.973,
+                "lng": 6.619,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Eifelpark+Gondorf",
+                "type": "Quick Bite",
+                "note": "Fries are generally safe, but packing food is advised."
+              },
+              {
+                "name": "Restaurant Eifelstube",
+                "lat": 49.97,
+                "lng": 6.615,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Restaurant+Eifelstube",
+                "type": "Restaurant",
+                "note": "Dine-in location with clearly marked allergens."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 11",
+          "globalIndex": 10,
+          "optionA": {
+            "type": "Nature",
+            "title": "Hohes Venn Boardwalks",
+            "lat": 50.5,
+            "lng": 6.1,
+            "wikiTopics": [
+              "High_Fens",
+              "Moorland",
+              "Bog",
+              "Boardwalk",
+              "Ardennes"
+            ],
+            "tags": [
+              "Unique Landscape",
+              "Boardwalks"
+            ],
+            "desc": "Walk on water across Europe's largest high moorland using an extensive network of raised wooden boardwalks. The unique, boggy landscape feels like stepping onto another planet, filled with rare plants and eerie mists. It's a visually stunning, easy walk, but you'll need the baby carrier as the wooden planks can be too narrow for a double stroller.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=High+Fens+Botrange",
+            "logistics": {
+              "travelTime": "45m RV drive",
+              "rvAccess": "Drive RV to Signal de Botrange parking.",
+              "strollerOrCarrier": "Carrier recommended, boardwalks can be narrow.",
+              "packingList": [
+                "Walking Shoes",
+                "Jacket",
+                "Baby Carrier"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Botrange Cafe",
+                "lat": 50.501,
+                "lng": 6.101,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Signal+de+Botrange",
+                "type": "Cafe",
+                "note": "Basic cafe. Advised to pack safe GF snacks."
+              },
+              {
+                "name": "Mont Rigi",
+                "lat": 50.51,
+                "lng": 6.08,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Mont+Rigi+Restaurant",
+                "type": "Restaurant",
+                "note": "Upscale cabin dining with GF soup and salad options."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Chocolate Museum",
+            "lat": 50.932,
+            "lng": 6.964,
+            "wikiTopics": [
+              "Imhoff-Schokoladenmuseum",
+              "Cologne",
+              "Chocolate",
+              "Theobroma_cacao",
+              "Rhine"
+            ],
+            "tags": [
+              "City Trip",
+              "Sweet"
+            ],
+            "desc": "Escape the weather and follow your sweet tooth to this futuristic museum sitting on a peninsula in the Rhine river. Learn the entire journey of the cocoa bean from the tropical greenhouse to the modern factory floor. The highlight for the kids is undoubtedly the massive, golden chocolate fountain where they can taste freshly made, warm Lindt chocolate.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Chocolate+Museum+Cologne",
+            "logistics": {
+              "travelTime": "50m RV drive, 20m tram",
+              "rvAccess": "Park RV at P+R Köln Süd, take tram 16 to city center.",
+              "strollerOrCarrier": "Stroller friendly throughout the museum.",
+              "packingList": [
+                "Stroller",
+                "Euro Coins"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Chocolat Café",
+                "lat": 50.9322,
+                "lng": 6.9645,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Chocolate+Museum+Cologne",
+                "type": "Cafe",
+                "note": "Offers GF cakes and pure chocolate options."
+              },
+              {
+                "name": "Vapiano Cologne",
+                "lat": 50.935,
+                "lng": 6.955,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Vapiano+Cologne",
+                "type": "Italian",
+                "note": "Chain known for strict GF pasta and pizza protocols."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "camp4",
+      "shortName": "Gelderland",
+      "title": "Base Camp 4: Green Heart",
+      "campSite": {
+        "name": "Arnhem Camp",
+        "mapLink": "https://www.google.com/maps/search/?api=1&query=Camping+Arnhem",
+        "lat": 52.0116,
+        "lng": 5.9044,
+        "hospital": {
+          "name": "Rijnstate Arnhem",
+          "address": "Wagnerlaan 55, 6815 AD Arnhem",
+          "mapLink": "https://maps.google.com/?cid=8210824362871664875"
+        }
+      },
+      "days": [
+        {
+          "dayLabel": "Day 12",
+          "globalIndex": 11,
+          "optionA": {
+            "type": "Nature",
+            "title": "Hoge Veluwe 'White Bikes'",
+            "lat": 52.09,
+            "lng": 5.82,
+            "wikiTopics": [
+              "Hoge_Veluwe_National_Park",
+              "Kröller-Müller_Museum",
+              "Bicycle",
+              "Veluwe",
+              "Red_deer"
+            ],
+            "tags": [
+              "Cycling",
+              "Art & Nature"
+            ],
+            "desc": "Grab a free, iconic 'White Bike' (complete with child seats) and pedal your way through an ever-changing landscape of blooming purple heather, dense woodlands, and shifting sand drifts. Park your bikes at the world-renowned Kröller-Müller Museum to explore the outdoor sculpture garden, and keep your eyes peeled for wild red deer and wild boars along the cycling paths.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Hoge+Veluwe+National+Park",
+            "logistics": {
+              "travelTime": "20m RV drive",
+              "rvAccess": "Drive RV to Hoenderloo entrance parking.",
+              "strollerOrCarrier": "Carrier recommended while biking, or use bike child seats.",
+              "packingList": [
+                "Jacket",
+                "Baby Carrier",
+                "Picnic Lunch"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Park Restaurant",
+                "lat": 52.091,
+                "lng": 5.822,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Park+Restaurant+Hoge+Veluwe",
+                "type": "Restaurant",
+                "note": "Excellent GF options and clear cross-contamination protocols."
+              },
+              {
+                "name": "De Boerderij",
+                "lat": 52.095,
+                "lng": 5.815,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Pannenkoekenhuis+Arnhem",
+                "type": "Pancakes",
+                "note": "Dedicated gluten-free pancake batter available."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Burgers' Zoo",
+            "lat": 52.008,
+            "lng": 5.882,
+            "wikiTopics": [
+              "Burgers'_Zoo",
+              "Arnhem",
+              "Zoo",
+              "Tropical_rainforest",
+              "Coral_reef"
+            ],
+            "tags": [
+              "Eco-Domes",
+              "World Class"
+            ],
+            "desc": "Experience a zoo unlike any other by trekking through massive, climate-controlled eco-domes. Walk through the humid tropical rainforest, descend into the arid desert, and explore the sprawling indoor ocean reef aquarium. It’s a phenomenal, world-class immersive experience that allows the kids to see exotic wildlife thriving in incredibly authentic, large-scale habitats.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Burgers+Zoo+Arnhem",
+            "logistics": {
+              "travelTime": "15m RV drive",
+              "rvAccess": "Drive RV directly to zoo parking.",
+              "strollerOrCarrier": "Stroller highly recommended for the huge park.",
+              "packingList": [
+                "Stroller",
+                "Euro Coins"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Safari Centre",
+                "lat": 52.0085,
+                "lng": 5.883,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Burgers+Zoo+Arnhem",
+                "type": "Restaurant",
+                "note": "Strict allergen protocol, can prepare safe hot meals."
+              },
+              {
+                "name": "Park Restaurant",
+                "lat": 52.007,
+                "lng": 5.881,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Park+Restaurant+Burgers+Zoo",
+                "type": "Food Court",
+                "note": "Safely packaged GF salads and fruit bowls."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 13",
+          "globalIndex": 12,
+          "optionA": {
+            "type": "Nature",
+            "title": "Veluwezoom & Posbank",
+            "lat": 52.03,
+            "lng": 6.02,
+            "wikiTopics": [
+              "Veluwezoom_National_Park",
+              "Posbank",
+              "Calluna",
+              "Moraine",
+              "Overijssel"
+            ],
+            "tags": [
+              "Scenic Views",
+              "Bloom"
+            ],
+            "desc": "Drive up to the famous Posbank viewpoint for a spectacular panoramic view over the rolling moraine hills. In late August, the landscape explodes into a vibrant, endless carpet of purple heather. Hike the winding dirt trails, snap breathtaking family photos, and let the kids run freely across the hills before stopping at the pavilion for a scenic lunch.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Posbank+Rheden",
+            "logistics": {
+              "travelTime": "25m RV drive",
+              "rvAccess": "Drive RV to Posbank visitor center.",
+              "strollerOrCarrier": "All-terrain stroller or carrier for trails.",
+              "packingList": [
+                "Walking Shoes",
+                "Sunscreen",
+                "Stroller",
+                "Picnic Lunch"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Paviljoen de Posbank",
+                "lat": 52.031,
+                "lng": 6.022,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Paviljoen+de+Posbank+Rheden",
+                "type": "Cafe",
+                "note": "Beautiful views with GF cake options and safe ice creams."
+              },
+              {
+                "name": "Brasserie Veluwezoom",
+                "lat": 52.025,
+                "lng": 6.015,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Brasserie+Veluwezoom",
+                "type": "Restaurant",
+                "note": "Excellent hearty meals with an allergen matrix."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Open Air Museum",
+            "lat": 52.012,
+            "lng": 5.91,
+            "wikiTopics": [
+              "Netherlands_Open_Air_Museum",
+              "Tram",
+              "Windmill",
+              "Open-air_museum",
+              "History_of_the_Netherlands"
+            ],
+            "tags": [
+              "History",
+              "Interactive"
+            ],
+            "desc": "Step directly into Dutch history at this sprawling 100-acre park. Ride the authentic vintage trams between historic windmills, ancient farmhouses, and traditional workshops. The kids can actively participate by helping to churn butter, pump water, or watch the blacksmith at work, making it an incredibly engaging and educational step back in time.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Netherlands+Open+Air+Museum+Arnhem",
+            "logistics": {
+              "travelTime": "10m RV drive",
+              "rvAccess": "Drive RV to museum main parking.",
+              "strollerOrCarrier": "Stroller friendly; vintage trams accommodate strollers.",
+              "packingList": [
+                "Umbrella",
+                "Jacket",
+                "Stroller"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Canon Café",
+                "lat": 52.0125,
+                "lng": 5.911,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Netherlands+Open+Air+Museum+Arnhem",
+                "type": "Cafe",
+                "note": "Offers GF soup and bread, double-check cross-contamination."
+              },
+              {
+                "name": "Kasteel Cafe",
+                "lat": 52.01,
+                "lng": 5.908,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Kasteel+Cafe+Arnhem",
+                "type": "Cafe",
+                "note": "Upscale historic setting with certified GF options."
+              }
+            ]
+          }
+        },
+        {
+          "dayLabel": "Day 14",
+          "globalIndex": 13,
+          "optionA": {
+            "type": "Nature",
+            "title": "Kootwijkerzand",
+            "lat": 52.16,
+            "lng": 5.76,
+            "wikiTopics": [
+              "Kootwijkerzand",
+              "Sand_drift",
+              "Veluwe",
+              "Radio_Kootwijk",
+              "Pine"
+            ],
+            "tags": [
+              "Unique Landscape",
+              "Farewell"
+            ],
+            "desc": "Conclude your nature adventures at the largest active sand drift in Western Europe. This strange, desert-like expanse in the middle of the forest is perfect for one last day of wild freedom. Let the kids run barefoot down the massive sand dunes and check out the imposing, cathedral-like Radio Kootwijk building sitting dramatically in the middle of the sands.",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Kootwijkerzand+Kootwijk",
+            "logistics": {
+              "travelTime": "30m RV drive",
+              "rvAccess": "Drive RV to Kootwijkerzand parking.",
+              "strollerOrCarrier": "Carrier REQUIRED for deep sand.",
+              "packingList": [
+                "Walking Shoes",
+                "Sunscreen",
+                "Baby Carrier"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Jumbo Supermarket",
+                "lat": 52.165,
+                "lng": 5.77,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Jumbo+Supermarket+Apeldoorn",
+                "type": "Grocery",
+                "note": "Stock up on GF Dutch treats to take home!"
+              },
+              {
+                "name": "De Houtzagerij",
+                "lat": 52.155,
+                "lng": 5.75,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Restaurant+De+Houtzagerij+Kootwijk",
+                "type": "Restaurant",
+                "note": "Safe grilled meats near the sand dunes."
+              }
+            ]
+          },
+          "optionB": {
+            "type": "Action",
+            "title": "Apenheul Primate Park",
+            "lat": 52.21,
+            "lng": 5.93,
+            "wikiTopics": [
+              "Apenheul",
+              "Apeldoorn",
+              "Primate",
+              "Macaque",
+              "Gorilla"
+            ],
+            "tags": [
+              "Monkeys",
+              "Interactive"
+            ],
+            "desc": "Wrap up your trip with a truly unique, highly interactive wildlife experience. At this lush forest park, over half of the monkey species roam completely free among the visitors. The kids will be delighted as small squirrel monkeys scurry past their feet or swing on the branches right above their heads. Just remember to secure your bags!",
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Apenheul+Apeldoorn",
+            "logistics": {
+              "travelTime": "35m RV drive, 10m shuttle",
+              "rvAccess": "Drive RV to Apeldoorn P+R, take shuttle bus.",
+              "strollerOrCarrier": "Stroller friendly, but watch your belongings around monkeys!",
+              "packingList": [
+                "Walking Shoes",
+                "Stroller"
+              ]
+            },
+            "gfEats": [
+              {
+                "name": "Park Restaurants",
+                "lat": 52.211,
+                "lng": 5.931,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Apenheul+Apeldoorn",
+                "type": "Food Courts",
+                "note": "Has an allergen map available for safe snacking options."
+              },
+              {
+                "name": "De Echoput",
+                "lat": 52.205,
+                "lng": 5.92,
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=De+Echoput+Apeldoorn",
+                "type": "Fine Dining",
+                "note": "High-end farewell dinner; extremely allergy aware."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "flight": {
+    "outbound": "Outbound - Aug 14",
+    "number": "KLM 602",
+    "from": "LAX",
+    "fromTime": "1:50 PM",
+    "to": "AMS",
+    "toTime": "9:15 AM",
+    "arrivalSuffix": "+1",
+    "mapLink": "https://maps.google.com/?q=Amsterdam+Airport+Schiphol",
+    "mapLabel": "Navigate to Schiphol"
+  },
+  "rental": {
+    "name": "Indie Campers Atlas",
+    "height": "3.10 m",
+    "width": "2.35 m",
+    "length": "7.40 m",
+    "weight": "3500 kg",
+    "plate": "AA-123-BB",
+    "fuel": "Diesel",
+    "water": "120 L",
+    "mapLink": "https://maps.google.com/?q=Indie+Campers+Amsterdam",
+    "supportLabel": "Indie Campers Support",
+    "supportPhone": "+18557855096",
+    "supportDisplay": "1-855-785-5096"
+  },
+  "emergency": {
+    "label": "EU Emergency Line",
+    "phone": "112"
+  }
+}
