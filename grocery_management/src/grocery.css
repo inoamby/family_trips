@@ -444,16 +444,26 @@
     }
 
     @media (max-width: 540px) {
+      /* Settings shares the shopping header row; the cart is decorative. */
+      .app-main:has(#tabShoppingList:not(.hidden)) .app-header {
+        gap: 0;
+        .brand-icon { display: none; }
+        .settings-trigger { inline-size: 44px; padding-inline: 0; }
+      }
       #tabShoppingList > .section-header-bar {
+        min-block-size: 44px;
+        padding-inline: 50px 0;
         flex-wrap: wrap;
         justify-content: flex-start;
-        align-content: center;
-        column-gap: .4rem;
-        row-gap: .38rem;
+        gap: .3rem .4rem;
       }
-      #tabShoppingList .section-title-group { flex: 1 0 100%; }
-      #tabShoppingList .checked-subtext { flex: 1 1 1.8rem; min-inline-size: 0; }
-      #tabShoppingList .header-pill-btn { padding-inline: .5rem; }
+      #tabShoppingList .section-title-group { flex: 1 1 auto; min-inline-size: 0; flex-wrap: wrap; gap: .35rem; }
+      #tabShoppingList .section-label { font-size: .85rem; }
+      #tabShoppingList .badge-emerald { padding-inline: .4em; }
+      #tabShoppingList .checked-subtext:empty { display: none; }
+      #tabShoppingList :is(.checked-subtext, .header-pill-btn, .badge-emerald) { white-space: nowrap; }
+      #tabShoppingList .header-pill-btn { padding-inline: .45em; }
+      #tabShoppingList .header-pill-btn > svg { flex: none; }
     }
 
     .section-title-group {
@@ -1193,9 +1203,9 @@
       margin-inline: auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      block-size: 4.1rem;
-      padding-inline: 0.5rem;
-      gap: 0.35rem;
+      min-block-size: 4.1rem;
+      padding-inline: .5rem;
+      gap: .35rem;
     }
 
     .nav-tab-btn {
@@ -1205,7 +1215,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.16rem;
+      gap: .16rem;
+      min-block-size: 44px;
       border-radius: 1rem;
       margin-block: 0.3rem;
       font-size: 0.78rem;
@@ -1213,6 +1224,23 @@
       color: var(--text-secondary);
       transition: color 0.18s ease, background-color 0.18s ease;
     }
+    @media (max-width: 540px) {
+      /* Let the icon move before the label wraps, and keep both labels reachable at extreme zoom. */
+      .bottom-nav-grid {
+        grid-template-columns: repeat(2, minmax(min-content, 1fr));
+        overflow-x: auto;
+        padding-inline: 4px;
+        gap: 6px;
+      }
+      .nav-tab-btn {
+        flex-flow: row wrap;
+        align-content: center;
+        gap: .12em .4em;
+        font-size: .75rem;
+      }
+    }
+    .nav-tab-btn > svg { flex: none; }
+    .nav-tab-btn > span { white-space: nowrap; }
     .nav-tab-btn:hover { color: var(--text-main); }
     .nav-tab-btn.active-shopping {
       font-weight: 800;
