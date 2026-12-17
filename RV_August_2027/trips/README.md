@@ -11,7 +11,7 @@ The planner loads `index.json`, then the selected itinerary file. A file is not 
 
 ## Family checklist
 
-In Hub, explicitly choose the family project already set up in Groceries and sign in with the same Google account, if asked. Itinerary files and cloud checklists are separate. Without verified cloud access, the checklists are read-only and progress isn't stored in the browser. Images and weather may use a local display cache; it is not checklist state and this does not guarantee an offline reload.
+In Menu, explicitly choose the family project already set up in Groceries and sign in with the same Google account, if asked. Itinerary files and cloud checklists are separate. Without verified cloud access, the checklists are read-only and progress isn't stored in the browser. Images and weather may use a local display cache; it is not checklist state and this does not guarantee an offline reload.
 
 The family owner can grant or revoke RV checklist access for an existing grocery member. This covers all current and future trips in that family project. A grocery invitation alone does not give RV access; RV grant/revocation does not change the person's grocery access. Checklist changes are saved separately for each itinerary ID.
 
