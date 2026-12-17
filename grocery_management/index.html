@@ -2545,7 +2545,8 @@
   <!-- ==================== APPLICATION LOGIC & FIREBASE MODULAR SDK v10 ==================== -->
   <script type="module">
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut }
+    import { initializeAuth, browserLocalPersistence, indexedDBLocalPersistence, browserPopupRedirectResolver,
+      GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore,
@@ -3468,7 +3469,10 @@
         state.usingCustomCollections = stored.shopping !== DEFAULT_SHOPPING_COLLECTION || stored.catalog !== DEFAULT_CATALOG_COLLECTION;
         const app = initializeApp(state.activeConfig, `groceryApp_${state.activeConfig.projectId}`);
         state.firebaseApp = app;
-        const auth = getAuth(app);
+        const auth = initializeAuth(app, {
+          persistence: [browserLocalPersistence, indexedDBLocalPersistence],
+          popupRedirectResolver: browserPopupRedirectResolver,
+        });
         state.auth = auth;
         auth.useDeviceLanguage();
         state.unsubAuth = onAuthStateChanged(auth, (user) => {
