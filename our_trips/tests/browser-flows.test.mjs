@@ -115,7 +115,7 @@ await test('RV app and sharing flow run against isolated browser and service fix
     ['grocery_access_members/owner@example.test', { email: owner.email, role: 'owner', authUid: owner.uid }],
     ['grocery_access_members/member@example.test', { email: member.email, role: 'member', access: 'write' }],
   ]);
-  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','src/install.js','src/celiac-card.js','src/planner-map.js','styles.css']);
+  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','src/install.js','src/celiac-card.js','src/planner-map.js','src/plan-card.js','styles.css']);
   const server = createServer(async (request, response) => {
     try {
       const target = new URL(request.url, 'http://fixture.test');
@@ -462,4 +462,49 @@ await test('RV app and sharing flow run against isolated browser and service fix
       assert.deepEqual(alice.errors,[]); assert.deepEqual(admin.errors,[]);
     } finally { await alice.ctx.close(); await admin.ctx.close(); }
   });
+
+  await t.test('planner and map cards use the same gear key and keep each view’s layout', async () => {
+    const {ctx,page,errors}=await context({width:390});
+    try {
+      await ctx.addInitScript(() => {
+        localStorage.setItem('rv_trip_no-hospital:rv_img_Fixture common topic','https://images.example.test/trip-cover.png');
+      });
+      await page.route('https://images.example.test/trip-cover.png', route => route.fulfill({
+        contentType:'image/png', body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ipU0AAAAASUVORK5CYII=','base64'),
+      }));
+      await go(page,'no-hospital'); await plannerTitle(page).waitFor();
+      await menu(page); await config(page); await signIn(page,owner); await ready(page);
+      await page.getByRole('button',{name:'Close menu'}).click();
+      const plannerCard=page.locator('#content-area');
+      const first=checklist(page);
+      assert.equal(await first.getAttribute('data-itemkey'),gear);
+      assert.equal(documents.has('rv_trip_checklists/no-hospital'),false);
+      assert.doesNotMatch(await first.getAttribute('class'),/checked-item/);
+      assert.equal(await plannerCard.getByText('Logistics & Gear',{exact:true}).count(),1);
+      assert.equal(await plannerCard.locator('.h-64 img').count(),1);
+      assert.match(await plannerTitle(page).textContent(),/<outdoors>/);
+      if (process.env.RV_TEST_SCREENSHOTS) await page.screenshot({path:process.env.RV_TEST_SCREENSHOTS+'/plan-card-planner.png',animations:'disabled'});
+      await page.locator('#nav-btn-map').click();
+      await page.evaluate(()=>window.__mapFixture.pins.find(p=>p.icon.includes('fa-leaf')).click());
+      const sheet=page.locator('#bottom-sheet-content');
+      const fromMap=sheet.locator('button[data-itemkey]').first();
+      assert.equal(await fromMap.getAttribute('data-itemkey'),gear);
+      assert.equal((await fromMap.textContent()).trim(),(await first.textContent()).trim());
+      assert.doesNotMatch(await fromMap.getAttribute('class'),/checked-item/);
+      assert.equal(await sheet.getByText('Logistics & Gear',{exact:true}).count(),0);
+      assert.equal(await sheet.locator('.h-48 img').count(),1);
+      const before=log.length;
+      await fromMap.click(); await saved(page);
+      assert.deepEqual(documents.get('rv_trip_checklists/no-hospital'),{checklist:{[gear]:true}});
+      assert.match(await fromMap.getAttribute('class'),/checked-item/);
+      if (process.env.RV_TEST_SCREENSHOTS) await page.screenshot({path:process.env.RV_TEST_SCREENSHOTS+'/plan-card-map.png',animations:'disabled'});
+      await page.locator('#drag-handle-area button').click(); await planner(page);
+      assert.match(await first.getAttribute('class'),/checked-item/);
+      await first.click(); await saved(page);
+      const writes=log.slice(before).filter(entry=>entry.action==='write');
+      assert.deepEqual(writes.map(({path,body})=>({path,body})),[true,false].map(value=>({path:['rv_trip_checklists','no-hospital'],body:{checklist:{[gear]:value}}})));
+      assert.deepEqual(errors,[]);
+    } finally { await ctx.close(); }
+  });
+
 });
