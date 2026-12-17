@@ -131,6 +131,10 @@ test('RV browser baseline with no live external requests', { timeout: 40_000 }, 
       const shared = readFileSync(new URL('../../shared/firebase-client.js', import.meta.url));
       return response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' }).end(shared);
     }
+    if (request.method === 'GET' && target.pathname === appPath + 'pwa.js') {
+      return response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
+        .end(readFileSync(new URL('../pwa.js', import.meta.url)));
+    }
     if (request.method === 'GET' && target.pathname === appPath + 'styles.css') {
       return response.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' })
         .end(readFileSync(new URL('../styles.css', import.meta.url)));
@@ -151,7 +155,15 @@ test('RV browser baseline with no live external requests', { timeout: 40_000 }, 
   t.after(() => browser.close());
   const context = await browser.newContext({ viewport: { width: 680, height: 920 }, serviceWorkers: 'block' });
   // Preload only the cache-ready flag to bypass real weather and image sync.
-  await context.addInitScript(() => localStorage.setItem('rv_sync_completed', 'true'));
+  await context.addInitScript(() => {
+    localStorage.setItem('rv_sync_completed', 'true');
+    window.__rvFixtureWorkers = [];
+    // Record the API contract; do not install a service worker in the fixture.
+    Object.defineProperty(navigator.serviceWorker, 'register', { value: async url => {
+      window.__rvFixtureWorkers.push(url);
+      return {};
+    } });
+  });
   const fixtureRoute = route => {
     const target = new URL(route.request().url());
     if (target.origin === origin && route.request().method() === 'GET') return route.continue();
@@ -180,6 +192,21 @@ test('RV browser baseline with no live external requests', { timeout: 40_000 }, 
   await page.goto(url);
   await plannerTitle(page).waitFor();
   assert.deepEqual(await page.evaluate(() => window.__fixtureFirebaseCalls), [['app', 'euro-rv-planner', 0], ['db', true]]);
+
+  await t.test('emits the existing install manifest and attempts service worker registration', async () => {
+    await page.waitForFunction(() => window.__rvFixtureWorkers.length === 1);
+    const pwa = await page.evaluate(async () => {
+      const link = document.querySelector('link[rel="manifest"]');
+      return { manifest: await (await fetch(link.href)).json(), worker: window.__rvFixtureWorkers[0],
+        workerSource: await (await fetch(window.__rvFixtureWorkers[0])).text() };
+    });
+    assert.equal(pwa.manifest.name, "Euro RV '27 Planner");
+    assert.equal(pwa.manifest.start_url, url);
+    assert.equal(pwa.manifest.display, 'standalone');
+    assert.deepEqual(pwa.manifest.icons.map(({ sizes, purpose }) => ({ sizes, purpose })), [{ sizes: '512x512', purpose: 'any maskable' }]);
+    assert.ok(pwa.worker.startsWith(`blob:${origin}/`));
+    assert.match(pwa.workerSource, /addEventListener\('fetch'/);
+  });
 
   await t.test('the external app stylesheet loads at the Pages subpath and applies its layout rules', async () => {
     const style = await page.evaluate(url => {
