@@ -288,6 +288,96 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     await row(page, 'ביצים').waitFor();
     assert.equal(await row(page, 'ביצים').getByRole('checkbox').isChecked(), true);
   });
+  await t.test('mobile shopping header and tabs fit with standard and larger browser text', async () => {
+    const cdp = await context.newCDPSession(page);
+    const root = page.locator('html');
+    const shopping = page.getByRole('tab', { name: 'רשימות קניות', exact: true });
+    const catalog = page.getByRole('tab', { name: 'קטלוג מוצרים', exact: true });
+    const layout = () => page.evaluate(() => {
+      const rect = node => node.getBoundingClientRect().toJSON();
+      const text = selector => {
+        const node = document.querySelector(selector);
+        const range = new Range();
+        range.selectNodeContents(node);
+        return { box: rect(node), glyphs: rect(range), lines: new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size };
+      };
+      const box = selector => rect(document.querySelector(selector));
+      const targets = [...document.querySelectorAll('.nav-tab-btn, #openSettingsDrawerBtn, #shareShoppingListBtn, #clearPurchasedBtn')]
+        .map(rect).filter(({ width }) => width > 0);
+      return {
+        width: window.innerWidth, documentWidth: document.documentElement.scrollWidth, targets,
+        title: text('#activeShoppingListTitle'), count: text('#shoppingCountBadge'),
+        shopping: text('#navTabShoppingBtn > span'), catalog: text('#navTabCatalogBtn > span'),
+        shoppingIcon: box('#navTabShoppingBtn > svg'), catalogIcon: box('#navTabCatalogBtn > svg'),
+        settings: box('#openSettingsDrawerBtn'), share: box('#shareShoppingListBtn'),
+        nav: box('.bottom-nav'), add: box('#openAddShoppingItemBtn'),
+        labelSize: parseFloat(getComputedStyle(document.querySelector('#navTabShoppingBtn')).fontSize),
+      };
+    });
+    const oneLine = ({ box, glyphs, lines }, viewportWidth) => {
+      assert.equal(lines, 1);
+      assert.ok(glyphs.left >= box.left - 1 && glyphs.right <= box.right + 1, 'the complete label fits its control');
+      assert.ok(glyphs.left >= 2 && glyphs.right <= viewportWidth - 2, 'the complete label is on screen');
+    };
+    const sameRow = (a, b) => assert.ok(a.top < b.bottom && b.top < a.bottom, 'controls share one row');
+    try {
+      const eggs = row(page, 'ביצים').getByRole('checkbox');
+      await eggs.uncheck(); // Match the reported layout: no checked items.
+      await page.locator('#clearPurchasedBtn').waitFor({ state: 'hidden' });
+      let standardLabelSize;
+      for (const [width, font, theme] of [[390, 16, 'light'], [320, 16, 'light'], [320, 32, 'dark']]) {
+        await page.setViewportSize({ width, height: 800 });
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: true });
+        // A larger root font reproduces a user-set default size for these rem-based controls.
+        await page.evaluate(({ font, theme }) => {
+          const html = document.documentElement;
+          html.style.fontSize = `${font}px`;
+          html.dataset.theme = theme;
+        }, { font, theme });
+        await page.waitForFunction(font => parseFloat(getComputedStyle(document.documentElement).fontSize) === font, font);
+        const geom = await layout();
+        assert.equal(geom.width, width);
+        assert.equal(geom.documentWidth, width);
+        assert.ok(geom.targets.every(({ height, width }) => height >= 44 && width >= 44));
+        assert.ok(geom.add.bottom <= geom.nav.top, 'navigation does not cover Add');
+        for (const label of [geom.title, geom.count, geom.shopping, geom.catalog]) oneLine(label, width);
+        sameRow(geom.title.glyphs, geom.settings);
+        if (font === 16) {
+          standardLabelSize = geom.labelSize;
+          sameRow(geom.title.glyphs, geom.share);
+          sameRow(geom.shopping.glyphs, geom.shoppingIcon);
+          sameRow(geom.catalog.glyphs, geom.catalogIcon);
+        } else {
+          assert.ok(geom.labelSize >= standardLabelSize * 1.95, 'browser font preference is honored');
+          await eggs.check();
+          await page.locator('#clearPurchasedBtn').waitFor();
+          const checked = await layout();
+          assert.equal(checked.documentWidth, width);
+          oneLine(checked.title, width);
+          assert.ok(checked.targets.every(({ height, width }) => height >= 44 && width >= 44));
+          assert.ok(checked.title.glyphs.right <= checked.settings.left + 1);
+          sameRow(checked.title.glyphs, checked.settings);
+        }
+        if (process.env.GROCERY_TEST_SCREENSHOTS) {
+          await page.locator('#saveToast:popover-open').waitFor({ state: 'hidden' });
+          await page.screenshot({path: `${process.env.GROCERY_TEST_SCREENSHOTS}/grocery-mobile-${width}-${theme}.png`, animations: 'disabled'});
+        }
+      }
+      await catalog.click();
+      assert.equal(await catalog.getAttribute('aria-selected'), 'true');
+      const catalogLayout = await layout();
+      oneLine(catalogLayout.catalog, 320);
+      oneLine(catalogLayout.shopping, 320);
+      await shopping.click();
+      assert.equal(await shopping.getAttribute('aria-selected'), 'true');
+      await row(page, 'לחם').waitFor();
+    } finally {
+      await cdp.send('Emulation.clearDeviceMetricsOverride');
+      await cdp.detach();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await root.evaluate(html => { html.style.removeProperty('font-size'); html.dataset.theme = 'auto'; });
+    }
+  });
   await t.test('catalog keeps category controls and adds to the selected shopping list', async () => {
     await tab(page, 'ירקנייה').click();
     await row(page, 'מלפפונים').waitFor();
