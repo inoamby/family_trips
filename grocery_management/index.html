@@ -642,6 +642,7 @@
     import { parseSimpleYaml } from "./src/catalog-yaml.js";
     import { cleanDisplayText, normalizeProductName } from "./src/grocery-text.js";
     import { extractCatalogRecords, UNCATEGORIZED_LABEL } from "./src/catalog-records.js";
+    import { createGroceryTheme } from "./src/grocery-theme.js";
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { initializeAuth, browserLocalPersistence, indexedDBLocalPersistence, browserPopupRedirectResolver,
       GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut }
@@ -667,7 +668,6 @@
 
     const CUSTOM_CONFIG_STORAGE_KEY = "grocery_custom_firebase_config";
     const CUSTOM_COLLECTIONS_STORAGE_KEY = "grocery_custom_collections";
-    const THEME_STORAGE_KEY = "grocery_theme_preference";
     const DEFAULT_SHOPPING_COLLECTION = "grocery_shopping_list";
     const DEFAULT_CATALOG_COLLECTION = "grocery_product_catalog";
     const SHARED_SHOPPING_TABS_ENABLED = true;
@@ -682,7 +682,6 @@
     // ==================== APPLICATION STATE (Starts completely empty) ====================
     const state = {
       activeTab: "shopping",
-      themeMode: "auto",          // 'auto' | 'light' | 'dark'
       shoppingItems: new Map(),   // item rows in the selected list only
       activeListId: DEFAULT_LIST_ID,
       lists: new Map([[DEFAULT_LIST_ID, newListRecord(DEFAULT_LIST_LABEL)]]),
@@ -945,47 +944,6 @@
       typeof window.__dismissGrocerySplash === "function"
         ? window.__dismissGrocerySplash
         : () => {};
-
-    // ==================== ADAPTIVE AUTO / LIGHT / DARK THEME ====================
-
-    const THEME_ICONS = {
-      auto: `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 12l6.36-6.36"/><path d="M12 17l4.95-4.95"/></svg>`,
-      light: `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
-      dark: `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
-    };
-
-    const THEME_LABELS = {
-      auto: "ערכת נושא: אוטומטי (מערכת)",
-      light: "ערכת נושא: בהיר",
-      dark: "ערכת נושא: כהה"
-    };
-
-    function applyThemePreference(mode) {
-      const validMode = ["auto", "light", "dark"].includes(mode) ? mode : "auto";
-      state.themeMode = validMode;
-      document.documentElement.dataset.theme = validMode;
-      dom.themeToggleIcon.innerHTML = THEME_ICONS[validMode];
-      dom.themeToggleMode.textContent = THEME_LABELS[validMode].split(": ")[1];
-      dom.themeToggleBtn.title = THEME_LABELS[validMode];
-      dom.themeToggleBtn.setAttribute("aria-label", THEME_LABELS[validMode]);
-      try {
-        window.localStorage?.setItem(THEME_STORAGE_KEY, validMode);
-      } catch (_) {}
-    }
-
-    function initThemePreference() {
-      let saved = "auto";
-      try {
-        saved = window.localStorage?.getItem(THEME_STORAGE_KEY) || "auto";
-      } catch (_) {}
-      applyThemePreference(saved);
-    }
-
-    function cycleThemePreference() {
-      const order = ["auto", "light", "dark"];
-      const next = order[(order.indexOf(state.themeMode) + 1) % order.length];
-      applyThemePreference(next);
-    }
 
     // ==================== HELPER UTILITIES ====================
 
@@ -3073,7 +3031,7 @@
     // ==================== EVENT BINDINGS ====================
 
     function bindEvents() {
-      dom.themeToggleBtn.addEventListener("click", cycleThemePreference);
+      dom.themeToggleBtn.addEventListener("click", theme.cycle);
       dom.openSettingsDrawerBtn.addEventListener("click", () => {
         openModalDialog(dom.settingsDrawer);
         dom.openSettingsDrawerBtn.setAttribute("aria-expanded", "true");
@@ -3276,7 +3234,14 @@
       dom.shoppingListPanel.removeAttribute("role");
       dom.shoppingListPanel.removeAttribute("tabindex");
     }
-    initThemePreference();
+    const theme = createGroceryTheme({
+      root: document.documentElement,
+      icon: dom.themeToggleIcon,
+      label: dom.themeToggleMode,
+      toggle: dom.themeToggleBtn,
+      getStorage: () => window.localStorage,
+    });
+    theme.init();
     switchTab("shopping", false);
     bindEvents();
     connectToFirebase();
