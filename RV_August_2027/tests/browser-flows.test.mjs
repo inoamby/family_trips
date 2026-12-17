@@ -13,7 +13,7 @@ import { chromium } from 'playwright';
 const appPath = '/family_trips/RV_August_2027/';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const gear = 'gear_0_0_A_0';
-const thinTailwind = `window.tailwind = {}; const style = document.createElement('style');style.textContent='.hidden{display:none!important}.flex{display:flex}.flex-col{flex-direction:column}.translate-y-full{transform:translateY(100%)}.opacity-0{opacity:0}.pointer-events-none{pointer-events:none}.overflow-y-auto{overflow-y:auto}';document.head.appendChild(style);`;
+const thinTailwind = `window.tailwind = {}; const style = document.createElement('style');style.textContent='.hidden{display:none!important}.flex{display:flex}.flex-col{flex-direction:column}.translate-y-full{transform:translateY(100%)}.opacity-0{opacity:0}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.overflow-y-auto{overflow-y:auto}';document.head.appendChild(style);`;
 const firebase = {
   'firebase-app.js': `export const initializeApp = (options, name) => ({ options, name });`,
   'firebase-auth.js': `
@@ -113,7 +113,7 @@ await test('RV app and sharing flow run against isolated browser and service fix
     ['grocery_access_members/owner@example.test', { email: owner.email, role: 'owner', authUid: owner.uid }],
     ['grocery_access_members/member@example.test', { email: member.email, role: 'member', access: 'write' }],
   ]);
-  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','src/install.js','src/celiac-card.js','styles.css']);
+  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','src/install.js','src/celiac-card.js','src/planner-map.js','styles.css']);
   const server = createServer(async (request, response) => {
     try {
       const target = new URL(request.url, 'http://fixture.test');
@@ -161,7 +161,13 @@ await test('RV app and sharing flow run against isolated browser and service fix
       const url = new URL(route.request().url());
       if (url.origin === origin) return route.continue();
       if (url.hostname === 'unpkg.com' && url.pathname.endsWith('/leaflet.js')) {
-        const leaflet = `const layer=()=>({addTo(){return this},bindTooltip(){return this},on(){return this}}); window.L={map:()=>({setView(){return this},fitBounds(){},invalidateSize(){},removeLayer(){}}),control:{zoom:layer},tileLayer:layer,marker:layer,divIcon:x=>x};`;
+        const leaflet = `
+          const sample = window.__mapFixture = {pins: [], centers: [], bounds: [], removed: 0, resized: 0};
+          const layer=()=>({addTo(){return this},bindTooltip(title){this.title=title;return this},on(event,fn){this[event]=fn;return this}});
+          window.L={
+            map:()=>({setView(coords,z){sample.centers.push([coords,z]);return this},fitBounds(box){sample.bounds.push(box)},invalidateSize(){sample.resized++},removeLayer(){sample.removed++}}),
+            control:{zoom:layer},tileLayer:layer,marker:(coords,options)=>{const item=Object.assign(layer(),{coords,icon:options.icon.html});sample.pins.push(item);return item;},divIcon:x=>x
+          };`;
         return route.fulfill({contentType:'text/javascript',body:leaflet});
       }
       if (url.hostname === 'cdn.tailwindcss.com') return route.fulfill({contentType:'text/javascript',body: process.env.RV_TEST_TAILWIND ? readFileSync(process.env.RV_TEST_TAILWIND,'utf8') : thinTailwind});
@@ -203,6 +209,34 @@ await test('RV app and sharing flow run against isolated browser and service fix
   }
   async function ready(page) { await status(page).getByText('Connected. Checklist for this trip.', {exact:true}).waitFor({state:'attached'}); }
   async function saved(page) { await status(page).getByText('Saved to this trip.', {exact:true}).waitFor({state:'attached'}); }
+
+  await t.test('maps the active itinerary and preserves filtering, marker details and map re-entry', async () => {
+    const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true});
+    try {
+      await go(page,'short-trip'); await plannerTitle(page).waitFor();
+      await page.locator('#nav-btn-map').click();
+      const ink=()=>page.evaluate(()=>({centers:window.__mapFixture.centers,pins:window.__mapFixture.pins.length,removed:window.__mapFixture.removed,resized:window.__mapFixture.resized}));
+      const viewed=await ink();
+      assert.deepEqual(viewed.centers, [[[shortTrip[0].campSite.lat,shortTrip[0].campSite.lng],8]]);
+      assert.equal(viewed.pins>2,true);
+      await page.evaluate(()=>window.__mapFixture.pins.find(p=>p.icon.includes('fa-leaf')).click());
+      assert.match(await page.locator('#bottom-sheet-content h2').textContent(), /Harbor walk/);
+      await page.locator("#drag-handle-area button").click();
+      await planner(page); await page.locator('#nav-btn-map').click();
+      assert.equal((await ink()).resized,1);
+      await page.evaluate(()=>window.setCamp(0));
+      const before=await ink();
+      await page.locator('#map-camp-filters button').first().click();
+      const after=await ink();
+      assert.equal(after.pins,before.pins);
+      assert.equal(after.removed>before.removed,true);
+      await select(page,'long-trip');
+      await page.locator('#nav-btn-map').click();
+      assert.deepEqual((await ink()).centers, [[[longTrip[0].campSite.lat,longTrip[0].campSite.lng],8]]);
+      assert.equal(await page.locator('#map-camp-filters button').count(),5);
+      assert.deepEqual(errors,[]);
+    } finally {await ctx.close();}
+  });
 
   await t.test('Celiac card wording and English reset survive language changes and reopening', async () => {
     const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true});
