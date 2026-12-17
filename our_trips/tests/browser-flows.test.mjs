@@ -89,6 +89,9 @@ const incompleteCamps = structuredClone(shortTrip);
 delete incompleteCamps[0].days[0].optionB;
 shortTrip[0].days[0].optionA.wikiTopics.push('Fixture common topic');
 longTrip[0].days[0].optionA.wikiTopics.push('Fixture common topic');
+const mediaTrip = structuredClone(shortTrip);
+mediaTrip[0].days[0].optionA.wikiTopics = ['Fixture landscape', 'Fixture missing', 'Fixture broken'];
+mediaTrip[0].days[0].optionB.wikiTopics = ['Fixture landscape'];
 const noHospital = structuredClone(shortTrip);
 delete noHospital[0].campSite.hospital;
 const tripFixtures = new Map([
@@ -96,6 +99,7 @@ const tripFixtures = new Map([
   [italy.id, italy],
   ['short-trip', itinerary('short-trip', 'Arctic Weekend', 'Feb 3–4', shortTrip)],
   ['long-trip', itinerary('long-trip', 'Japan Round Trip', 'Oct 5–20', longTrip)],
+  ['media-trip', itinerary('media-trip', 'Media Fixture', 'Feb 3–4', mediaTrip)],
   ['no-hospital', itinerary('no-hospital', 'Trip Without a Clinic', 'Feb 3–4', noHospital)],
   ['missing-activity', itinerary('missing-activity', 'Missing Activity', 'Feb 3–4', incompleteCamps)],
   ['bad-wrapper', { camps: shortTrip }],
@@ -115,7 +119,7 @@ await test('RV app and sharing flow run against isolated browser and service fix
     ['grocery_access_members/owner@example.test', { email: owner.email, role: 'owner', authUid: owner.uid }],
     ['grocery_access_members/member@example.test', { email: member.email, role: 'member', access: 'write' }],
   ]);
-  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','src/install.js','src/celiac-card.js','src/planner-map.js','src/plan-card.js','styles.css']);
+  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','src/install.js','src/celiac-card.js','src/planner-map.js','src/plan-card.js','src/trip-media-cache.js','styles.css']);
   const server = createServer(async (request, response) => {
     try {
       const target = new URL(request.url, 'http://fixture.test');
@@ -149,9 +153,12 @@ await test('RV app and sharing flow run against isolated browser and service fix
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined });
   t.after(() => browser.close());
-  async function context({ seedConfig = true, blockSdk = false, width = 680 } = {}) {
+  async function context({ seedConfig = true, blockSdk = false, width = 680, media = null } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: 'block' });
-    await ctx.addInitScript(({ config }) => {
+    await ctx.addInitScript(({ config, media }) => {
+      if (media) {
+        Math.random = () => 0;
+      }
       for (const id of ['short-trip','long-trip','no-hospital']) localStorage.setItem(`rv_trip_${id}:rv_sync_completed`,'true');
       localStorage.setItem('rv_sync_completed','true');
       window.__installTest = [];
@@ -159,7 +166,7 @@ await test('RV app and sharing flow run against isolated browser and service fix
         register(url) { window.__installTest.push(url); return Promise.resolve({ fixture: true }); }
       }});
       if (config) localStorage.setItem('grocery_custom_firebase_config',JSON.stringify(config));
-    }, { config: seedConfig ? sourceConfig : null });
+    }, { config: seedConfig ? sourceConfig : null, media });
     await ctx.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin === origin) return route.continue();
@@ -212,6 +219,59 @@ await test('RV app and sharing flow run against isolated browser and service fix
   }
   async function ready(page) { await status(page).getByText('Connected. Checklist for this trip.', {exact:true}).waitFor({state:'attached'}); }
   async function saved(page) { await status(page).getByText('Saved to this trip.', {exact:true}).waitFor({state:'attached'}); }
+
+  await t.test('RV prepares its own weather and image cache and can refresh it manually', async () => {
+    const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true,width:390,media:true});
+    const namespace = 'rv_trip_media-trip:';
+    const image = 'https://images.example.test/landscape.svg';
+    const brokenImage = 'https://images.example.test/broken.svg';
+    const wikiCalls = [];
+    let releaseWiki;
+    const wikiGate = new Promise(resolve => { releaseWiki = resolve; });
+    try {
+      await ctx.route('https://en.wikipedia.org/w/api.php?**', async route => {
+        wikiCalls.push(new URL(route.request().url()).searchParams.get('titles'));
+        await wikiGate;
+        return route.fulfill({json:{query:{pages:{
+          1:{title:'Fixture landscape',original:{source:image}},
+          2:{title:'Fixture missing'},
+          3:{title:'Fixture broken',original:{source:brokenImage}},
+        }}},headers:{'Access-Control-Allow-Origin':'*'}});
+      });
+      await ctx.route(image, route => route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="360" height="160"><rect width="360" height="160" fill="#2563eb"/><path d="M0 160L110 45 190 119 250 66 360 160Z" fill="#bfdbfe"/></svg>'}));
+      await ctx.route(brokenImage, route => route.abort());
+      await go(page,'media-trip');
+      const percentage = page.locator('#sync-percentage');
+      const syncStatus = page.locator('#sync-status-text');
+      const indicator = page.locator('#sync-status-indicator');
+      const cache = key => page.evaluate(key => localStorage.getItem(key), namespace+key);
+      await syncStatus.getByText('Downloading Images...', {exact:true}).waitFor();
+      assert.equal(await percentage.innerText(), '10%');
+      assert.equal(await cache('rv_sync_completed'), null);
+      assert.deepEqual(JSON.parse(await cache('rv_w_0_0')), { temp:18, icon:'fa-sun text-amber-400' });
+      assert.match(await indicator.innerText(), /syncing/i);
+      if (process.env.RV_TEST_SCREENSHOTS) await page.screenshot({path:process.env.RV_TEST_SCREENSHOTS+'/rv-cache-progress.png',animations:'disabled'});
+      releaseWiki();
+      await syncStatus.getByText('Sync Complete!', {exact:true}).waitFor();
+      assert.equal(await percentage.innerText(), '100%');
+      assert.equal(await cache('rv_sync_completed'), 'true');
+      assert.equal(await cache('rv_img_Fixture landscape'), image);
+      assert.equal(await cache('rv_img_Fixture missing'), 'null');
+      assert.equal(await page.evaluate(() => localStorage.getItem('rv_img_Fixture landscape')), null);
+      await indicator.getByText('Cache Ready', {exact:true}).waitFor();
+      await page.waitForFunction(image => [...document.querySelectorAll('#content-area img')].some(img => img.src === image && img.naturalWidth > 0),image);
+      await page.reload();
+      await indicator.getByText('Cache Ready', {exact:true}).waitFor();
+      assert.equal(wikiCalls.length, 1, 'cached launch does not query Wikipedia');
+      await hub(page);
+      const refresh = page.getByRole('button', {name:'Sync Data', exact:true});
+      await refresh.evaluate(button => { button.click(); button.click(); });
+      await syncStatus.getByText('Sync Complete!', {exact:true}).waitFor();
+      assert.equal(await percentage.innerText(), '100%');
+      assert.deepEqual(wikiCalls, Array(2).fill('Fixture landscape|Fixture missing|Fixture broken'));
+      assert.deepEqual(errors, []);
+    } finally { releaseWiki(); await ctx.close(); }
+  });
 
   await t.test('Our Trips shows the Italy deck with one or three plans, no absent pins, and no RV-only options', async () => {
     const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true,width:390});
