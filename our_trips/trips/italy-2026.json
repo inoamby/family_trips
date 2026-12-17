@@ -1,0 +1,1050 @@
+{
+  "version": 2,
+  "id": "italy-2026",
+  "title": "Italy Family Trip",
+  "dateLabel": "May 27–Jun 7, 2026",
+  "transportMode": "Car",
+  "camps": [
+    {
+      "id": "milan-airport",
+      "shortName": "Milan airport",
+      "title": "Arrival: Milan airport area",
+      "campSite": {
+        "name": "Milan airport area"
+      },
+      "days": [
+        {
+          "dayLabel": "May 27 - Day 1",
+          "globalIndex": 0,
+          "title": "Day 1: Landing & Rest",
+          "optionA": {
+            "type": "Arrival and rest",
+            "title": "Landing & Rest",
+            "desc": "Evening: Land at Malpensa Airport at 22:00. Clear customs and collect the rental car. Drive 10 minutes to your nearby airport hotel and put the kids straight to bed.",
+            "tags": [
+              "20°C (Airport)",
+              "0.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "10m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Baby carrier or stroller",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Comfortable travel clothes. Have a warm sweater ready for the kids when leaving the airport."
+            },
+            "gfEats": [],
+            "foodNote": "🍽️ GF Lunch/Dinner: Grab a late snack at the airport or rely on travel snacks packed from home due to the late 22:00 arrival.",
+            "places": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "aosta-valley",
+      "shortName": "Aosta Valley",
+      "title": "Introd and the Aosta Valley",
+      "campSite": {
+        "name": "Introd, Aosta Valley"
+      },
+      "days": [
+        {
+          "dayLabel": "May 28 - Day 2",
+          "globalIndex": 1,
+          "title": "Day 2: Supermarkets & Settling In",
+          "optionA": {
+            "type": "Option A (Nature)",
+            "title": "Supermarkets & Settling In · Option A (Nature)",
+            "desc": "Morning: Slow start. Drive to Esselunga di Gallarate for groceries. 1.5-hour drive into Aosta Valley. Afternoon: Check into Introd. Visit Parc Animalier d'Introd to see ibex, chamois, marmots, owls, and deer on wide stroller-friendly trails.",
+            "tags": [
+              "13°C (Hills)",
+              "2km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h 45m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Baby carrier or stroller",
+                "Light Fleeces/Sweaters",
+                "Snacks for the drive",
+                "Tablet for the drive",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: T-shirt + leggings. Pack a cozy sweater for the baby & adults for wooded afternoon shade."
+            },
+            "gfEats": [
+              {
+                "name": "Lo Tatà (Introd)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Lo Tatà (Introd) Very close to the park. Authentic local food with a friendly atmosphere; they are familiar with dietary restrictions.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Lo+Tatà+Introd"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Lo Tatà (Introd) Very close to the park. Authentic local food with a friendly atmosphere; they are familiar with dietary restrictions.",
+            "places": [
+              {
+                "name": "Esselunga di Gallarate",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Esselunga+di+Gallarate"
+              },
+              {
+                "name": "Parc Animalier d'Introd",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Parc+Animalier+d'Introd"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Esselunga+di+Gallarate"
+          },
+          "optionB": {
+            "type": "Option B (Town)",
+            "title": "Supermarkets & Settling In · Option B (Town)",
+            "desc": "Morning: Drive to Aosta town. Stock up at Gros Cidac . Afternoon: Walk Aosta Town Center and visit the Roman Theater . Enjoy a long gelato break in the pedestrian zone.",
+            "tags": [
+              "21°C (Valley)",
+              "2.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h 30m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Stroller",
+                "Tablet for the drive",
+                "Shoes or sandals"
+              ],
+              "clothing": "Dress Code: Light layers suitable for city walking."
+            },
+            "gfEats": [
+              {
+                "name": "Trattoria degli Artisti (Aosta)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Trattoria degli Artisti (Aosta) Located in the center with a good understanding of gluten-free needs. Great for a sit-down meal amidst the ruins.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Trattoria+degli+Artisti+Aosta"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Trattoria degli Artisti (Aosta) Located in the center with a good understanding of gluten-free needs. Great for a sit-down meal amidst the ruins.",
+            "places": [
+              {
+                "name": "Gros Cidac",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Gros+Cidac+Aosta"
+              },
+              {
+                "name": "Aosta Town Center",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Aosta+Town+Center"
+              },
+              {
+                "name": "Roman Theater",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Teatro+Romano+Aosta"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Gros+Cidac+Aosta"
+          },
+          "sharedNotes": [
+            "📍 Esselunga di Gallarate : 15 mins from Malpensa. Massive hypermarket perfect for GF basics, diapers, and week-long supplies. Best if you choose Option A .",
+            "📍 Gros Cidac (Aosta) : Located right in Aosta town. Incredible local meats, Fontina cheese, and local goods. Best if you choose Option B ."
+          ]
+        },
+        {
+          "dayLabel": "May 29 - Day 3",
+          "globalIndex": 2,
+          "title": "Day 3: Nature's Roar",
+          "optionA": {
+            "type": "Option A (Falls)",
+            "title": "Nature's Roar · Option A (Falls)",
+            "desc": "Morning: Drive to Cogne. Hike Lillaz Waterfalls . An easy 1.5km loop, the falls are thunderous in May due to snowmelt. Afternoon: Relax at Sant'Orso Meadows in Cogne. Let the kids use the large playground while you enjoy the glacier views.",
+            "tags": [
+              "11°C (Falls)",
+              "1.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Rain Jackets",
+                "Snacks for the drive",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Base layer t-shirt with fleece & windbreaker. High-traction sneakers. Carrier wind-shield."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Lou Ressignon (Cogne)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Lou Ressignon (Cogne) Excellent and highly rated for gluten-free traditional dishes (or opt for a meadow picnic).",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ristorante+Lou+Ressignon+Cogne"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Lou Ressignon (Cogne) Excellent and highly rated for gluten-free traditional dishes (or opt for a meadow picnic).",
+            "places": [
+              {
+                "name": "Lillaz Waterfalls",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Cascate+di+Lillaz"
+              },
+              {
+                "name": "Sant'Orso Meadows",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Prati+di+Sant'Orso+Cogne"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Cascate+di+Lillaz"
+          },
+          "optionB": {
+            "type": "Option B (Fort)",
+            "title": "Nature's Roar · Option B (Fort)",
+            "desc": "Morning: Drive down the valley to Forte di Bard . Ride the futuristic glass elevators to the top level. Afternoon: Explore the Museum of the Alps inside the fort (interactive for kids). Stop in the tiny medieval village of Bard for a snack.",
+            "tags": [
+              "18°C (Fort)",
+              "1km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h 10m Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Light Jackets",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Comfortable indoor walking clothes."
+            },
+            "gfEats": [
+              {
+                "name": "La Polveriera (Inside the Fort)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: La Polveriera (Inside the Fort) Convenient for families mid-tour. Offers safe allergen handling.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=La+Polveriera+Forte+di+Bard"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: La Polveriera (Inside the Fort) Convenient for families mid-tour. Offers safe allergen handling.",
+            "places": [
+              {
+                "name": "Forte di Bard",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Forte+di+Bard"
+              },
+              {
+                "name": "Museum of the Alps",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Museum+of+the+Alps+Forte+di+Bard"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Forte+di+Bard"
+          },
+          "optionC": {
+            "type": "Option C (Alpacas)",
+            "title": "Nature's Roar · Option C (Alpacas)",
+            "desc": "Morning: Drive to Alpaca Sapé (Doues). Enjoy a guided 1.5-hour nature walk where the kids get to lead their own alpacas! (Must book via WhatsApp/Instagram in advance). Afternoon: Drive down to the Aosta-Pila Gondola parking. Ride the cable car 20 mins up to Pila for ice cream and panoramic valley views.",
+            "tags": [
+              "18°C (Valley)",
+              "2km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "40m Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Light Jackets",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Comfortable outdoor wear for walking with animals, light jacket for the mountain gondola."
+            },
+            "gfEats": [],
+            "foodNote": "🍽️ GF Lunch: Enjoy a meal at one of the mountain-view cafes in Pila, or grab GF snacks before taking the gondola back down.",
+            "places": [
+              {
+                "name": "Alpaca Sapé",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Alpaca+Sape"
+              },
+              {
+                "name": "Aosta-Pila Gondola",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Aosta-Pila+gondola"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Alpaca+Sape"
+          }
+        },
+        {
+          "dayLabel": "May 30 - Day 4",
+          "globalIndex": 3,
+          "title": "Day 4: Castles & Gardens",
+          "optionA": {
+            "type": "Option A (Gardens)",
+            "title": "Castles & Gardens · Option A (Gardens)",
+            "desc": "Morning: Explore Sarre Royal Castle and see the famous \"Horn Gallery\". Afternoon: Spread a blanket in the Castle Gardens. It's a very flat, safe grassy area for the baby to crawl while you relax.",
+            "tags": [
+              "15°C (Valley)",
+              "1km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "30m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Baby carrier or stroller",
+                "Picnic Lunch",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Fleeces or light down jackets. Wrap baby in full fleece suit."
+            },
+            "gfEats": [],
+            "foodNote": "🍽️ GF Lunch: Picnic in the Gardens This is a low-key day. Best to have a light lunch back at your Airbnb or a simple picnic in the gardens.",
+            "places": [
+              {
+                "name": "Sarre Royal Castle",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Castello+Reale+di+Sarre"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Castello+Reale+di+Sarre"
+          },
+          "optionB": {
+            "type": "Option B (Castle)",
+            "title": "Castles & Gardens · Option B (Castle)",
+            "desc": "Morning: Visit Fénis Castle . Take the guided tour to see the colorful frescoes and the double defensive walls. Afternoon: Drive to nearby Nus for a slow lunch, then head back to Introd for a relaxed afternoon indoors or by the local stream.",
+            "tags": [
+              "15°C (Valley - Rain)",
+              "1.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "50m Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Umbrellas",
+                "Warm baby fleece",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Keep umbrellas in the car. Sturdy, warm shoes."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Comtes de Challant (Fénis)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Comtes de Challant (Fénis) Just a short walk from the castle, very accommodating for children and offers GF pasta/risotto.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ristorante+Comtes+de+Challant+Fenis"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Comtes de Challant (Fénis) Just a short walk from the castle, very accommodating for children and offers GF pasta/risotto.",
+            "places": [
+              {
+                "name": "Fénis Castle",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Castello+di+Fénis"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Castello+di+Fénis"
+          }
+        },
+        {
+          "dayLabel": "May 31 - Day 5",
+          "globalIndex": 4,
+          "title": "Day 5: High Peaks",
+          "optionA": {
+            "type": "Opt A (Skyway)",
+            "title": "High Peaks · Opt A (Skyway)",
+            "desc": "Morning: Take the Skyway Monte Bianco to the Pavillon station (2,173m). Visit the \"Skyway For Kids\" playground. Afternoon: Explore the Saussurea Alpine Botanical Garden before taking the cable car back down.",
+            "tags": [
+              "7°C (Skyway)",
+              "1km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Warm baby fleece",
+                "Gloves",
+                "Beanies",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Warm winter gear! Puffer jackets, hats, gloves, sunblock, and sunglasses are mandatory."
+            },
+            "gfEats": [
+              {
+                "name": "Restaurant Bellevue (Pavillon Station)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Restaurant Bellevue (Pavillon Station) Buffet-style but high quality; they clearly label allergens. Eating at 2,000m with a view of the peaks is memorable.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Restaurant+Bellevue+Pavillon+Skyway"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Restaurant Bellevue (Pavillon Station) Buffet-style but high quality; they clearly label allergens. Eating at 2,000m with a view of the peaks is memorable.",
+            "places": [
+              {
+                "name": "Skyway Monte Bianco",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Skyway+Monte+Bianco+Pavillon"
+              },
+              {
+                "name": "Saussurea Alpine Botanical Garden",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Giardino+Botanico+Alpino+Saussurea"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Skyway+Monte+Bianco+Pavillon"
+          },
+          "optionB": {
+            "type": "Opt B (Val Ferret)",
+            "title": "High Peaks · Opt B (Val Ferret)",
+            "desc": "Morning: Take the scenic drive through Val Ferret . Park at the end of the public road. Afternoon: Take a very easy stroll along the flat valley floor river. Find a safe \"beach\" of pebbles for the kids to play in the water.",
+            "tags": [
+              "22°C (Valley)",
+              "2km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h 20m Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Snacks for the drive",
+                "Shoes or sandals"
+              ],
+              "clothing": "Dress Code: Valley drive is warm—t-shirts suffice."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Pizzeria L'Etoile (Val Ferret)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Pizzeria L'Etoile (Val Ferret) Very rustic and welcoming. Hearty mountain stews and polenta that are naturally GF.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ristorante+Pizzeria+L'Etoile+Val+Ferret"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Pizzeria L'Etoile (Val Ferret) Very rustic and welcoming. Hearty mountain stews and polenta that are naturally GF.",
+            "places": [
+              {
+                "name": "Val Ferret",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Val+Ferret+Courmayeur"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Val+Ferret+Courmayeur"
+          },
+          "optionC": {
+            "type": "Opt C (Cervinia)",
+            "title": "High Peaks · Opt C (Cervinia)",
+            "desc": "Morning: Drive to Breuil-Cervinia. Park and take the Matterhorn Cable Cars up to 3,480m to play in real summer snow. A thrilling high-altitude experience. Afternoon: Drive down 5 minutes to Lac Bleu . A tiny, stunning blue lake perfect for a scenic picnic and feeding ducks.",
+            "tags": [
+              "5°C (Summit)",
+              "1km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h 10m Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Warm baby fleece",
+                "Gloves",
+                "Beanies",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Full winter gear for the snowy peak! Puffer jackets, gloves, hats, and high-SPF sunscreen."
+            },
+            "gfEats": [],
+            "foodNote": "🍽️ GF Lunch: Eat at the peak or bring your own picnic to enjoy at Lac Bleu (as the lake isn't overly touristy).",
+            "places": [
+              {
+                "name": "Matterhorn Cable Cars",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Breuil-Cervinia+Plan+Maison+Cable+Car"
+              },
+              {
+                "name": "Lac Bleu",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Lac+Bleu+Cervinia"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Breuil-Cervinia+Plan+Maison+Cable+Car"
+          }
+        },
+        {
+          "dayLabel": "Jun 01 - Day 6",
+          "globalIndex": 5,
+          "title": "Day 6: High Alpine Lakes",
+          "optionA": {
+            "type": "Option A (Lake)",
+            "title": "High Alpine Lakes · Option A (Lake)",
+            "desc": "Morning: Drive to Colle San Carlo. Hike 45 mins to Lake Arpy . Wide, gentle forest walk. Afternoon: Spend a long afternoon by the lake. It's a perfect spot for skipping stones. Hike back at a slow pace.",
+            "tags": [
+              "10°C (Lake)",
+              "3km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Picnic Lunch",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Active hiking pants, sneakers, layered fleece & windbreaker. Sun hats and sunscreen are essential."
+            },
+            "gfEats": [],
+            "foodNote": "🍽️ GF Lunch: Picnic Mandatory! There are no restaurants at the lake. Pack some high-quality GF bread and local meats from Gros Cidac.",
+            "places": [
+              {
+                "name": "Lake Arpy",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Lago+d'Arpy"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Lago+d'Arpy"
+          },
+          "optionB": {
+            "type": "Option B (Village)",
+            "title": "High Alpine Lakes · Option B (Village)",
+            "desc": "Morning: Stroll through Pré-Saint-Didier . Visit the local artisanal chocolate shops and bakeries. Afternoon: Find the village playground with views of the Mont Blanc massif. Have a slow \"merenda\" (afternoon snack).",
+            "tags": [
+              "20°C (Valley)",
+              "2km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "50m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Baby carrier or stroller",
+                "Light Fleeces/Sweaters",
+                "Shoes or sandals"
+              ],
+              "clothing": "Dress Code: Casual village wear."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Pizzeria l'Escale",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Pizzeria l'Escale A cozy spot in the village with a dedicated gluten-free menu.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Pizzeria+l'Escale+Pre-Saint-Didier"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Pizzeria l'Escale A cozy spot in the village with a dedicated gluten-free menu.",
+            "places": [
+              {
+                "name": "Pré-Saint-Didier",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Pré-Saint-Didier"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Pré-Saint-Didier"
+          }
+        },
+        {
+          "dayLabel": "Jun 02 - Day 7",
+          "globalIndex": 6,
+          "title": "Day 7: Open Spaces",
+          "optionA": {
+            "type": "Opt A (Park)",
+            "title": "Open Spaces · Opt A (Park)",
+            "desc": "Morning: Head to Gressan Recreation Park . Rent a family bike or just walk the paved paths. Afternoon: Use the large \"Les Îles\" playground and feed the ducks at the small pond. Very easy logistics for the baby.",
+            "tags": [
+              "18°C (Valley)",
+              "2.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "30m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Stroller",
+                "Rain Jackets",
+                "Picnic Lunch",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Have packable waterproof jackets in your backpack. Rain is expected around 15:00."
+            },
+            "gfEats": [],
+            "foodNote": "🍽️ GF Lunch: Picnic on-site This day is very active. A packed lunch in the park is much easier with three kids than trying to find a restaurant mid-play.",
+            "places": [
+              {
+                "name": "Gressan Recreation Park",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Area+Verde+Les+Iles+Gressan"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Area+Verde+Les+Iles+Gressan"
+          },
+          "optionB": {
+            "type": "Opt B (Space)",
+            "title": "Open Spaces · Opt B (Space)",
+            "desc": "Morning: Sleep in and enjoy a long breakfast in Introd. Afternoon: Drive up to the Saint-Barthélemy Planetarium to attend a family show.",
+            "tags": [
+              "18°C (Indoor)",
+              "1km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h 10m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Baby carrier or stroller",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Casual indoor wear."
+            },
+            "gfEats": [
+              {
+                "name": "Osteria del Passet",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Osteria del Passet Small, traditional, and very friendly. Best to call ahead to ensure they have GF options ready.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Osteria+del+Passet+Saint-Barthelemy"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Osteria del Passet Small, traditional, and very friendly. Best to call ahead to ensure they have GF options ready.",
+            "places": [
+              {
+                "name": "Saint-Barthélemy Planetarium",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Osservatorio+Astronomico+della+Regione+Autonoma+Valle+d'Aosta"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Osservatorio+Astronomico+della+Regione+Autonoma+Valle+d'Aosta"
+          },
+          "optionC": {
+            "type": "Opt C (Ponies)",
+            "title": "Open Spaces · Opt C (Ponies)",
+            "desc": "Morning: Drive to Sunny Ranch Antey for 25-minute pony rides (book in advance). A great pastoral setting for the kids. Afternoon: Drive further up the valley to Lago Gover . It has a beautiful tiny lake, a massive grass area for frisbee, and a great playground.",
+            "tags": [
+              "18°C (Valley)",
+              "1.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h 20m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Baby carrier or stroller",
+                "Picnic Lunch",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Casual activewear. Bring a light jacket as Lago Gover is at a slightly higher elevation."
+            },
+            "gfEats": [
+              {
+                "name": "La Pineta",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Pack a lunch to eat on the grass at Lago Gover, or grab GF toasts at La Pineta nearby if their kitchen is closed.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Bar+Birreria+Pizzeria+La+Pineta"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Pack a lunch to eat on the grass at Lago Gover, or grab GF toasts at La Pineta nearby if their kitchen is closed.",
+            "places": [
+              {
+                "name": "Sunny Ranch Antey",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Sunny+Ranch+Antey"
+              },
+              {
+                "name": "Lago Gover",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Lago+Gover"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Sunny+Ranch+Antey"
+          }
+        },
+        {
+          "dayLabel": "Jun 03 - Day 8",
+          "globalIndex": 7,
+          "title": "Day 8: Slow Alpine Living",
+          "optionA": {
+            "type": "Opt A (River Hike)",
+            "title": "Slow Alpine Living · Opt A (River Hike)",
+            "desc": "Morning: Take the flat walk towards Valnontey (very easy for carriers). Afternoon: Relax at a cafe in Cogne Square while the kids play in the nearby park area.",
+            "tags": [
+              "21°C (Warm sun)",
+              "3km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Baby carrier or stroller",
+                "Sun Hats",
+                "Light Fleeces/Sweaters",
+                "Shoes or sandals"
+              ],
+              "clothing": "Dress Code: Lightweight t-shirts, shorts or hiking trousers, sunglasses, and sun hats."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Valnontey",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Valnontey Perfect post-walk lunch before heading to the square. Accustomed to hikers with dietary needs.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ristorante+Valnontey+Cogne"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Valnontey Perfect post-walk lunch before heading to the square. Accustomed to hikers with dietary needs.",
+            "places": [
+              {
+                "name": "Valnontey",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Valnontey+Cogne"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Valnontey+Cogne"
+          },
+          "optionB": {
+            "type": "Opt B (Cheese)",
+            "title": "Slow Alpine Living · Opt B (Cheese)",
+            "desc": "Morning: Visit a Fontina Caseificio in Saint-Christophe for a tour of the aging caves. Afternoon: Go to the Maison des Anciens Remèdes in Jovençan—an interactive museum about mountain herbs.",
+            "tags": [
+              "21°C (Indoor/Caves)",
+              "1.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "50m Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Light Fleeces/Sweaters",
+                "Money for local goods",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Bring a light pullover for the cold cheese caves."
+            },
+            "gfEats": [],
+            "foodNote": "🍽️ GF Lunch: Cook at Airbnb Since you'll be touring cheese cellars, it's a great day to eat a late lunch back at the Airbnb using local ingredients.",
+            "places": [
+              {
+                "name": "Fontina Caseificio",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Centro+Visitatori+Cooperativa+Produttori+Latte+e+Fontina"
+              },
+              {
+                "name": "Maison des Anciens Remèdes",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Maison+des+Anciens+Remedes+Jovencan"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Centro+Visitatori+Cooperativa+Produttori+Latte+e+Fontina"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lake-maggiore",
+      "shortName": "Lake Maggiore",
+      "title": "Lake Maggiore and departure",
+      "campSite": {
+        "name": "Lake Maggiore area"
+      },
+      "days": [
+        {
+          "dayLabel": "Jun 04 - Day 9",
+          "globalIndex": 8,
+          "title": "Day 9: Transfer to the Lake",
+          "optionA": {
+            "type": "Opt A (Island)",
+            "title": "Transfer to the Lake · Opt A (Island)",
+            "desc": "Morning: Drive 1.5 hours to Orta San Giulio. Take the ferry to Isola San Giulio . Afternoon: Walk the \"Way of Silence.\" Return to the mainland and check into your Lake Maggiore accommodation in the late afternoon.",
+            "tags": [
+              "23°C (Sunny)",
+              "1.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "2h Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Light Fleeces/Sweaters",
+                "Sun Hats",
+                "Tablet for the drive",
+                "Shoes or sandals"
+              ],
+              "clothing": "Dress Code: Breezy linen, short sleeves. Carry a light hoodie for open boats on the water."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Venus (Orta San Giulio)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Venus (Orta San Giulio) Right on the water. Well-versed in GF catering and the view is spectacular.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ristorante+Venus+Orta+San+Giulio"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Venus (Orta San Giulio) Right on the water. Well-versed in GF catering and the view is spectacular.",
+            "places": [
+              {
+                "name": "Isola San Giulio",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Isola+San+Giulio+Orta"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Isola+San+Giulio+Orta"
+          },
+          "optionB": {
+            "type": "Opt B (Town)",
+            "title": "Transfer to the Lake · Opt B (Town)",
+            "desc": "Morning: Drive to Orta San Giulio village . Explore the car-free stone streets. Afternoon: Have lunch in the main piazza. If raining, visit the Sacro Monte di Orta via a short, easy drive up the hill.",
+            "tags": [
+              "23°C (Overcast)",
+              "2km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "2h Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Stroller",
+                "Umbrellas",
+                "Tablet for the drive",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Casual town wear. Travel umbrellas."
+            },
+            "gfEats": [
+              {
+                "name": "Leon d'Oro",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Leon d'Oro Located in the main square. Solid GF menu and easy to keep an eye on the kids playing in the piazza.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Leon+d'Oro+Orta+San+Giulio"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Leon d'Oro Located in the main square. Solid GF menu and easy to keep an eye on the kids playing in the piazza.",
+            "places": [
+              {
+                "name": "Orta San Giulio village",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Orta+San+Giulio"
+              },
+              {
+                "name": "Sacro Monte di Orta",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Sacro+Monte+di+Orta"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Orta+San+Giulio"
+          }
+        },
+        {
+          "dayLabel": "Jun 05 - Day 10",
+          "globalIndex": 9,
+          "title": "Day 10: Islands & Safari",
+          "optionA": {
+            "type": "Opt A (Isola Madre)",
+            "title": "Islands & Safari · Opt A (Isola Madre)",
+            "desc": "Morning: Take the boat from Stresa to Isola Madre . Explore the botanical gardens and the white peacocks. Afternoon: Visit the Puppet Museum inside the island's Palace. Take the ferry back and walk the Stresa promenade.",
+            "tags": [
+              "24°C (Lake)",
+              "2km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "0m (Ferry)",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Baby carrier or stroller",
+                "Light Jackets",
+                "Shoes or sandals"
+              ],
+              "clothing": "Dress Code: Breathable summer wear. Bring a light down vest/jacket for late PM ferry breezes."
+            },
+            "gfEats": [
+              {
+                "name": "Mamma Mia (Stresa)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Mamma Mia (Stresa) Eating on the islands is expensive. Grab a snack there and have proper lunch back in Stresa at Mamma Mia (famous for GF options).",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Mamma+Mia+Stresa"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Mamma Mia (Stresa) Eating on the islands is expensive. Grab a snack there and have proper lunch back in Stresa at Mamma Mia (famous for GF options).",
+            "places": [
+              {
+                "name": "Isola Madre",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Isola+Madre+Stresa"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Isola+Madre+Stresa"
+          },
+          "optionB": {
+            "type": "Opt B (Villa Zoo)",
+            "title": "Islands & Safari · Opt B (Villa Zoo)",
+            "desc": "Morning: Visit Villa Pallavicino . Spend time in the petting zoo area with goats and deer. Afternoon: Use the villa's massive playground and enjoy a picnic under the ancient sequoia trees.",
+            "tags": [
+              "24°C (Park)",
+              "2.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "10m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Stroller",
+                "Picnic Lunch",
+                "Shoes or sandals"
+              ],
+              "clothing": "Dress Code: Walk-friendly sneakers or sandals."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Pizzeria Lo Stornello",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Pizzeria Lo Stornello A certified AIC (Celiac Association) restaurant in Stresa.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ristorante+Lo+Stornello+Stresa"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Pizzeria Lo Stornello A certified AIC (Celiac Association) restaurant in Stresa.",
+            "places": [
+              {
+                "name": "Villa Pallavicino",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Parco+Pallavicino+Stresa"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Parco+Pallavicino+Stresa"
+          }
+        },
+        {
+          "dayLabel": "Jun 06 - Day 11",
+          "globalIndex": 10,
+          "title": "Day 11: Rollercoasters & Shores",
+          "optionA": {
+            "type": "Opt A (Mountain)",
+            "title": "Rollercoasters & Shores · Opt A (Mountain)",
+            "desc": "Morning: Take the cable car to Mottarone. Ride the Alpyland coaster (age 4+ can ride with you). Afternoon: Visit the Alpinia Botanical Garden at the mid-station for the best lake views before heading down.",
+            "tags": [
+              "15°C (Summit)",
+              "1.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "10m Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Fleece or Jacket for Peak",
+                "Sunscreen",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Requires fleece/jacket for the peak breeze."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Casa della Neve",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Casa della Neve Located near the top. Typical mountain food; they easily accommodate GF requests with polenta-based dishes.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ristorante+Casa+della+Neve+Mottarone"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Casa della Neve Located near the top. Typical mountain food; they easily accommodate GF requests with polenta-based dishes.",
+            "places": [
+              {
+                "name": "Alpyland",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Alpyland+Mottarone"
+              },
+              {
+                "name": "Alpinia Botanical Garden",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Giardino+Botanico+Alpinia"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Alpyland+Mottarone"
+          },
+          "optionB": {
+            "type": "Opt B (Beach)",
+            "title": "Rollercoasters & Shores · Opt B (Beach)",
+            "desc": "Morning: Drive 30 mins north to Cannobio . Stroll the wide, paved lakefront. Afternoon: Let the kids play at the Lido (beach) . The water is shallow and safe for splashing.",
+            "tags": [
+              "25°C (Beach)",
+              "2km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "1h Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Stroller",
+                "Swimwear & Towels",
+                "Sandals",
+                "Sun Hats"
+              ],
+              "clothing": "Dress Code: Pure beach mode - wear swimwear under light clothes. Bring towels and water shoes."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Pizzeria Sancarlo",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Pizzeria Sancarlo Right on the promenade. They offer GF pizza and pasta and have plenty of outdoor seating to watch the lake.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ristorante+Pizzeria+Sancarlo+Cannobio"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Pizzeria Sancarlo Right on the promenade. They offer GF pizza and pasta and have plenty of outdoor seating to watch the lake.",
+            "places": [
+              {
+                "name": "Cannobio",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Cannobio+Lake+Maggiore"
+              },
+              {
+                "name": "Lido (beach)",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Lido+di+Cannobio"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Cannobio+Lake+Maggiore"
+          }
+        },
+        {
+          "dayLabel": "Jun 07 - Day 12",
+          "globalIndex": 11,
+          "title": "Day 12: Departure Day",
+          "optionA": {
+            "type": "Opt A (Forest)",
+            "title": "Departure Day · Opt A (Forest)",
+            "desc": "Morning: Pack and check out. Drive to Lagoni di Mercurago . Afternoon: Gentle walk through the woods to tire the kids out. Head towards Arona for dinner before the 30-min drive to Malpensa.",
+            "tags": [
+              "22°C (Arona)",
+              "2.5km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "55m Drive",
+              "strollerOrCarrier": "Carrier",
+              "packingList": [
+                "Baby carrier",
+                "Shoes or sandals"
+              ],
+              "clothing": "Dress Code: Travel-friendly layers. Joggers, slip-on shoes for airport security. Baby in footie sleepsuit."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Pizzeria Da Aldo (Arona)",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Pizzeria Da Aldo (Arona) A local favorite with excellent GF pizza and a very welcoming atmosphere for families.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Pizzeria+Da+Aldo+Arona"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Pizzeria Da Aldo (Arona) A local favorite with excellent GF pizza and a very welcoming atmosphere for families.",
+            "places": [
+              {
+                "name": "Lagoni di Mercurago",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Lagoni+di+Mercurago"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Lagoni+di+Mercurago"
+          },
+          "optionB": {
+            "type": "Opt B (Museum)",
+            "title": "Departure Day · Opt B (Museum)",
+            "desc": "Morning: Slow lakeside breakfast before driving towards the airport area. Afternoon: Spend 3-4 hours at Volandia Flight Museum . Massive indoor play area to burn energy before the 22:55 flight.",
+            "tags": [
+              "22°C (Airport)",
+              "2km Walk"
+            ],
+            "wikiTopics": [],
+            "logistics": {
+              "travelTime": "45m Drive",
+              "strollerOrCarrier": "Stroller OK",
+              "packingList": [
+                "Stroller",
+                "Light Jackets",
+                "Shoes"
+              ],
+              "clothing": "Dress Code: Travel-ready layers. Keep a light rain shell handy for the final rental car drop-off."
+            },
+            "gfEats": [
+              {
+                "name": "Ristorante Samarcanda",
+                "type": "GF food note from the original itinerary",
+                "note": "🍽️ GF Lunch: Ristorante Samarcanda Near the airport. They have a massive menu and are very reliable for GF safety.",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Ristorante+Samarcanda+Somma+Lombardo"
+              }
+            ],
+            "foodNote": "🍽️ GF Lunch: Ristorante Samarcanda Near the airport. They have a massive menu and are very reliable for GF safety.",
+            "places": [
+              {
+                "name": "Volandia Flight Museum",
+                "mapLink": "https://www.google.com/maps/search/?api=1&query=Volandia+Parco+e+Museo+del+Volo"
+              }
+            ],
+            "mapLink": "https://www.google.com/maps/search/?api=1&query=Volandia+Parco+e+Museo+del+Volo"
+          }
+        }
+      ]
+    }
+  ],
+  "sourceNote": "Archived itinerary. Venue, weather and gluten-free notes come from the original and have not been rechecked."
+}
