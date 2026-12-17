@@ -2544,6 +2544,7 @@
 
   <!-- ==================== APPLICATION LOGIC & FIREBASE MODULAR SDK v10 ==================== -->
   <script type="module">
+    import { buildShoppingListShareText } from "./src/shopping-share.js";
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { initializeAuth, browserLocalPersistence, indexedDBLocalPersistence, browserPopupRedirectResolver,
       GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut }
@@ -4108,21 +4109,6 @@
 
     // ==================== SHARE SHOPPING LIST VIA CLIPBOARD EXPORT ====================
 
-    /** Builds one plain-text line for each item that still needs to be purchased. */
-    function buildShoppingListShareText() {
-      const cleanField = (value) => String(value ?? "").replace(/[\r\n]+/g, " ").trim();
-      return Array.from(state.shoppingItems.values())
-        .filter((item) => !item.checked)
-        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
-        .map((item) => {
-          const quantity = cleanField(item.quantity);
-          const name = cleanField(item.name);
-          const note = cleanField(item.note);
-          return [quantity, name, note ? `(${note})` : ""].filter(Boolean).join(" ");
-        })
-        .join("\n");
-    }
-
     async function copyTextToSystemClipboard(text) {
       if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
@@ -4148,7 +4134,7 @@
     async function handleShareShoppingList() {
       const target = captureShoppingTarget();
       if (!target) return;
-      const shareText = buildShoppingListShareText();
+      const shareText = buildShoppingListShareText(state.shoppingItems.values());
       if (!shareText) {
         showSaveConfirmation("אין פריטים שעדיין לא נקנו");
         return;
