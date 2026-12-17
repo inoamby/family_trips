@@ -113,7 +113,7 @@ await test('RV app and sharing flow run against isolated browser and service fix
     ['grocery_access_members/owner@example.test', { email: owner.email, role: 'owner', authUid: owner.uid }],
     ['grocery_access_members/member@example.test', { email: member.email, role: 'member', access: 'write' }],
   ]);
-  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','styles.css']);
+  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','styles.css']);
   const server = createServer(async (request, response) => {
     try {
       const target = new URL(request.url, 'http://fixture.test');
@@ -156,6 +156,10 @@ await test('RV app and sharing flow run against isolated browser and service fix
     await ctx.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin === origin) return route.continue();
+      if (url.hostname === 'unpkg.com' && url.pathname.endsWith('/leaflet.js')) {
+        const leaflet = `const layer=()=>({addTo(){return this},bindTooltip(){return this},on(){return this}}); window.L={map:()=>({setView(){return this},fitBounds(){},invalidateSize(){},removeLayer(){}}),control:{zoom:layer},tileLayer:layer,marker:layer,divIcon:x=>x};`;
+        return route.fulfill({contentType:'text/javascript',body:leaflet});
+      }
       if (url.hostname === 'cdn.tailwindcss.com') return route.fulfill({contentType:'text/javascript',body: process.env.RV_TEST_TAILWIND ? readFileSync(process.env.RV_TEST_TAILWIND,'utf8') : thinTailwind});
       if (!blockSdk && url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/10.14.1/')) {
         const body = firebase[url.pathname.split('/').at(-1)];
@@ -172,7 +176,13 @@ await test('RV app and sharing flow run against isolated browser and service fix
   const planner = page => page.locator('#nav-btn-planner').click();
   const config = page => page.locator('#rv-use-family').click();
   const status = page => page.locator('#sync-status-msg');
+  async function menu(page) {
+    const dialog=page.getByRole('dialog',{name:'Trip menu'});
+    if (!await dialog.isVisible()) await page.getByRole('button',{name:'Menu',exact:true}).click();
+    await dialog.waitFor();
+  }
   async function select(page,id) {
+    await menu(page);
     await Promise.all([page.waitForURL(url=>url.searchParams.get('trip')===id),page.locator('#itinerary-select').selectOption(id)]);
     await plannerTitle(page).waitFor();
   }
@@ -181,6 +191,7 @@ await test('RV app and sharing flow run against isolated browser and service fix
     await page.locator('#rv-sign-in').click();
   }
   async function grantUI(page, value) {
+    await menu(page);
     const form=page.locator('#rv-share-form');
     await form.locator('input').fill(member.email);
     await form.locator(`button[value="${value}"]`).click();
@@ -188,6 +199,44 @@ await test('RV app and sharing flow run against isolated browser and service fix
   }
   async function ready(page) { await status(page).getByText('Connected. Checklist for this trip.', {exact:true}).waitFor({state:'attached'}); }
   async function saved(page) { await status(page).getByText('Saved to this trip.', {exact:true}).waitFor({state:'attached'}); }
+
+  await t.test('Menu opens from every tab, traps and restores focus, and does not reconnect or write', async () => {
+    const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true,width:process.env.RV_TEST_SCREENSHOTS ? 390 : 680});
+    try {
+      const before=log.length;
+      await go(page,'short-trip'); await plannerTitle(page).waitFor();
+      const opener=page.getByRole('button',{name:'Menu',exact:true});
+      const dialog=page.getByRole('dialog',{name:'Trip menu'});
+      const close=page.getByRole('button',{name:'Close menu'});
+      assert.equal(await dialog.isVisible(),false);
+      assert.equal(await page.locator('#rv-app .trip-controls').count(),0);
+      assert.equal(await page.locator('#itinerary-select').count(),1);
+      assert.equal(await page.locator('#tab-hub #partner-sync-panel').count(),0);
+      for (const name of ['planner','map','hub']) {
+        await page.locator('#nav-btn-'+name).click();
+        await menu(page);
+        assert.equal(await opener.getAttribute('aria-expanded'),'true');
+        assert.equal(await close.evaluate(el=>el===document.activeElement),true);
+        await page.keyboard.press('Tab');
+        assert.equal(await dialog.evaluate(el=>el.contains(document.activeElement)),true);
+        if(name==='planner' && process.env.RV_TEST_SCREENSHOTS) await page.screenshot({path:process.env.RV_TEST_SCREENSHOTS+'/drawer-guest.png',animations:'disabled'});
+        if(name==='planner') await page.keyboard.press('Escape');
+        else if(name==='map') await page.mouse.click(2,100);
+        else await close.click();
+        await dialog.waitFor({state:'hidden'});
+        await page.waitForFunction(()=>document.activeElement?.id==='rv-menu-open' && document.activeElement.getAttribute('aria-expanded')==='false');
+        assert.equal(await opener.getAttribute('aria-expanded'),'false');
+      }
+      await planner(page);
+      if(process.env.RV_TEST_SCREENSHOTS) await page.screenshot({path:process.env.RV_TEST_SCREENSHOTS+'/drawer-closed.png',animations:'disabled'});
+      await go(page,'unlisted');
+      await page.getByRole('alert').getByText(/Open Menu/).waitFor();
+      await select(page,'long-trip');
+      assert.equal(await page.locator('#camp-nav button').count(),5);
+      assert.equal(log.length,before);
+      assert.deepEqual(errors,[]);
+    } finally {await ctx.close();}
+  });
 
   await t.test('no Firebase required for public trip switching, fields, legacy Flights and validation', async () => {
     const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true,width:process.env.RV_TEST_SCREENSHOTS ? 390 : 680});
@@ -238,19 +287,19 @@ await test('RV app and sharing flow run against isolated browser and service fix
     const alice=await context(), admin=await context();
     try {
       const {page}=alice;
-      await go(page,'short-trip'); await plannerTitle(page).waitFor(); await hub(page); await config(page); await signIn(page,member);
+      await go(page,'short-trip'); await plannerTitle(page).waitFor(); await menu(page); await config(page); await signIn(page,member);
       await status(page).getByText(/has not been shared/).waitFor();
       assert.equal(await page.locator('#rv-share-form').isVisible(),false);
       assert.equal(log.some(entry=>entry.path[0]==='rv_trip_checklists'),false);
       const other=admin.page;
-      await go(other,'short-trip'); await plannerTitle(other).waitFor(); await hub(other); await config(other); await signIn(other,owner);
+      await go(other,'short-trip'); await plannerTitle(other).waitFor(); await menu(other); await config(other); await signIn(other,owner);
       await ready(other);
       assert.equal(documents.has('rv_trip_checklists/short-trip'),false);
       assert.equal(log.some(entry=>entry.action==='write'),false);
       if (process.env.RV_TEST_SCREENSHOTS) {
         await other.setViewportSize({width: 390, height: 844});
         await other.locator('#rv-share-form').scrollIntoViewIfNeeded();
-        await other.screenshot({path: process.env.RV_TEST_SCREENSHOTS + '/owner-sharing.png',animations:'disabled'});
+        await other.screenshot({path: process.env.RV_TEST_SCREENSHOTS + '/drawer-owner.png',animations:'disabled'});
       }
       await grantUI(other,'grant');
       assert.deepEqual(documents.get('grocery_access_members/member@example.test'), { email: member.email, role:'member', access:'write',rvAccess:true });
@@ -271,7 +320,7 @@ await test('RV app and sharing flow run against isolated browser and service fix
       assert.equal(await checklist(page).isDisabled(),true);
       assert.doesNotMatch(await checklist(page).getAttribute('class'),/checked-item/);
       await select(page,'long-trip');
-      await hub(page); await status(page).getByText(/has not been shared/).waitFor();
+      await menu(page); await status(page).getByText(/has not been shared/).waitFor();
       assert.equal(documents.get('grocery_access_members/member@example.test').access,'write');
       assert.deepEqual(alice.errors,[]); assert.deepEqual(admin.errors,[]);
     } finally { await alice.ctx.close(); await admin.ctx.close(); }
