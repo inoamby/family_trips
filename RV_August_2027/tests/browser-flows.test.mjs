@@ -4,6 +4,7 @@
 // node --test RV_August_2027/tests/browser-flows.test.mjs
 // CHROME_BIN optionally selects a system Chromium.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import test from 'node:test';
@@ -24,12 +25,18 @@ const externalScripts = {
     style.textContent = '.hidden{display:none!important}.flex{display:flex}.flex-col{flex-direction:column}.translate-y-full{transform:translateY(100%)}.opacity-0{opacity:0}.pointer-events-none{pointer-events:none}.overflow-y-auto{overflow-y:auto}';
     document.head.appendChild(style);
   `,
-  'firebase-app.js': `export const initializeApp = () => ({ fixture: true });`,
+  'firebase-app.js': `export const initializeApp = (config, ...options) => {
+    (window.__fixtureFirebaseCalls ??= []).push(['app', config.projectId, options.length]);
+    return { fixture: true };
+  };`,
   'firebase-firestore.js': `
     const allowedIds = ${JSON.stringify([fixtureId, missingId, deniedId])};
     const fixtureState = { checklist: { [${JSON.stringify(firstGear)}]: true } };
     const instrument = window.__rvFixture = { subscriptions: [], stopped: [], writes: [] };
-    export const getFirestore = app => ({ app });
+    export const getFirestore = app => {
+      (window.__fixtureFirebaseCalls ??= []).push(['db', app.fixture]);
+      return { app };
+    };
     export function doc(db, collection, id) {
       if (!db.app.fixture || collection !== 'trips' || !allowedIds.includes(id)) throw new Error('Unexpected fixture document');
       return { collection, id };
@@ -120,6 +127,10 @@ function reportCoverage(t, entries, url) {
 test('RV browser baseline with no live external requests', { timeout: 40_000 }, async t => {
   const server = createServer((request, response) => {
     const target = new URL(request.url, 'http://localhost');
+    if (request.method === 'GET' && target.pathname === '/family_trips/shared/firebase-client.js') {
+      const shared = readFileSync(new URL('../../shared/firebase-client.js', import.meta.url));
+      return response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' }).end(shared);
+    }
     if (request.method === 'GET' && target.pathname === appPath) {
       const fixture = target.searchParams.get('embedded-test-fixture');
       if (fixture && !tripFixtures.has(fixture)) return response.writeHead(404).end();
@@ -164,6 +175,7 @@ test('RV browser baseline with no live external requests', { timeout: 40_000 }, 
   await startCoverage();
   await page.goto(url);
   await plannerTitle(page).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.__fixtureFirebaseCalls), [['app', 'euro-rv-planner', 0], ['db', true]]);
 
   await t.test('planner changes camp, day and option and restores the selection after reload', async () => {
     const initialTitle = await plannerTitle(page).innerText();
