@@ -288,7 +288,11 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     await row(page, 'ביצים').waitFor();
     assert.equal(await row(page, 'ביצים').getByRole('checkbox').isChecked(), true);
   });
-  await t.test('mobile shopping header and tabs fit with standard and larger browser text', async () => {
+  await t.test('mobile shopping layout fits and supports tap-to-edit and swipe-to-delete', async () => {
+    const longName = 'דגני בוקר מלאים עם שיבולת שועל וקקאו';
+    const longQuantity = '1234567890 ק״ג';
+    const longNote = 'אריזה משפחתית';
+    const longRow = row(page, longName);
     const cdp = await context.newCDPSession(page);
     const root = page.locator('html');
     const shopping = page.getByRole('tab', { name: 'רשימות קניות', exact: true });
@@ -311,6 +315,30 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
         shoppingIcon: box('#navTabShoppingBtn > svg'), catalogIcon: box('#navTabCatalogBtn > svg'),
         settings: box('#openSettingsDrawerBtn'), share: box('#shareShoppingListBtn'),
         nav: box('.bottom-nav'), add: box('#openAddShoppingItemBtn'),
+        rowControls: [...document.querySelectorAll('.shopping-row')].map(row => {
+          const controls = [...row.querySelectorAll('.checkbox-touch-box, .row-qty-btn, .row-text-wrap')].map(rect);
+          const name = row.querySelector('.row-text-wrap');
+          const quantity = row.querySelector('.row-qty-val');
+          const singleLine = node => {
+            const range = new Range();
+            range.selectNodeContents(node);
+            return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+          };
+          return {
+            box: rect(row), controls, deleteAction: rect(row.querySelector('.row-delete-action')),
+            buttonFaces: [...row.querySelectorAll('.row-qty-btn > span')].map(rect), stepper: rect(row.querySelector('.row-qty-stepper')), name: rect(name), quantity: rect(quantity),
+            nameLines: singleLine(name.querySelector('.row-item-name')),
+            noteLines: singleLine(name.querySelector('.row-item-note')), nameWidth: name.clientWidth, nameScroll: name.scrollWidth,
+            quantityWidth: quantity.clientWidth, quantityScroll: quantity.scrollWidth,
+            twoDigitsFit: (() => {
+              const value = quantity.textContent;
+              quantity.textContent = '12';
+              const fits = quantity.scrollWidth <= quantity.clientWidth + 1;
+              quantity.textContent = value;
+              return fits;
+            })(),
+          };
+        }),
         labelSize: parseFloat(getComputedStyle(document.querySelector('#navTabShoppingBtn')).fontSize),
       };
     });
@@ -324,6 +352,12 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
       const eggs = row(page, 'ביצים').getByRole('checkbox');
       await eggs.uncheck(); // Match the reported layout: no checked items.
       await page.locator('#clearPurchasedBtn').waitFor({ state: 'hidden' });
+      await page.locator('#openAddShoppingItemBtn').click();
+      await page.locator('#itemNameInput').fill(longName);
+      await page.locator('#itemQtyInput').fill(longQuantity);
+      await page.locator('#itemNoteInput').fill(longNote);
+      await page.locator('#shoppingFormSubmitBtn').click();
+      await longRow.waitFor();
       let standardLabelSize;
       for (const [width, font, theme] of [[390, 16, 'light'], [320, 16, 'light'], [320, 32, 'dark']]) {
         await page.setViewportSize({ width, height: 800 });
@@ -339,6 +373,28 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
         assert.equal(geom.width, width);
         assert.equal(geom.documentWidth, width);
         assert.ok(geom.targets.every(({ height, width }) => height >= 44 && width >= 44));
+        for (const { box, controls, deleteAction, buttonFaces, stepper, name, quantity, nameLines, noteLines } of geom.rowControls) {
+          assert.equal(controls.length, 4);
+          assert.ok(stepper.width <= (font === 16 ? 83 : 101), 'stepper leaves room for the item name');
+          assert.ok(deleteAction.right <= box.left + 1, 'delete is offscreen until the row is swiped');
+          for (const face of buttonFaces) assert.ok(Math.abs(face.width * 2 - quantity.width) < 1);
+          for (const [index, control] of controls.entries()) {
+            const minimumWidth = index === 1 || index === 2 ? 32 : 44;
+            assert.ok(control.width >= minimumWidth && control.height >= 44, 'each row control retains its intended tap target');
+            assert.ok(control.left >= box.left && control.right <= box.right, 'row control stays on the card');
+            sameRow(controls[0], control);
+          }
+          assert.ok(name.width > 0 && quantity.width > 0);
+          sameRow(controls[0], name);
+          sameRow(controls[0], quantity);
+          assert.equal(nameLines, 1);
+          assert.ok(noteLines <= 1);
+        }
+        const [short, , long] = geom.rowControls;
+        assert.ok(short.quantityScroll <= short.quantityWidth + 1, 'one-digit quantities fit');
+        assert.ok(short.twoDigitsFit, 'two-digit quantities fit even with enlarged text');
+        if (font === 16) assert.ok(short.nameScroll <= short.nameWidth + 1, 'a short name fits at standard size');
+        assert.ok(long.nameScroll > long.nameWidth && long.quantityScroll > long.quantityWidth, 'long text truncates rather than wrapping');
         assert.ok(geom.add.bottom <= geom.nav.top, 'navigation does not cover Add');
         for (const label of [geom.title, geom.count, geom.shopping, geom.catalog]) oneLine(label, width);
         sameRow(geom.title.glyphs, geom.settings);
@@ -360,9 +416,77 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
         }
         if (process.env.GROCERY_TEST_SCREENSHOTS) {
           await page.locator('#saveToast:popover-open').waitFor({ state: 'hidden' });
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.waitForFunction(() => window.scrollY === 0);
           await page.screenshot({path: `${process.env.GROCERY_TEST_SCREENSHOTS}/grocery-mobile-${width}-${theme}.png`, animations: 'disabled'});
         }
       }
+      const edit = longRow.getByRole('button', { name: /^ערוך שורה:/ });
+      const remove = longRow.getByRole('button', { name: /^מחק שורה:/ });
+      const form = page.locator('#shoppingFormModal');
+      const tap = async locator => {
+        const box = await locator.boundingBox();
+        const x = Math.round(box.x + box.width / 2);
+        const y = Math.round(box.y + box.height / 2);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      const bread = row(page, 'לחם');
+      const quantity = bread.locator('.row-qty-val');
+      await bread.scrollIntoViewIfNeeded();
+      await tap(bread.getByRole('button', { name: 'הגדל כמות' }));
+      await quantity.getByText('2', { exact: true }).waitFor();
+      await tap(bread.getByRole('button', { name: 'הקטן כמות' }));
+      await quantity.getByText('1', { exact: true }).waitFor();
+      assert.ok(!await form.isVisible(), 'quantity taps do not open Edit');
+      const writesBeforeEdit = await page.evaluate(() => window.__fixtureWrites.length);
+      await edit.scrollIntoViewIfNeeded();
+      await tap(edit);
+      await form.waitFor();
+      assert.equal(await page.locator('#itemNameInput').inputValue(), longName);
+      assert.equal(await page.locator('#itemQtyInput').inputValue(), longQuantity);
+      assert.equal(await page.locator('#itemNoteInput').inputValue(), longNote);
+      await page.locator('#closeShoppingFormBtn').click();
+      assert.equal(await page.evaluate(() => window.__fixtureWrites.length), writesBeforeEdit);
+
+      await root.evaluate(html => { html.style.removeProperty('font-size'); html.dataset.theme = 'light'; });
+      await eggs.uncheck();
+      await page.locator('#clearPurchasedBtn').waitFor({ state: 'hidden' });
+      const writesBeforeDelete = await page.evaluate(() => window.__fixtureWrites.length);
+      const cardHandle = await longRow.elementHandle();
+      const waitForReveal = () => page.waitForFunction(el => el.scrollLeft <= el.clientWidth - el.scrollWidth + 2, cardHandle);
+      await edit.focus();
+      await page.keyboard.press('Tab');
+      assert.equal(await remove.evaluate(el => el === document.activeElement), true, 'Delete can be reached without a swipe');
+      await waitForReveal();
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(el => Math.abs(el.scrollLeft) < 2, cardHandle);
+      await edit.blur();
+      await longRow.scrollIntoViewIfNeeded();
+      const card = await longRow.boundingBox();
+      const y = Math.round(card.y + card.height / 2);
+      const x = Math.round(card.x + 30);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let dx = 10; dx <= 120; dx += 10) {
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx, y }] });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await waitForReveal();
+      assert.ok(!await form.isVisible(), 'swipe does not open Edit');
+      assert.equal(await page.evaluate(() => window.__fixtureWrites.length), writesBeforeDelete, 'swipe only reveals Delete');
+      if (process.env.GROCERY_TEST_SCREENSHOTS) {
+        await page.locator('#saveToast:popover-open').waitFor({ state: 'hidden' });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.screenshot({path: `${process.env.GROCERY_TEST_SCREENSHOTS}/grocery-mobile-320-swipe.png`, animations: 'disabled'});
+      }
+      await tap(remove);
+      await page.locator('#confirmDeleteYesBtn').waitFor();
+      assert.equal(await page.evaluate(() => window.__fixtureWrites.length), writesBeforeDelete, 'Delete still requires confirmation');
+      await page.locator('#confirmDeleteYesBtn').click();
+      await longRow.waitFor({ state: 'detached' });
+      await cardHandle.dispose();
+      await eggs.check();
       await catalog.click();
       assert.equal(await catalog.getAttribute('aria-selected'), 'true');
       const catalogLayout = await layout();
@@ -481,7 +605,7 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     const element = await cucumber.elementHandle();
     assert.ok(element);
     const before = await page.evaluate(() => window.__fixtureWrites.length);
-    await cucumber.getByRole('button', { name: 'ערוך שורה' }).click();
+    await cucumber.getByRole('button', { name: /^ערוך שורה:/ }).click();
     await page.locator('#itemNoteInput').fill(' טרי ');
     await page.locator('#itemQtyInput').fill('');
     await page.locator('#shoppingFormSubmitBtn').click();
@@ -489,7 +613,7 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     assert.equal(await cucumber.locator('.row-qty-val').textContent(), '—');
     assert.equal(await cucumber.evaluate((current, prior) => current === prior, element), true);
     await element.dispose();
-    await cucumber.getByRole('button', { name: 'מחק שורה' }).click();
+    await cucumber.getByRole('button', { name: /^מחק שורה:/ }).click();
     await page.locator('#confirmDeleteYesBtn').click();
     await cucumber.waitFor({ state: 'detached' });
     assert.deepEqual(await page.evaluate(before => window.__fixtureWrites.slice(before), before), [
