@@ -120,12 +120,7 @@ async function copyList(page, expected) {
   await page.waitForFunction(async expected => await navigator.clipboard.readText() === expected, expected);
 }
 
-function reportInlineCoverage(t, coverage, pageUrl) {
-  // Combine V8 function counts across the two page loads. Match the module by
-  // source and URL to exclude harness scripts, the loading splash and Firebase.
-  const inlineModule = html.match(/<script type="module">([^]*?)<\/script>/)?.[1];
-  const scripts = coverage.filter(entry => entry.url === pageUrl && entry.source === inlineModule);
-  assert.ok(scripts.length, 'Coverage must include the app inline module');
+function reportFunctionCoverage(t, scripts, label) {
   const functions = new Map();
   for (const script of scripts) {
     for (const { functionName, ranges: [extent] } of script.functions) {
@@ -136,7 +131,25 @@ function reportInlineCoverage(t, coverage, pageUrl) {
   }
   assert.ok(functions.size, 'Coverage must include app functions');
   const covered = [...functions.values()].filter(Boolean).length;
-  t.diagnostic(`Inline app module: ${covered}/${functions.size} V8-reported function ranges executed (${(100 * covered / functions.size).toFixed(1)}%). Not line or whole-app coverage.`);
+  t.diagnostic(`${label}: ${covered}/${functions.size} V8-reported function ranges executed (${(100 * covered / functions.size).toFixed(1)}%). Not line or whole-app coverage.`);
+}
+
+function reportCoverage(t, coverage, pageUrl) {
+  // Combine V8 counts across page loads. Match the inline module by source as
+  // well as URL, and include only local application modules (not Firebase or mocks).
+  const inlineModule = html.match(/<script type="module">([^]*?)<\/script>/)?.[1];
+  const scripts = coverage.filter(entry => entry.url === pageUrl && entry.source === inlineModule);
+  assert.ok(scripts.length, 'Coverage must include the app inline module');
+  reportFunctionCoverage(t, scripts, 'Inline app module');
+  const localModulePrefix = new URL('src/', pageUrl).href;
+  const modules = new Map();
+  for (const script of coverage) {
+    if (!script.url.startsWith(localModulePrefix) || !script.source) continue;
+    const path = script.url.slice(localModulePrefix.length);
+    if (!modules.has(path)) modules.set(path, []);
+    modules.get(path).push(script);
+  }
+  for (const [name, entries] of [...modules].sort()) reportFunctionCoverage(t, entries, `src/${name}`);
 }
 
 test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => {
@@ -180,7 +193,15 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
   page.setDefaultTimeout(5_000);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.coverage.startJSCoverage({ resetOnNavigation: false });
+  const coverage = [];
+  const startCoverage = () => page.coverage.startJSCoverage({ resetOnNavigation: false });
+  // Save executed ranges before a reload discards the current JS context.
+  async function reloadWithCoverage() {
+    coverage.push(...await page.coverage.stopJSCoverage());
+    await startCoverage();
+    await page.reload();
+  }
+  await startCoverage();
   await page.goto(pageUrl);
 
   await t.test('loads the grocery stylesheet from the Pages subpath', async () => {
@@ -280,6 +301,31 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     assert.equal(await page.locator('.catalog-product-row').filter({ hasText: 'תפוחים' }).count(), 1);
     await page.locator('#navTabShoppingBtn').click();
   });
+  await t.test('edits a row in place and deletes only the selected row', async () => {
+    await tab(page, 'ירקנייה').click();
+    const cucumber = row(page, 'מלפפונים');
+    await cucumber.waitFor();
+    const element = await cucumber.elementHandle();
+    assert.ok(element);
+    const before = await page.evaluate(() => window.__fixtureWrites.length);
+    await cucumber.getByRole('button', { name: 'ערוך שורה' }).click();
+    await page.locator('#itemNoteInput').fill(' טרי ');
+    await page.locator('#itemQtyInput').fill('');
+    await page.locator('#shoppingFormSubmitBtn').click();
+    await cucumber.locator('.row-item-note').getByText('טרי', { exact: true }).waitFor();
+    assert.equal(await cucumber.locator('.row-qty-val').textContent(), '—');
+    assert.equal(await cucumber.evaluate((current, prior) => current === prior, element), true);
+    await element.dispose();
+    await cucumber.getByRole('button', { name: 'מחק שורה' }).click();
+    await page.locator('#confirmDeleteYesBtn').click();
+    await cucumber.waitFor({ state: 'detached' });
+    assert.deepEqual(await page.evaluate(before => window.__fixtureWrites.slice(before), before), [
+      { path: produce, id: 'cucumber', type: 'modified' },
+      { path: produce, id: 'cucumber', type: 'removed' },
+    ]);
+    await tab(page, 'סופר').click();
+    await row(page, 'לחם').waitFor();
+  });
   await t.test('theme cycles and restores the selected mode after reload', async () => {
     const toggle = page.locator('#themeToggleBtn');
     const root = page.locator('html');
@@ -291,7 +337,7 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     await toggle.click();
     assert.equal(await root.getAttribute('data-theme'), 'dark');
     assert.equal(await toggle.getAttribute('aria-label'), 'ערכת נושא: כהה');
-    await page.reload();
+    await reloadWithCoverage();
     await row(page, 'לחם').waitFor();
     assert.equal(await root.getAttribute('data-theme'), 'dark');
     await page.locator('#openSettingsDrawerBtn').click();
@@ -302,7 +348,7 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
   await t.test('reload defaults to Supermarket; sign-out removes household UI', async () => {
     await tab(page, 'ירקנייה').click();
     await row(page, 'מלפפונים').waitFor();
-    await page.reload();
+    await reloadWithCoverage();
     await row(page, 'לחם').waitFor();
     assert.equal(await tab(page, 'סופר').getAttribute('aria-selected'), 'true');
     await page.locator('#openSettingsDrawerBtn').click();
@@ -312,5 +358,6 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     assert.equal(await page.locator('.shopping-row').count(), 0);
   });
   assert.deepEqual(errors, []);
-  reportInlineCoverage(t, await page.coverage.stopJSCoverage(), pageUrl);
+  coverage.push(...await page.coverage.stopJSCoverage());
+  reportCoverage(t, coverage, pageUrl);
 });
