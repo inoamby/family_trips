@@ -640,7 +640,7 @@
     import { createFirebaseClient } from "../shared/firebase-client.js";
     import { buildShoppingListShareText } from "./src/shopping-share.js";
     import { stepQuantityValue } from "./src/shopping-quantity.js";
-    import { parseSimpleYaml } from "./src/catalog-yaml.js";
+    import { parseCatalogImport, prepareCatalogImportRecords, planCatalogImportWrites } from "./src/catalog-import.js";
     import { cleanDisplayText, normalizeProductName } from "./src/grocery-text.js";
     import { extractCatalogRecords, UNCATEGORIZED_LABEL } from "./src/catalog-records.js";
     import { ALL_CATEGORIES_VALUE, createCatalogView } from "./src/catalog-view.js";
@@ -2375,21 +2375,7 @@
         const text = await file.text();
         await yieldToMainThread();
 
-        const trimmed = text.trim();
-        let parsed = null;
-
-        if (file.name.toLowerCase().endsWith(".json") || trimmed.startsWith("[") || trimmed.startsWith("{")) {
-          try {
-            parsed = JSON.parse(trimmed);
-          } catch (_) {
-            if (file.name.toLowerCase().endsWith(".json")) {
-              throw new Error("קובץ ה-JSON אינו תקין.");
-            }
-            parsed = parseSimpleYaml(trimmed);
-          }
-        } else {
-          parsed = parseSimpleYaml(trimmed);
-        }
+        const parsed = parseCatalogImport(text, file.name);
 
         await yieldToMainThread();
         const rawRecords = extractCatalogRecords(parsed);
@@ -2404,22 +2390,13 @@
           return;
         }
 
-        const deduplicatedByNorm = new Map();
-        for (let i = 0; i < rawRecords.length; i++) {
-          if (i > 0 && i % 250 === 0) {
-            await yieldToMainThread();
-          }
-          const rec = rawRecords[i];
-          const norm = normalizeProductName(rec.name);
-          if (!norm) continue;
-          deduplicatedByNorm.set(norm, {
-            name: rec.name,
-            category: rec.category,
-            normalizedName: norm
-          });
+        const preparation = prepareCatalogImportRecords(rawRecords);
+        let step = preparation.next();
+        while (!step.done) {
+          await yieldToMainThread();
+          step = preparation.next();
         }
-
-        await persistBulkCatalogRecords(Array.from(deduplicatedByNorm.values()));
+        await persistBulkCatalogRecords(step.value);
       } catch (err) {
         console.error("Bulk file parse error:", err);
         dom.bulkImportTitle.textContent = "שגיאה בקריאת הקובץ";
@@ -2433,43 +2410,11 @@
     }
 
     async function persistBulkCatalogRecords(records) {
-      const existingByNorm = new Map();
-      for (const prod of state.catalogProducts.values()) {
-        existingByNorm.set(prod.normalizedName, prod.id);
-      }
-
-      let addedCount = 0;
-      let overwrittenCount = 0;
+      const { planned, addedCount, overwrittenCount } = planCatalogImportWrites(records, state.catalogProducts.values());
       const now = Date.now();
-
-      const operations = records.map((rec) => {
-        const existingId = existingByNorm.get(rec.normalizedName);
-        if (existingId) {
-          overwrittenCount++;
-          return {
-            id: existingId,
-            data: {
-              id: existingId,
-              name: rec.name,
-              category: rec.category,
-              normalizedName: rec.normalizedName,
-              updatedAt: now
-            }
-          };
-        } else {
-          addedCount++;
-          const newId = generatePermanentId();
-          return {
-            id: newId,
-            data: {
-              id: newId,
-              name: rec.name,
-              category: rec.category,
-              normalizedName: rec.normalizedName,
-              updatedAt: now
-            }
-          };
-        }
+      const operations = planned.map(({ existingId, data }) => {
+        const id = existingId || generatePermanentId();
+        return { id, data: { id, ...data, updatedAt: now } };
       });
 
       try {
