@@ -51,9 +51,13 @@ export function onSnapshot(col,_opts,cb,err){(window.__listens??=[]).push([col.n
 `;
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
- if(path==='/src/shopping-share.js'){
-  const module=readFileSync(new URL('../src/shopping-share.js',import.meta.url));
-  return res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'}).end(module);
+ if(/^\/src\/[a-z0-9-]+\.js$/.test(path)){
+  try {
+   const module=readFileSync(new URL('..'+path,import.meta.url));
+   return res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'}).end(module);
+  } catch (error) {
+   return res.writeHead(error.code==='ENOENT'?404:500).end();
+  }
  }
  const doc=path==='/inert'?'<title>Inert fixture</title>':path==='/baseline'?oldPage:newPage;
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(doc);

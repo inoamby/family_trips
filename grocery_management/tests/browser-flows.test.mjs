@@ -199,14 +199,20 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     await row(page, 'גזר').waitFor();
     const carrot = await row(page, 'גזר').getAttribute('data-id');
     await copyList(page, '2 מלפפונים\n1 גזר');
-    await row(page, 'גזר').getByRole('checkbox').check();
+    const carrotRow = row(page, 'גזר');
+    await carrotRow.getByRole('button', { name: 'הקטן כמות' }).click();
+    await copyList(page, '2 מלפפונים\n1 גזר');
+    await carrotRow.getByRole('button', { name: 'הגדל כמות' }).click();
+    await copyList(page, '2 מלפפונים\n2 גזר');
+    await carrotRow.getByRole('checkbox').check();
     await copyList(page, '2 מלפפונים');
     await page.locator('#clearPurchasedBtn').click();
     await page.locator('#confirmDeleteYesBtn').click();
     await row(page, 'גזר').waitFor({ state: 'detached' });
     assert.deepEqual(await page.evaluate(() => window.__fixtureWrites), [
       { path: produce, id: carrot, type: 'added' },
-      { path: produce, id: carrot, type: 'modified' },
+      { path: produce, id: carrot, type: 'modified' }, // Quantity increments once; minus at 1 is a no-op.
+      { path: produce, id: carrot, type: 'modified' }, // Marking the item purchased.
       { path: produce, id: carrot, type: 'removed' },
     ]);
     await tab(page, 'סופר').click();
