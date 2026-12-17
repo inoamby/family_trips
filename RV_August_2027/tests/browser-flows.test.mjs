@@ -113,7 +113,7 @@ await test('RV app and sharing flow run against isolated browser and service fix
     ['grocery_access_members/owner@example.test', { email: owner.email, role: 'owner', authUid: owner.uid }],
     ['grocery_access_members/member@example.test', { email: member.email, role: 'member', access: 'write' }],
   ]);
-  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','styles.css']);
+  const asset = new Set(['src/itineraries.js','src/rv-cloud.js','src/rv-cloud-lifecycle.js','src/partner-checklists.js','src/side-menu.js','src/install.js','styles.css']);
   const server = createServer(async (request, response) => {
     try {
       const target = new URL(request.url, 'http://fixture.test');
@@ -151,6 +151,10 @@ await test('RV app and sharing flow run against isolated browser and service fix
     await ctx.addInitScript(({ config }) => {
       for (const id of ['short-trip','long-trip','no-hospital']) localStorage.setItem(`rv_trip_${id}:rv_sync_completed`,'true');
       localStorage.setItem('rv_sync_completed','true');
+      window.__installTest = [];
+      Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: {
+        register(url) { window.__installTest.push(url); return Promise.resolve({ fixture: true }); }
+      }});
       if (config) localStorage.setItem('grocery_custom_firebase_config',JSON.stringify(config));
     }, { config: seedConfig ? sourceConfig : null });
     await ctx.route('**/*', route => {
@@ -199,6 +203,28 @@ await test('RV app and sharing flow run against isolated browser and service fix
   }
   async function ready(page) { await status(page).getByText('Connected. Checklist for this trip.', {exact:true}).waitFor({state:'attached'}); }
   async function saved(page) { await status(page).getByText('Saved to this trip.', {exact:true}).waitFor({state:'attached'}); }
+
+  await t.test('install defaults and attempted worker source remain unchanged at a deep trip URL', async () => {
+    const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true});
+    try {
+      await go(page,'short-trip'); await plannerTitle(page).waitFor();
+      await page.waitForFunction(()=>window.__installTest.length===1);
+      const result=await page.evaluate(async()=>({
+        manifest: await (await fetch(document.querySelector('link[rel="manifest"]').href)).json(),
+        worker: await (await fetch(window.__installTest[0])).text(),
+      }));
+      assert.equal(result.manifest.name,"Euro RV '27 Planner");
+      assert.equal(result.manifest.short_name,'RV Planner');
+      assert.equal(result.manifest.display,'standalone');
+      assert.equal(result.manifest.start_url,page.url());
+      assert.equal(result.manifest.icons[0].sizes,'512x512');
+      assert.equal(result.manifest.icons[0].type,'image/svg+xml');
+      assert.match(result.worker,/skipWaiting/);
+      assert.match(result.worker,/clients.claim/);
+      assert.match(result.worker,/Offline mode active/);
+      assert.deepEqual(errors,[]);
+    } finally {await ctx.close();}
+  });
 
   await t.test('Menu opens from every tab, traps and restores focus, and does not reconnect or write', async () => {
     const {ctx,page,errors}=await context({seedConfig:false,blockSdk:true,width:process.env.RV_TEST_SCREENSHOTS ? 390 : 680});
