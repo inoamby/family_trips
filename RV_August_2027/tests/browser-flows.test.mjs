@@ -131,6 +131,10 @@ test('RV browser baseline with no live external requests', { timeout: 40_000 }, 
       const shared = readFileSync(new URL('../../shared/firebase-client.js', import.meta.url));
       return response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' }).end(shared);
     }
+    if (request.method === 'GET' && target.pathname === appPath + 'styles.css') {
+      return response.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' })
+        .end(readFileSync(new URL('../styles.css', import.meta.url)));
+    }
     if (request.method === 'GET' && target.pathname === appPath) {
       const fixture = target.searchParams.get('embedded-test-fixture');
       if (fixture && !tripFixtures.has(fixture)) return response.writeHead(404).end();
@@ -176,6 +180,18 @@ test('RV browser baseline with no live external requests', { timeout: 40_000 }, 
   await page.goto(url);
   await plannerTitle(page).waitFor();
   assert.deepEqual(await page.evaluate(() => window.__fixtureFirebaseCalls), [['app', 'euro-rv-planner', 0], ['db', true]]);
+
+  await t.test('the external app stylesheet loads at the Pages subpath and applies its layout rules', async () => {
+    const style = await page.evaluate(url => {
+      const sheet = [...document.styleSheets].find(candidate => candidate.href === url);
+      return { rules: sheet?.cssRules.length ?? 0,
+        maxWidth: getComputedStyle(document.querySelector('.app-container')).maxWidth,
+        inactiveModalOpacity: getComputedStyle(document.querySelector('#flight-modal')).opacity };
+    }, new URL('styles.css', url).href);
+    assert.ok(style.rules > 0);
+    assert.equal(style.maxWidth, '768px');
+    assert.equal(style.inactiveModalOpacity, '0');
+  });
 
   await t.test('planner changes camp, day and option and restores the selection after reload', async () => {
     const initialTitle = await plannerTitle(page).innerText();
