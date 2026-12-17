@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "defaultTripId": "euro-rv-2027",
+  "trips": [
+    {
+      "id": "euro-rv-2027",
+      "label": "Euro RV '27"
+    },
+    {
+      "id": "italy-2026",
+      "label": "Italy Family Trip"
+    }
+  ]
+}
