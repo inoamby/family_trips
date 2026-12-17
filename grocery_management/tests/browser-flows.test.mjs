@@ -96,7 +96,15 @@ const modules = {
     export const deleteDoc = async ref => write(ref, 'removed');
     export function writeBatch() {
       const pending = [];
-      return { delete: ref => pending.push(ref), commit: async () => pending.forEach(ref => write(ref, 'removed')) };
+      return {
+        delete: ref => pending.push(() => write(ref, 'removed')),
+        set: (ref, value) => pending.push(() => {
+          const split = ref.path.lastIndexOf('/');
+          const exists = Object.hasOwn(data[ref.path.slice(0, split)] || {}, ref.path.slice(split + 1));
+          write(ref, exists ? 'modified' : 'added', value);
+        }),
+        commit: async () => pending.forEach(apply => apply()),
+      };
     }
     export const runTransaction = async () => { throw new Error('Unexpected fixture transaction'); };
   `,
@@ -232,6 +240,23 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
     await tab(page, 'סופר').click();
     await row(page, 'ביצים').waitFor();
     assert.equal(await row(page, 'ביצים').getByRole('checkbox').isChecked(), true);
+  });
+  await t.test('imports a YAML file into the synthetic catalog, not the shopping list', async () => {
+    const before = await page.evaluate(() => window.__fixtureWrites.length);
+    await page.locator('#navTabCatalogBtn').click();
+    await page.locator('#bulkFileInput').setInputFiles({
+      name: 'fixture.yaml', mimeType: 'text/yaml',
+      buffer: Buffer.from('products:\n  - name: חלב\n    category: מוצרי חלב\n  - name: תפוחים\n    category: פירות טריים\n'),
+    });
+    await page.getByRole('heading', { name: 'הייבוא הושלם ונשמר בהצלחה', exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(before => window.__fixtureWrites.slice(before).map(({ path, type }) => [path, type]), before), [
+      ['grocery_product_catalog', 'added'], ['grocery_product_catalog', 'modified'],
+    ]);
+    await page.locator('#bulkImportCloseBtn').click();
+    await page.locator('.catalog-product-row').filter({ hasText: 'חלב' }).waitFor();
+    await page.locator('#navTabShoppingBtn').click();
+    await row(page, 'לחם').waitFor();
+    assert.equal(await row(page, 'חלב').count(), 0);
   });
   await t.test('reload defaults to Supermarket; sign-out removes household UI', async () => {
     await tab(page, 'ירקנייה').click();
