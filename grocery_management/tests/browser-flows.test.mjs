@@ -175,6 +175,20 @@ test('grocery browser flows on synthetic data', { timeout: 30_000 }, async t => 
   await page.coverage.startJSCoverage({ resetOnNavigation: false });
   await page.goto(pageUrl);
 
+  await t.test('loads the grocery stylesheet from the Pages subpath', async () => {
+    const styles = await page.evaluate(url => {
+      const sheet = [...document.styleSheets].find(candidate => candidate.href === url);
+      return {
+        rules: sheet?.cssRules.length ?? 0,
+        accent: getComputedStyle(document.documentElement).getPropertyValue('--emerald-accent').trim(),
+        direction: getComputedStyle(document.documentElement).direction,
+      };
+    }, new URL('src/grocery.css', pageUrl).href);
+    assert.ok(styles.rules > 0);
+    assert.ok(styles.accent);
+    assert.equal(styles.direction, 'rtl');
+  });
+
   await t.test('signed-out visitors see the sign-in gate before any household reads', async () => {
     await signedOut(page).waitFor();
     assert.equal(await page.locator('.shopping-row').count(), 0);
